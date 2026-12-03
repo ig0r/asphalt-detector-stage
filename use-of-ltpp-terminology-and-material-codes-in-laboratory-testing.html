@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use of LTPP Terminology and Material Codes in Laboratory Testing</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html" class="active" aria-current="page">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><span class="crumb-sep">›</span><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><span class="crumb-sep">›</span><span class="crumb-current">Use of LTPP Terminology and Material Codes in Laboratory Testing</span></nav>
+<article><h1>Use of LTPP Terminology and Material Codes in Laboratory Testing</h1>
+<div class="meta"><div class="part-of">Part of: <a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a> <span class="edge edge-taxonomic" title="Use of LTPP Terminology and Material Codes in Laboratory Testing is a topic under LTPP Data, Identification and Layer Coding.">is-subtopic-of</span></div><div class="edge-reading">Use of LTPP Terminology and Material Codes in Laboratory Testing is a topic under LTPP Data, Identification and Layer Coding.</div><div>Created 2026-11-25 · Updated 2026-12-02</div></div>
+<p>The LTPP terminology and material‑code system is a standardized laboratory control that uniquely identifies and classifies every pavement material specimen, linking each core to its field origin through a sequential layer number and a two‑character sample identifier [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. By applying visual‑manual assessment (ASTM D2488) together with the prescribed tables (e.g., Tables 4.26‑4.31) and assigning the appropriate three‑ or four‑digit material, treatment, aggregate‑type and geologic codes on the LTPP test forms (L04, L05, etc.), the laboratory captures the material’s composition, processing method and condition in a traceable record [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. When a definitive identification cannot be made, the protocol mandates the use of the generic codes 700 for asphalt‑concrete and 730 for Portland‑cement‑concrete, ensuring consistent documentation that underpins all subsequent performance testing and data analysis [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Use of LTPP Terminology and Material Codes in Laboratory Testing”</strong> also include the following subtopics: <a href="layer-type-code-assignment.html">Layer Type Code Assignment</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 192" width="242" height="192" role="group" aria-label="Concept map: Use of LTPP Terminology and Material Codes in Laboratory Testing and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="32">Use of LTPP Terminology and</tspan> <tspan x="121" y="48">Material Codes in Laborator…</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="layer-type-code-assignment" data-desc="Layer Type Code Assignment is the laboratory‑driven procedure that identifies and classifies the material composing every pavement layer and interlayer, assigning a standardized three‑digit…"><title>Layer Type Code Assignment is the laboratory‑driven procedure that identifies and classifies the material composing every pavement layer and interlayer, assigning a standardized three‑digit…</title><a href="layer-type-code-assignment.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Layer Type Code</tspan> <tspan x="121" y="160">Assignment</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a> supplies the standardized three-digit codes that populate the LTPP test forms, ensuring every pavement layer and interlayer receives a unique identifier. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#reference-tables">Reference tables</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></div></details>
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The laboratory’s application of LTPP terminology and material codes serves as a control that guarantees the exact identification and classification of every pavement material subjected to testing. The process begins with the laboratory assigning a sequential pavement‑layer number on Form L04 and recording the two‑digit material description code together with the layer‑type code drawn from the LTPP Inventory Data Collection Guide. The sample identifier’s first character indicates the sample type and the second character denotes the material, linking each core to its field origin. For each specimen the lab records visual‑examination codes from the appropriate attachments of Protocol P31, and applies the standardized description codes for material type, treatment, aggregate type (Table 4.30) and geologic classification (Table 4.31). Asphalt‑concrete layers receive the code 700, Portland‑cement‑concrete surfaces the code 730, while subgrade soils and unbound granular base/subbase are classified using the three‑digit codes of Table 4.26 or the four‑digit codes of Table 4.27. Subgrade soils are further classified by visual‑manual assessment per ASTM D2488; soils that pass no more than 70 % of the No. 10 sieve and 20 % of the No. 200 sieve are designated Type 1 (Mr Material Type 1), all other subgrade soils become Type 2, and all granular base/subbase are automatically Type 1. The appropriate Mr Material Type (1 or 2) is then recorded for resilient‑modulus testing (Protocol P46). For subgrade soils the laboratory also assigns the three‑digit code from Table 4.28 and the A‑1 subgroup code (502 for A‑1‑a or 503 for A‑1‑b) after completing the AASHTO M145‑87I procedure, gradation testing (Protocol P51) and Atterberg‑limits testing (Protocol P43). Base and subbase layers, whether treated or untreated, are classified with the three‑digit codes of Table 4.29, recorded on Form L05 together with bulk‑sample handling notes, gradation results and any treatment description. The coarse‑aggregate component of treated base and subbase layers is described using the three‑digit codes of Table 4.30, and the geologic description of aggregates for both treated layers (Protocol P31) and extracted asphalt‑concrete aggregate (Protocol P14) is captured with the two‑digit codes of Table 4.31. Only one material‑type code and one treatment code are permitted for each sample, and these codes are entered on the appropriate LTPP test forms (L04, L05). When a positive material identification cannot be made, the generic codes 700 for asphalt concrete and 730 for Portland cement concrete are retained. By enforcing these coding, documentation, and classification steps across the relevant LTPP protocols, the laboratory controls the material‑type information that underlies all subsequent performance testing and data analysis, ensuring that each sample’s composition, processing method, treatment, and condition are consistently captured. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=d4666c0b src=fhwa-hrt-07-052::tab:4.30 -->
+<p>The table below provides the LTPP codes for classifying coarse and fine aggregate types.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-1-cap" tabindex="0"><table class="ct-table" id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-1">
+<caption id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-1-cap">Aggregate Type Description</caption>
+<thead>
+<tr><th scope="col">TYPE AND DESCRIPTION</th><th scope="col">CODE</th></tr>
+</thead>
+<tbody>
+<tr><td>1. Coarse Aggregate:Aggregate predominantly retained on the No. 4 (4.75-mm) sieve; or thatportion of an aggregate retained on the No. 4 (4.75-mm) sieve. (ASTMC125-85)</td><td></td></tr>
+<tr><td>Gravel: (See Table 4.29 for definition, same as Code 302)</td><td>401</td></tr>
+<tr><td>Crushed Stone: (See Table 4.29 for definition, same as Code 303)</td><td>402</td></tr>
+<tr><td>Crushed Gravel: (See Table 4.29 for definition, same as Code 304)</td><td>403</td></tr>
+<tr><td>Crushed Slag; (See Table 4.29 for definition, same as Code 305)</td><td>404</td></tr>
+<tr><td>Blend: The combination of several sizes of coarse aggregate to form a uniformlygraded composition of materials.</td><td>405</td></tr>
+<tr><td>Manufactured: Coarse aggregate produced by crushing rock, gravel iron blastfurnace slag, or hydraulic-cement concrete.</td><td>406</td></tr>
+<tr><td>Light Weight: Aggregate of low density used to produce lightweight concrete,included; pumice, scoria, volcanic cinders, tuff and diatomite; expanded orsintered clay, shale, slate, diatomaceous shale, perlite, vermiculate, or slag;and end products of coal or coke combustion. (ASTM C125-85)</td><td>407</td></tr>
+<tr><td>Other: (Specify if possible or use the term unknown)</td><td>408</td></tr>
+<tr><td>2. Fine Aggregate:Aggregate passing the 3/8-inch (9.5-mm) sieve and almost entirely passing theNo. 4 (4.75-mm) sieve and predominantly retained on the No. 200 (0.075-mm) sieve; or that portion of an aggregate passing the No. 4 (4.75-mm) sieveand retained on the No. 200 (0.075-mm) sieve. (ASTM C125-85)</td><td></td></tr>
+<tr><td>Natural Sand: (See Table 4.26, Code 201 for definition)</td><td>409</td></tr>
+<tr><td>Manufactured Sand: Fine aggregate produced by crushing rock, gravel, iron blastfurnace slag, or hydraulic-cement concrete. (ASTM C125-85)</td><td>410</td></tr>
+<tr><td>Blend: The combination of several differently sized fine aggregates to produce auniformly graded mixture of materials.</td><td>411</td></tr>
+<tr><td>Other: (Specify if possible or use the term unknown)</td><td>412</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.30.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 3 (p. 31), Ch. 4 (pp. 67–74), Ch. 5 (p. 555), App. B (pp. 239–241), App. D (pp. 376–548)</small></p>
+<p>The LTPP laboratory testing protocol mandates that each pavement layer be uniquely identified and documented so that test results can be reliably linked to the correct material. The participating laboratory must assign a layer number on Form L04, obtain regional approval for the test assignment, and correct the form if necessary, with the layer number subsequently recorded on all subsequent forms. In addition, the laboratory records the two‑digit description code from Table 3.4 and the layer‑type code from Table 3.5, and labels each sample with a two‑character code indicating sample type (C, K, B, etc.) and material. Uniform classification is achieved by applying ASTM D2488 visual‑manual procedures together with the LTPP tables that define material codes. For subgrade and unbound granular soils the gradation must not exceed 70 % passing the No. 10 sieve and 20 % passing the No. 200 sieve before a “Type 1” designation is assigned on Form T52. Subgrade soils are further classified using Tables 4.26, 4.27, or 4.28, which provide three‑digit or four‑digit codes derived from gradation and Atterberg‑limit test results and, where applicable, AASHTO M145‑87I procedures, placing each sample in the appropriate A‑1 subgroup (e.g., A‑1‑a, material code 502). Unbound granular base and subbase materials, as well as treated bases, are described with the four‑digit codes of Table 4.27, while all asphalt‑concrete layers receive the generic code 700 and all Portland‑cement‑concrete surfaces receive code 730. Aggregate from treated bases, subbases, and extracted AC is recorded with the two‑digit geologic codes of Table 4.31. When a definitive identification can be made, the laboratory uses the detailed material description and associated code; if a positive identification is not possible, it must revert to the generic codes 700 for AC and 730 for PCC. All assigned codes are entered on Form L05, providing a traceable summary of the pavement layers. By enforcing these standardized identifiers, thresholds, and documentation steps, the LTPP system prevents misidentification and misclassification, ensures consistent material description, safeguards the integrity of layer‑summary data, avoids inaccurate thickness measurements, and ultimately protects design and maintenance decisions from being based on erroneous material information. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=1a0d7ac4 src=fhwa-hrt-07-052::tab:4.28 -->
+<p>The table below provides the AASHTO classification codes for soil and soil-aggregate material types.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-2-cap" tabindex="0"><table class="ct-table" id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-2" aria-describedby="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-2-sum">
+<caption id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-2-cap">AASHTO Classification for Soil and Soil-Aggregate Material Types.</caption>
+<thead>
+<tr><th scope="col">MATERIALTYPE</th><th scope="col">DESCRIPTION</th><th scope="col">CODE</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">A-1</th><td>The typical material of this group is a well-graded mixture of stonefragments or gravel, coarse sand, fine sand, and a non-plastic orfeebly plastic soil binder. However, this group includes also stonefragments, gravel, coarse sand, volcanic cinders, etc. without soilbinder. (AASHTO M145-82)</td><td>501</td></tr>
+<tr><th scope="row">A-1-a</th><td>Subgroup A-1-a includes those materials consisting predominantlyof stone fragments or gravel, either with or without a well-gradedbinder of fine material. (AASHTO M145-82)</td><td>502</td></tr>
+<tr><th scope="row">A-1-b</th><td>Subgroup A-1-b includes those materials consisting predominantlyof coarse sand either with or without a well-graded soil binder.(AASHTO M145-82)</td><td>503</td></tr>
+<tr><th scope="row">A-2</th><td>This group includes a wide variety of &quot;granular&quot; materials whichare border-line between the materials falling in Groups A-1 and A-3and silt-clay materials of Group A-4, A-5, A-6, and A-7. It includesall materials containing 35 percent or less passing the No. 200(0.075-mm) sieve which cannot be classified as A-1 or A-3, due tofines content or plasticity or both, in excess of the limitations forthose groups. (AASHTO M145-82)</td><td>505</td></tr>
+<tr><th scope="row">A-2-4A-2-5</th><td>Subgroups A-2-4 and A-2-5 include various granular materialscontaining 35 percent or less passing the No. 200 (0.075-mm) sieveand with a minus No. 40 (0.425-mm) portion having thecharacteristics of the A-4 and A-5 groups. These groups includesuch materials as gravel and coarse sand with silt contents or PIs inexcess of the limitations of Group A-1, and fine sand with non-plastic silt content in excess of the limitations of Group A-3.(AASHTO M145-82)</td><td>506507</td></tr>
+<tr><th scope="row">A-2-6A-2-7</th><td>Subgroups A-2-6 and A-2-7 include materials similar to thosedescribed under Subgroups A-2-4 and A-2-5 except that the fineportion contains plastic clay having the characteristics of the A-6 orA-7 group. (AASHTO M145-82)</td><td>508509</td></tr>
+<tr><th scope="row">A-3</th><td>The typical material of this group is fine beach sand or fine desertblow sand without silty or clay fines or with a very small amount ofnon-plastic silt. The group includes also stream-deposited mixturesof poorly-graded fine sand and limited amounts of coarse sand andgravel. (AASHTO M145-82)</td><td>504</td></tr>
+<tr><th scope="row">A-4</th><td>The typical material of this group is a non-plastic or moderatelyplastic silty soil having 75 percent or more passing the No. 200(0.075-mm) sieve. The group includes also mixtures of fine siltysoil and up to 64 percent of sand and gravel retained on the No. 200(0.075-mm) sieve. (AASHTO M145-82)</td><td>510</td></tr>
+<tr><th scope="row">A-5</th><td>The typical material of this group is similar to that described underGroup A-4, except that it is usually of diatomaceous or micaceouscharacter and may be highly elastic as indicated by the high LL.(AASHTO M145-82)</td><td>511</td></tr>
+<tr><th scope="row">A-6</th><td>The typical material of this group is a plastic clay soil usuallyhaving 75 percent or more passing the No. 200 (0.075-mm) sieve.The group includes also mixtures of fine clayey soil and up to 64percent of sand and gravel retained on the No. 200 (0.075-mm)sieve. Materials of this group usually have high volume changebetween wet and dry states. (AASHTO M145-82)</td><td>512</td></tr>
+<tr><th scope="row">A-7</th><td>The typical material of this group is similar to that described underGroup A-6, except that it has the high LLs characteristic of the A-5group and may be elastic as well as subject to high volume change.(AASHTO M145-82)</td><td>513</td></tr>
+<tr><th scope="row">A-7-5</th><td>Subgroup A-7-5 includes those materials with moderate PIs inrelation to LL and which may be highly elastic as well as subject toconsiderable volume change. (AASHTO M145-82)</td><td>514</td></tr>
+<tr><th scope="row">A-7-6</th><td>Subgroup A-7-6 includes those materials with high PIs in relation toLL and which are subject to extremely high volume change.(AASHTO M145-82)</td><td>515</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-2-sum">Rows list AASHTO soil material types and subgroups, columns provide their descriptions and corresponding codes.</p>
+<p class="ct-notes">Notes: Notes: 1. Follow AASHTO M145-82 (1986) procedures to classify the material according to these AASHTO classification groups and then assign appropriate material codes. Use specific classification in A-1 group; for example a soil should be classified either A-1-a (material code 502) or A-1-b (material code 503) 2. According to Tables 1 and 2 of AASHTO M145-82 (1986):</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.28.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 3 (p. 31), Ch. 4 (pp. 67–74), App. D (pp. 376–546)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The LTPP terminology and material‑code system must be used for every laboratory evaluation of pavement‑related specimens that are recorded on the standard LTPP forms, regardless of the pavement layer, the construction stage, or the field‑set period such as before an overlay, after an overlay, or at the end of a test. It applies to all material types that can be generated in an LTPP study: any asphalt‑concrete layer—including sand‑asphalt, surface, wearing, binder, or bituminous base courses—is assigned the 700 code, while all Portland‑cement‑concrete surfaces, at any curing age, receive the 730 code. Treated or bound base, treated sub‑base, and treated sub‑grade—including open‑graded tire‑binder and asphalt‑treated base—are identified with the treated‑base code series (the 300 series) and described using the visual‑examination codes of Protocol P31 together with the geologic classification tables. Untreated granular or unbound base and sub‑base materials are classified as Type 1 and receive four‑digit codes from Table 4.27, whereas subgrade soils are classified with the three‑digit codes of Tables 4.26, 4.28 or 4.29, distinguished as Type 1 when no more than 70 % pass the No. 10 sieve and no more than 20 % pass the No. 200 sieve, and otherwise as Type 2; thin‑walled tube samples of subgrade are also treated as Type 2. The procedure covers all sample types—core, block, bulk, moisture, thin‑walled tube, split‑spoon, chunk, molded beam, or cylinder—collected from any pavement component, including surface asphalt‑concrete, Portland‑cement‑concrete, treated and unbound granular base and sub‑base, subgrade soils, interlayer materials, and the coarse aggregate recovered from asphalt‑extraction tests. When a layer can be positively identified, the laboratory records the detailed LTPP material description and the appropriate code on Form L05; if identification is not possible, the generic codes 700 for asphalt concrete and 730 for Portland cement concrete are entered. Specific construction processes are addressed by the various LTPP laboratory protocols: Protocol P31 governs the description of treated base and sub‑base materials and the coarse‑aggregate type using the three‑digit codes of Table 4.30 and the two‑digit geologic codes of Table 4.31; Protocol P47 classifies unbound granular base and sub‑base with codes from Tables 4.27 and 4.29; Protocol P52 classifies subgrade soils with codes from Tables 4.26 and 4.27; and Protocol P14 provides the geologic codes for aggregate extracted from asphalt concrete. All of these codes are incorporated on Form L05, which also references Table 4.32 and the interlayer‑material codes in Table 4.35. Consequently, the LTPP terminology and material‑code procedure is applicable to every material, construction process, pavement component, and project condition that generates a laboratory specimen within an LTPP pavement project. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=4a7d13a6 src=fhwa-hrt-07-052::tab:4.25 -->
+<p>The table below lists the LTPP terminology and material codes for describing pavement surfaces, unbound and bound bases, and subgrade soils.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-3-cap" tabindex="0"><table class="ct-table" id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-3">
+<caption id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-3-cap">LTPP Terminology for Describing Pavements, Pavement Materials and Soils in the Field.</caption>
+<thead>
+<tr><th scope="col">DESCRIPTION</th><th scope="col">CODE</th></tr>
+</thead>
+<tbody>
+<tr><td colspan="2">(a) Pavement Surface Material Type</td></tr>
+<tr><td>Asphaltic Concrete (AC)</td><td>700*</td></tr>
+<tr><td>Portland Cement Concrete (PCC)</td><td>730+</td></tr>
+<tr><td>(b) Unbound Base/Subbase Material Type</td><td></td></tr>
+<tr><td>Gravel (Uncrushed)</td><td>302</td></tr>
+<tr><td>Crushed Stone</td><td>303</td></tr>
+<tr><td>Crushed Gravel</td><td>304</td></tr>
+<tr><td>Soil-Aggregate Mixture (Predominantly Fine-Grained)</td><td>307</td></tr>
+<tr><td>Soil-Aggregate Mixture (Predominantly Coarse-Grained)</td><td>308</td></tr>
+<tr><td>Other (specify if possible or use the term unknown)</td><td>310</td></tr>
+<tr><td>(c) Bound Base/Subbase Material Type</td><td></td></tr>
+<tr><td>Asphalt Treated Mixture</td><td>321</td></tr>
+<tr><td>Cement Aggregate Mixture</td><td>331</td></tr>
+<tr><td>Econocrete</td><td>332</td></tr>
+<tr><td>Lean Concrete</td><td>334</td></tr>
+<tr><td>Sand-shell Mixture</td><td>336</td></tr>
+<tr><td>Lime Treated Soil</td><td>338</td></tr>
+<tr><td>Soil Cement</td><td>339</td></tr>
+<tr><td>Other (specify if possible or use the term unknown)</td><td>350</td></tr>
+<tr><td>(d) Subgrade Soil Type</td><td></td></tr>
+<tr><td>Clay (C)</td><td>101</td></tr>
+<tr><td>Clay with Gravel</td><td>104</td></tr>
+<tr><td>Clay with Sand</td><td>107</td></tr>
+<tr><td>Gravelly Clay</td><td>110</td></tr>
+<tr><td>Sandy Clay</td><td>113</td></tr>
+<tr><td>Silty Clay (CL-ML)</td><td>131</td></tr>
+<tr><td>Silt (ML)</td><td>141</td></tr>
+<tr><td>Silt with Gravel</td><td>142</td></tr>
+<tr><td>Silt with Sand</td><td>143</td></tr>
+<tr><td>Gravelly Silt</td><td>144</td></tr>
+<tr><td>Sandy Silt</td><td>145</td></tr>
+<tr><td>Clayey Silt</td><td>148</td></tr>
+<tr><td>Peat</td><td>151</td></tr>
+<tr><td>Treated Soil</td><td>180</td></tr>
+<tr><td>Lime-Treated Soil</td><td>181</td></tr>
+<tr><td>Cement-Treated Soil</td><td>182</td></tr>
+<tr><td>Bituminous-Treated Soil</td><td>183</td></tr>
+<tr><td>Sand (S)</td><td>201</td></tr>
+<tr><td>Poorly Graded Sand (SP)</td><td>202</td></tr>
+<tr><td>Silty Sand (SM)</td><td>214</td></tr>
+<tr><td>Clayey Sand (SC)</td><td>216</td></tr>
+<tr><td>Gravel (G)</td><td>251</td></tr>
+<tr><td>Poorly Graded Gravel (GP)</td><td>252</td></tr>
+<tr><td>Silty Gravel (GM)</td><td>264</td></tr>
+<tr><td>Clayey Gravel (GC)</td><td>266</td></tr>
+<tr><td>Shale</td><td>281</td></tr>
+<tr><td>Rock</td><td>282</td></tr>
+<tr><td>Cobbles</td><td>283</td></tr>
+<tr><td>Boulder</td><td>284</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-notes">Notes: Notes: See Tables 4.26, 4.29, 4.32, and 4.35 for detailed description of LTPP terminology and codes.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.25.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 4 (pp. 67–74), Ch. 5 (p. 555), App. B (pp. 239–240), App. D (pp. 376–548)</small></p>
+<p>The LTPP terminology and material‑code system must be employed whenever a laboratory test follows an LTPP protocol that requires visual‑manual classification of pavement materials. This includes subgrade soils examined with the gradation test (Protocol P51) and the Atterberg‑Limits test (Protocol P43), unbound granular base or subbase materials evaluated under the gradation test (Protocol P41) or the unbound‑base protocol (P47), and treated base or subbase specimens examined under the treated‑base protocol (P31). In each of these cases the laboratory is required to record the classification on Form L05 and to use the specific tables prescribed for the material class—Table 4.26 for subgrade soils, Table 4.27 for unbound granular and treated base/subbase, Table 4.30 for coarse‑aggregate type, and the other tables listed in the LTPP Laboratory Material Testing Guide for the relevant protocol. The codes are mandatory; they are not optional and must not be applied to materials that fall outside the defined categories, such as bound asphalt layers when the protocol concerns unbound granular material, or using the AC code for a non‑asphalt layer. When a positive material identification can be made, the detailed three‑digit or four‑digit code appropriate to the material must be entered; if identification is not possible the laboratory must fall back to the generic codes—700 for any asphalt‑concrete layer and 730 for any Portland‑cement‑concrete surface—and record that code on Form L05. The laboratory is also required to enter the appropriate code in Column 2 of Form L05 for every pavement layer, with treated base and subbase layers specifically described using the series 300 codes; any deviation to a different coding scheme would be inappropriate. Table 4.25 is provided for information only and therefore its use is optional. Additional limitations apply: specimens smaller than the minimum bulk size required by ASTM D2488‑00 must be noted in the report, thin‑walled tube samples are automatically classified as Mr Material Type 2 for resilient‑modulus testing, and the terminology and codes are inappropriate for any test that is not one of the LTPP‑specified protocols or for pavement components beyond the subgrade, unbound base/subbase, treated base/subbase, or the coarse‑aggregate description required by the listed protocols. All codes must be selected from the standard LTPP tables presented in Chapter 4 and must be derived directly from the laboratory material testing, ensuring that the coding reflects the tested material properties. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (p. 555), App. D (pp. 376–548)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>In the LTPP laboratory workflow the first action is to determine the thickness of each pavement layer before any bonded layers are removed; this measurement must be made in accordance with the requirement that thickness be recorded prior to sawing. Once the thickness is known, the sample is examined visually and the appropriate visual‑examination codes from the protocol attachments are applied. The visual‑manual classification follows the procedures set out in ASTM D2488, using the 2000 edition for treated base, subbase and subgrade descriptions and the 1984 edition for unbound granular materials. The laboratory then prepares a bulk sample that is representative of the field layer, combining bags as directed in Protocol P51 when necessary, and proceeds with the standard laboratory tests required for classification. Gradation testing is performed under Protocol P51, hydrometer analysis under Protocol P42 when fine‑fraction data are needed, and Atterberg‑limit testing under Protocol P43. All of these tests employ the apparatus and reagents specified in Sections 6 and 7 of ASTM D2488‑00. For unbound granular and treated granular layers the results of the gradation and plasticity tests are cross‑referenced with Table 4.27, which provides four‑digit material codes, while subgrade soils are classified using Table 4.26 (or Table 4.28 when the AASHTO M145‑87I subgroup approach is required). The classification process integrates the visual assessment with the measured gradation and plasticity properties, and the appropriate material code—three‑digit for subgrade soils and four‑digit for granular layers—is assigned. In the case of unbound subgrade soils that meet the sieve‑passing limits of no more than 70 % passing the No. 10 (2 mm) sieve and no more than 20 % passing the No. 200 (0.075 mm) sieve, the material is designated as Type 1. When resilient‑modulus testing is needed, the sample is subjected to Protocol P46. All identification, test data, material codes and classification results are recorded on the designated forms: Form T31 for thickness and visual description, Form T52 for the comprehensive test results and material‑type assignment, and Form L05 for the summary of pavement layers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 239–240), App. D (pp. 376–530)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>Samples are selected in accordance with the project’s materials sampling plan, which assigns a two‑digit sampling‑area number to identify all specimens taken from a given area and a sequential field‑set number to denote the time period of collection. The field‑set number is applied to all material samples and field tests performed within a continuous thirty‑day interval unless a construction event separates the sampling sessions. By using these identifiers, the laboratory ensures that the sample reflects the intended pavement layer, material source, and construction timeframe. When a single specimen cannot adequately represent the material, bulk samples obtained from several field locations are combined to form a representative sample for testing. The layer number recorded on laboratory forms is derived from field‑operations information, sample observations, inventory data, and regional approval, further confirming that the sample represents the specific material, process, lot, or completed work. For LTPP laboratory testing, a bulk sample is collected and treated as representative of the subgrade layer from which it was taken; if the bulk sample is divided among multiple bags, the bags are recombined according to Protocol P51 and the combined bulk is used as the test sample. Should the resulting test sample be smaller than the minimum amount recommended in Section 9.3 of ASTM D2488‑00, the report must include a comment noting this limitation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 67–74), App. D (pp. 376–378)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>The acceptability of laboratory work is determined by strict compliance with the LTPP coding and visual‑classification requirements. The laboratory must assign between five and ten four‑digit description codes for the core, and the total number of visual examination codes may not exceed six. Each code may be accompanied by an optional note, but the note is limited to twenty‑five characters. One code is required for the material type, one for the treatment type, one for the aggregate type, and one for the geologic classification; the only exception to the single‑code rule is Section 7 of Table 4.27, where multiple codes are permitted. All standard comment codes prescribed by the guide must also appear on the report, and a color description consistent with ASTM D2488‑00 must be provided. Unbound granular base and subbase materials are automatically classified as “Type 1.” Unbound subgrade soils are accepted as “Type 1” only when the proportion passing the No. 10 (2 mm) sieve does not exceed seventy percent and the proportion passing the No. 200 (0.075 mm) sieve does not exceed twenty percent; soils exceeding either limit are classified as “Type 2.” The visual‑manual classification must follow Sections 10 to 15 of ASTM D2488‑00 and the material‑code tables of the LTPP Laboratory Material Testing Guide, with the resulting codes recorded on the test report. Failure to meet any of these numeric limits, note‑length restriction, required code set, color description, sieve‑passing limits, or visual‑classification procedures renders the work unacceptable. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 239–241), App. D (pp. 376–378)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>To maintain consistent quality during production and construction, the laboratory must first determine the thickness of each pavement layer before any bonded layers are removed, as required by the protocol. The measured thickness is recorded together with the layer number and field set number on the test form. The visual condition of each sample is then described using the visual examination codes specified in Attachment A for OTB materials and Attachment B for ATB material of Protocol P31, and the color description required by Section 10.3 of ASTM D2488‑00 is noted. The material identity is captured by assigning the LTPP description codes from Table 4.27 for the material type and for the treatment applied, as well as the aggregate‑type code, and by recording the geologic‑classification code from Table 4.31 for the soil or soil‑aggregate portion of the treated material. Any required LTPP standard comment codes are also entered. By systematically monitoring thickness, visual state (including color), the set of LTPP description, treatment, aggregate‑type and geologic‑classification codes, and by documenting complete sample identification, the laboratory provides a uniform basis for quality control throughout the project. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 239–241)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The laboratory must retain a complete set of inspection records for each LTPP sample. These records begin with the sequentially numbered receipt sheet (Form L01) and continue through the inspection sheet (Form L02), the preliminary test‑assignment sheet (Form L03) and the subsequent test‑assignment sheets (Form L04 and later L‑ and T‑type forms). Each of these forms captures the full sampling information, including the crew that collected the sample, the sampling date, the assigned pavement‑layer number, the sampling‑area number, the location code and the LTPP sample identifier that encodes the sample type and material. The identifier also contains the laboratory code, region, state, SHRP ID, field‑set number, sample‑area number, sample‑location number and the specific LTPP sample number. Test identification is recorded on the appropriate T‑type form (for example Form T52) and includes the LTPP test designation, the protocol number, the laboratory test number and the test date. All test results are entered on the standard LTPP test forms supplied with each protocol. Results for visual‑manual classification are expressed with the material‑classification and description codes from Table 4.26 together with the corresponding AASHTO codes from Table 4.27. For unbound granular bases and subbases the gradation results required by Protocol P41 are entered, and for treated bases, subbases and subgrade the treatment type required by Protocol P31 is recorded on Form L05 together with the material codes from Table 4.29 and the detailed descriptions generated during bulk‑sample handling. The laboratory also documents that the bulk sample is assumed to represent the field subgrade layer, and when the sample consists of multiple bags the bags are combined in accordance with Protocol P51; a comment is added if the combined sample size falls below the ASTM‑D2488 minimum. Certification of each record is provided by the signatures at the bottom of every form: the Laboratory Chief signs as “Submitted By” and the LTPP Representative signs as “Checked and Approved,” each with the date of signature. The procedure does not prescribe a specific corrective‑action entry, and therefore no corrective‑action documentation is required beyond the standard record‑keeping. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 67–74), App. D (pp. 376–533)</small></p>
+<p>Quality records are entered on the prescribed LTPP test forms, with each form containing the protocol‑specified report number and a field for comment codes; the laboratory chief signs and dates the “Submitted by” line and an LTPP representative signs and dates the “Checked and Approved” line, providing formal review. Because the completed forms capture all required identifiers such as layer numbers and material codes, they serve as the documented evidence used to confirm test acceptance and to supply a traceable data set for later performance evaluation of the pavement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 67–74)</small></p>
+<!-- concept-tabular:begin section=reference-tables -->
+
+<h2 id="reference-tables">Reference tables</h2>
+<!-- concept-tabular:begin key=0a283f57 src=fhwa-hrt-07-052::tab:p31#1 -->
+<p>The table below lists the layer description codes used in completing Form L04. It relates to the section <a href="#purpose-and-quality-objectives">Purpose and quality objectives</a>.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-4-cap" tabindex="0"><table class="ct-table" id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-4" aria-describedby="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-4-sum">
+<caption id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-4-cap">Layer Description Codes Used in Completing Form L04</caption>
+<thead>
+<tr><th scope="col">Layer Type</th><th scope="col">Description Code</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Overlay</th><td>01</td></tr>
+<tr><th scope="row">Seal Coat</th><td>02</td></tr>
+<tr><th scope="row">Original Surface Layer</th><td>03</td></tr>
+<tr><th scope="row">AC Layer Below Surface (Binder Course)</th><td>04</td></tr>
+<tr><th scope="row">Base Layer</th><td>05</td></tr>
+<tr><th scope="row">Subbase Layer</th><td>06</td></tr>
+<tr><th scope="row">Subgrade</th><td>07</td></tr>
+<tr><th scope="row">Interlayer</th><td>08</td></tr>
+<tr><th scope="row">Friction Course</th><td>09</td></tr>
+<tr><th scope="row">Surface Treatment</th><td>10</td></tr>
+<tr><th scope="row">Embankment (Fill)</th><td>11</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-use-of-ltpp-terminology-and-material-codes-in-laboratory-testing-4-sum">Rows list Layer Type; columns give Description Code.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 3.4.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<!-- concept-tabular:end section=reference-tables -->
+
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

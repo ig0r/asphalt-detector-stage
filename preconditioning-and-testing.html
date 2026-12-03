@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preconditioning and Testing</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html" class="active" aria-current="page">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><span class="crumb-sep">›</span><a href="ltpp-test-methods.html">LTPP test methods</a><span class="crumb-sep">›</span><span class="crumb-current">Preconditioning and Testing</span></nav>
+<article><h1>Preconditioning and Testing</h1>
+<div class="meta"><div class="part-of">Part of: <a href="ltpp-test-methods.html">LTPP test methods</a> <span class="edge edge-taxonomic" title="Preconditioning and Testing is a topic under LTPP test methods.">is-subtopic-of</span></div><div class="edge-reading">Preconditioning and Testing is a topic under LTPP test methods.</div><div>Created 2026-11-25 · Updated 2026-12-02</div></div>
+<p>Preconditioning and testing is a laboratory protocol applied to core specimens that represent a single pavement layer—whether asphaltic‑concrete, binder, or unbound granular base/subbase—to place the material in a controlled moisture, temperature, and mechanical equilibrium before performance testing [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The procedure establishes defined moisture states (dry versus vacuum‑saturated), conditions specimens at specified temperatures (e.g., 40 °C for three to six hours with ±0.1 °C stability for rheological tests), and subjects them to a prescribed sequence of load cycles (minimum 500 cycles, monitoring vertical permanent strain ≤5 % and deformation ratio ≤1.30) so that properties such as resilient modulus, creep compliance, complex shear modulus, phase angle, and flexural creep stiffness are measured reproducibly [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. By enforcing tight tolerances on air‑void content, saturation, temperature, strain limits, and equipment calibration, the regimen guarantees that the resulting mechanical and rheological data reflect the intended material state and can be reliably used for quality control, performance prediction, and long‑term pavement evaluation [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#relationship-to-long-term-performance">Relationship to long-term performance</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>Preconditioning and testing of core specimens is employed to control and evaluate several key material states and performance characteristics. For asphaltic‑concrete cores the procedure first establishes a defined moisture condition by separating the eight cores into a dry subset and a pre‑conditioned (saturated) subset; the dry specimens are stored at ambient temperature, wrapped, and placed in a 25 °C water bath for two hours, while the saturated specimens are subjected to a verified vacuum‑saturation cycle to avoid damage. In parallel, all cores are conditioned in a temperature‑controlled cabinet to bring them to the specified test temperature, typically 40 °C for three to six hours, before each mechanical test, thereby ensuring that the measured creep compliance, resilient modulus, and tensile strength reflect the material’s temperature‑dependent behavior. The same conditioning framework is applied to binder rheology tests, where the specimen is stabilized within ±0.1 °C and loaded sinusoidally at 10 rad/s to obtain the complex shear modulus (G*) and phase angle (δ) for the designated binder type (original, RTFO, PAV, or field‑aged). Low‑temperature performance is assessed by conditioning demolded binder specimens for 60 ± 5 minutes at the selected BBR temperature and then measuring flexural creep stiffness with a bending‑beam rheometer. For unbound granular base and subbase, the protocol includes a conditioning sequence of at least 500 load cycles at a confining pressure of 103.4 kPa, monitoring vertical permanent strain (terminating if it exceeds 5 %) and maintaining a vertical deformation ratio ≤1.30 to guarantee proper cap contact before the resilient modulus test. Finally, for Portland‑cement‑concrete cores the method controls moisture and temperature by storing specimens flat‑side down within 5 °C–38 °C, moist‑curing at 23 ± 1.7 °C, and soaking in lime‑saturated water at the same temperature for a minimum of 40 hours prior to axial compression, from which the compressive strength is calculated. Collectively, these preconditioning steps ensure that each test evaluates the intended material state—whether moisture, temperature, rheological response, low‑temperature stiffness, resilient modulus, or compressive strength—under controlled and repeatable conditions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–317), App. D (pp. 404–406)</small></p>
+<p>Preconditioning and testing of asphalt core specimens is intended to ensure that the specimens are in the proper moisture condition, temperature state, and mechanical equilibrium before any performance test, thereby eliminating sources of error that could compromise the reliability of measured properties such as resilient modulus, creep compliance, complex modulus, phase angle, and flexural creep stiffness. The protocol requires that three of the eight cores be retained dry and three be conditioned, while two additional cores are used to develop a saturation procedure that avoids damaging the conditioned specimens; if the first two attempts do not achieve an acceptable saturation level, a conditioned core may be used for a third trial. All cores are stored at room temperature and, when ready for testing, are wrapped in plastic and placed in a 25 °C water bath for two hours. Prior to mechanical testing, each core must be brought to the specified test temperature in a controlled‑temperature cabinet, held at 40 °C for a minimum of three hours and no more than six hours, and, when temperature monitoring is unavailable, allowed to remain in the cabinet for at least 24 hours. The specimens are then subjected to a sequence of tests at 10 °C, 5 °C, 25 °C and 40 °C, with each test preceded by a controlled soak of 60 ± 5 minutes to guarantee temperature equilibration. For binder rheology, the dynamic shear rheometer must be stabilized within ± 0.1 °C of the target temperature, and conditioning cycles, test frequency, and sample details are recorded to prevent temperature‑related distortion of complex modulus and phase‑angle results. The conditioning phase also serves to eliminate the effects of the interval between compaction and loading and to remove initial loading‑reloading influences; during this phase the vertical permanent strain is monitored and the process is terminated if strain exceeds 5 %, prompting a review of compaction quality. Additionally, comparative checks of the two vertical transducers are performed to detect specimen misplacement or misalignment, with acceptable vertical deformation ratios defined as Rv ≤ 1.10 and tests discontinued when Rv &gt; 1.30. By meeting these moisture, temperature, strain, and alignment criteria, the preconditioning and testing regimen ensures that the subsequent mechanical and rheological measurements reflect the true performance of the asphalt material. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–317)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The preconditioning and testing protocol is applicable to laboratory specimens that represent a single pavement layer, whether the material is an asphaltic‑concrete mix (including asphalt‑treated material) or an unbound granular base or subbase. For asphaltic concrete, cores are extracted from individual layers and compacted to a nominal 102 mm diameter and 63.5 mm height using the AASHTO T245 or T247 methods or ASTM D3387. Eight such cores are produced, stored for 72–96 hours, and then divided into two equal groups; three specimens from each group are tested in the dry state and three after saturation in a 25 °C water bath for two hours. The specimens must be kept in a temperature‑controlled environment ranging from 5 °C to 21 °C before they are conditioned in a cabinet at the specified test temperatures of 5 °C, 25 °C, or 40 °C, after which a sequence of creep compliance, resilient modulus, and tensile strength tests is performed. The procedure also covers binder extraction from any layer of the asphaltic‑concrete core. The binder may be in its original condition, artificially aged in a Rolling Thin Film Oven, further aged in a Pressure Aging Vessel, or field‑aged after construction. The material type is recorded, and the test temperature is selected according to the laboratory testing plan for the specific SPS project. For dynamic shear rheometer testing, the specimen is placed in the test bath at the chosen temperature and conditioned for 60 ± 5 minutes, with the DSR temperature stabilized within ±0.1 °C before measurement. Field‑aged binders must be documented with the elapsed months since placement. In addition, the protocol applies to all unbound granular base and subbase materials, which may be prepared as larger Type 1 specimens (152 mm diameter) or smaller Type 2 specimens (71 mm diameter). After compaction, each specimen is placed in a triaxial chamber, subjected to a confining pressure of 103.4 kPa, and cycled with a haversine load pulse for at least 500 cycles (up to 1000 if required). Conditioning is terminated if the vertical permanent strain reaches 5 % or if the vertical deformation ratio exceeds 1.30; acceptable specimens must maintain a deformation ratio of 1.10 or less throughout conditioning. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–317)</small></p>
+<p>Pre‑conditioning is mandatory for every unbound granular base or subbase core that will undergo a resilient‑modulus test; the specimen must be cycled at the prescribed confining pressure for at least 500 (up to 1,000) load repetitions before the actual modulus sequences begin. The conditioning is halted if the specimen accumulates a total vertical permanent strain of 5 % – at that point the compaction process must be reviewed, the material may be re‑fabricated once, and if the 5 % strain recurs the test is terminated with no further testing required. Alignment is also a limiting factor: the vertical deformation ratio between the two LVDTs must stay at or below 1.30, otherwise the test is discontinued until proper placement is achieved. After the resilient‑modulus portion, if the permanent strain again exceeds 5 % the specimen is not subjected to the subsequent quick‑shear test. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 314–317)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>Preconditioning and testing of asphalt core specimens is governed by the LTPP protocols P01‑P03 and a suite of AASHTO and ASTM standard methods. Specimens are first prepared in accordance with AASHTO T245, T247 or ASTM D3387, using a vacuum container (AASHTO T209), a balance, and a water bath (AASHTO T166) that can maintain 60 ± 1 °C. Additional equipment includes a freezer capable of –18 ± 3 °C, a forced‑air draft oven at 60 ± 1 °C, a loading jack with a ring dynamometer (AASHTO T245) or a hydraulic testing machine (AASHTO T167), steel loading strips, and an X‑Y plotter or computer recorder. Eight cylindrical specimens 102 mm in diameter and 63.5 mm high are molded after scalping aggregates larger than 1 in, cooled for 2 ± 0.5 h at room temperature, cured for 16 h at 60 °C, heated for 2 h at 135 °C, compacted to achieve 7 ± 1 % air voids, scribed with diametral lines, and stored for 72‑96 h at ambient conditions before being divided into two subsets. The dry subset is wrapped in leak‑proof plastic and placed in a 25 °C water bath for 2 h prior to testing, whereas the second subset is saturated in the vacuum container; two additional specimens are retained to fine‑tune the vacuum pressure and saturation time, and a third trial is permitted if the target saturation is not reached. Before any mechanical test, cores are conditioned in a temperature‑controlled cabinet or chamber. They are held at the specified test temperature for at least 24 h when the temperature is 5 °C or 25 °C, and then maintained at 40 °C for a minimum of three hours and a maximum of six hours. Ambient storage prior to conditioning is limited to 5 °C–21 °C. The prescribed testing sequence proceeds as follows: creep compliance at 10 °C, resilient modulus at 5 °C, creep compliance at 5 °C, resilient modulus at 25 °C, creep compliance at 25 °C, resilient modulus at 40 °C, and finally tensile strength at 25 °C. For each test the deformation devices are mounted and centered on the specimen, and the electronic measurement system is zeroed or re‑balanced before data acquisition. Creep compliance and flexural stiffness measurements employ the Bending Beam Rheometer in accordance with AASHTO T313‑02. After demolding, the beam is placed in the temperature‑controlled testing bath, conditioned at the selected temperature for 60 ± 5 minutes, and then subjected to the BBR test while detailed sample and test identification data—material type, temperature range, soak time, beam dimensions, preload, seating load and times—are recorded. The resilient modulus test utilizes a triaxial chamber equipped with a paper filter, porous bronze disc, sample cap, rubber membrane, linear variable differential transformers and a load cell. The chamber is pressurized to 103.4 kPa, and the specimen is conditioned with a minimum of 500 haversine‑shaped load cycles (0.1 s load, 0.9 s rest) at the same confining pressure, extending to 1 000 cycles unless permanent vertical strain reaches 5 % or the vertical deformation ratio exceeds the allowable limit. After conditioning, axial stress sequences are applied and the recovered deformation for the last five cycles of each sequence is recorded. If the specimen remains within the 5 % strain limit, a quick shear test is performed at 34.5 kPa confining pressure with strain‑controlled loading at 1 % per minute until failure criteria are satisfied. Moisture‑content determination follows LTPP Protocol P49, after which the resilient modulus is calculated and the required forms and data files are submitted. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–317)</small></p>
+<p>To obtain valid results from the preconditioning and testing of asphalt core specimens, the laboratory must employ only the apparatus specified in the applicable AASHTO and ASTM methods and must maintain a tightly controlled thermal environment throughout storage, conditioning, and testing. Unconditioned cores are kept flat‑side down in a protected storeroom at temperatures between 5 °C and 38 °C, while the ambient temperature of the general storage area for all specimens is limited to the 5 °C–21 °C range. Prior to conditioning, the cores are placed in a temperature‑controlled cabinet or chamber and brought to the required test temperature; for the standard sequence they are held at 40 °C for a minimum of three hours and no more than six hours. Moist‑cured cylinders are stored at 23 ± 1.7 °C and, immediately before testing, are submerged in lime‑saturated water held at the same temperature for at least 40 hours. Conditioning of the saturated subset uses a water bath that must maintain 60 ± 1 °C, and a forced‑air draft oven must also be capable of 60 ± 1 °C; a freezer used for long‑term storage must be –18 ± 3 °C. The dry subset is wrapped in plastic and placed in a 25 °C water bath for two hours after a 72–96‑hour room‑temperature storage period. For rheological testing with a dynamic shear rheometer, the instrument temperature must be stabilized within ±0.1 °C of the target before data acquisition. All deformation devices, including the vertical transducers, LVDTs, and load cells, must be mounted, centered, and their electronic measurement systems zeroed or rebalanced before each test. The technician is required to perform QC/QA checks on the two vertical deformation transducers during conditioning, confirming that the vertical deformation ratio remains at or below the acceptable limit of 1.30 (with a preferred value of ≤ 1.10) and to adjust the LVDT and load‑cell recordings as needed. Although the procedures do not prescribe a separate calibration schedule, compliance with the prescribed equipment specifications and the laboratory’s overarching quality‑assurance program is assumed to satisfy calibration requirements, and operators must be trained and competent in the QC/QA and instrument‑adjustment tasks described. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=1daa78fc src=fhwa-hrt-07-052::tab:p405#1 -->
+<p>The table below provides correction factors for L/D ratios.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-preconditioning-and-testing-1-cap" tabindex="0"><table class="ct-table" id="ct-preconditioning-and-testing-1">
+<caption id="ct-preconditioning-and-testing-1-cap">Correction Factor for L/D Ratio</caption>
+<thead>
+<tr><th scope="col">L/D Ratio</th><th scope="col">Correction Factor</th></tr>
+</thead>
+<tbody>
+<tr><td>1.75</td><td>0.98</td></tr>
+<tr><td>1.50</td><td>0.96</td></tr>
+<tr><td>1.25</td><td>0.93</td></tr>
+<tr><td>1.00</td><td>0.87</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-notes">Notes: Values not given in the table shall be determined by interpolation.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, untitled table, p. 405.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — App. B (pp. 127–317), App. D (pp. 404–406)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>To obtain representative results, eight compacted specimens are prepared from a single bulk sample, each representing only one pavement layer and meeting the target air‑void level. After curing, the eight specimens are divided into two equal subsets of three specimens each for dry and pre‑conditioned testing, with the two subsets required to have approximately equal average air voids; the remaining two specimens are used to develop the saturation procedure and, if necessary, to retry a saturation trial. The dry subset is stored at room temperature, then wrapped and placed in a 25 °C water bath for two hours before testing, while the conditioned subset is pre‑conditioned according to the established saturation method, ensuring that the selected specimens reflect the material’s typical properties and the intended testing conditions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–106)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>The preconditioning and testing protocol is considered acceptable only when every controlled parameter remains within the prescribed tolerances. Oven and water‑bath temperatures must be maintained at sixty degrees Celsius with a plus‑or‑minus one degree allowance, while freezers are required to stay at minus eighteen degrees Celsius plus‑or‑minus three degrees. The dedicated pre‑conditioning bath is set at twenty‑five degrees Celsius and must operate for exactly two hours. Core specimens are required to be one hundred two millimetres in diameter and sixty‑three point five millimetres high, and their air‑void content must average seven percent with a tolerance of plus‑or‑minus one percent; the eight specimens are split into two groups of three, and the mean air‑void values of the two groups must be essentially the same. After preparation each specimen must be stored at ambient conditions for seventy‑two to ninety‑six hours before testing, and if the target saturation cannot be achieved the laboratory may employ a conditioned sample to explore an alternative vacuum‑time schedule. Prior to testing the cores are kept in an environment where the temperature ranges from five to twenty‑one degrees Celsius until they are placed in a temperature‑controlled cabinet, where they must remain for at least twenty‑four hours at the designated test temperatures of five and twenty‑five degrees Celsius. Immediately before testing the specimens are conditioned at forty degrees Celsius for a minimum of three hours and no longer than six hours. The dynamic shear rheometer must reach a stable temperature within plus‑or‑minus point one degree Celsius, after which the complex modulus and phase‑angle are recorded together with their average values and standard deviations; the procedure does not prescribe explicit pass/fail limits for these rheological parameters. During the resilient‑modulus loading the vertical permanent strain is required to stay below five percent; if this limit is exceeded the conditioning is terminated and the specimen is reviewed. The vertical deformation ratio, obtained from the two LVDTs, must not exceed one point ten, and values above one point thirty are deemed unacceptable. Axial contact stress must be controlled to ten percent of the maximum axial stress with a tolerance of plus‑or‑minus point seven kilopascal. At least five hundred load cycles, and up to one thousand if necessary, are required for conditioning. Visual inspection for bulging is performed, but a specimen is only declared failed when the defined strain or deformation‑ratio criteria are violated. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–317)</small></p>
+<p>During preconditioning and testing each core specimen is first evaluated against explicit acceptance limits: the vertical permanent strain must stay below five percent and the ratio of the maximum to minimum vertical deformation must not exceed 1.30, with the two transducer deformation curves required to remain consistent. For each load level the resilient modulus is calculated from the last five loading cycles and those five values are then averaged for the specimen, providing the individual result. In the DSR portion, the complex modulus and phase‑angle are recorded for every cycle; the procedure calls for reporting both the average of those cycle values and their standard deviation. Consequently, individual results are judged by applying the strain and deformation‑ratio criteria and by averaging the relevant cycle data, while lot‑average performance and variability are assessed through the reported mean and standard deviation, which are compared against the project specification limits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 224–317)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>To keep production and construction quality consistent, the preconditioning and testing program must capture a comprehensive set of mix, specimen, and test parameters. For each core the laboratory records the theoretical maximum specific gravity (determined from an uncompacted portion of the mixture in accordance with LTPP Protocol P03), the bulk specific gravity of the compacted specimen (LTPP Protocol P02), and the specimen thickness (LTPP Protocol P01). Using these values the estimated air voids are calculated per AASHTO T269 and must fall within the target of 7 ± 1.0 percent. The mixture is cured at 60 °C for 16 hours, then heated to 135 °C for 2 hours before compaction; after molding the specimens are stored for 72–96 hours at ambient temperature and a dry subset is conditioned in a 25 °C water bath for 2 hours prior to testing. All cores are identified by laboratory code, region, layer, field‑set numbers, and binder condition—original, RTFO, PAV, or field‑aged with the elapsed months noted. During handling the core temperature is continuously monitored and specimens are kept in an environment maintained between 5 °C and 21 °C until conditioning. Specific conditioning periods are required: specimens are held at 40 °C for a minimum of three hours and not more than six hours, and at each testing temperature they are conditioned for 60 ± 5 minutes. The testing sequence proceeds with creep compliance at 10 °C, resilient modulus at 5 °C, and tensile strength at 25 °C, among other temperatures such as 40 °C, ensuring that each mechanical property is evaluated at the prescribed temperature. For the dynamic shear rheometer test the temperature must be stabilized within ±0.1 °C, and the test records the plate diameter, gap, number of conditioning cycles, conditioning and test frequencies, strain and torque amplitudes, and the resulting complex modulus and phase angle together with their average and standard deviation, as well as the asphalt concrete performance grade and any comments. The Bending Beam Rheometer test documents the exact test temperature range, soak time, beam width, preload, seating load and its duration, and the recovery time after loading, so that flexural creep stiffness reflects consistent material behavior. Throughout resilient‑modulus and related tests the vertical deformation response is tracked; the ratio of the two LVDT readings must remain at or below 1.10, and any value exceeding 1.30 triggers a test stop and specimen repositioning. The total vertical permanent strain is limited to 5 percent, and reaching this limit halts conditioning, prompting a review of compaction and possible re‑fabrication. Additional recorded variables include confining pressure, axial stress levels, the number of load repetitions, and post‑test moisture content. Maintaining these detailed characteristics and their tight tolerances provides the basis for detecting deviations and applying corrective actions, thereby ensuring consistent asphalt core quality throughout production and construction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–317)</small></p>
+<p>When compacted specimens are measured, any deviation from the target air‑void range of 7 ± 1 percent, or a lack of consistency between the two three‑specimen subsets, indicates that the compaction protocol must be revisited and the mixture re‑compacted to meet the void requirement. Likewise, if the two extra specimens used to develop the saturation procedure fail to achieve an acceptable saturation level, a conditioned specimen must be repurposed to evaluate an additional combination of vacuum time and pressure until the saturation criteria are satisfied. During preconditioning, the emergence of excessive permanent deformation—specifically when the cumulative vertical permanent strain reaches five percent—requires immediate termination of conditioning, a review of the compaction process, and, if the cause cannot be identified, fabrication of a new specimen and repetition of the test; a repeat that again exceeds the five‑percent limit ends the test with no further testing. The vertical deformation ratio is monitored continuously, and values that exceed the acceptable threshold of 1.30 signal possible specimen misplacement or misalignment, necessitating test stoppage and repositioning of the specimen before continuation. Throughout the resilient‑modulus loading sequences, any permanent strain after conditioning that exceeds five percent also triggers test termination, recording of results, and the omission of any subsequent tests such as the quick shear test on that specimen. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–317)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>If, during the pre‑conditioning phase, the specimen exhibits excessive permanent strain (5 % vertical strain) or unacceptable vertical deformation ratios (Rv &gt; 1.30), the technician must stop the conditioning, review the compaction process, and, if the cause cannot be identified, re‑fabricate the material and repeat the test; if the re‑tested specimen again exceeds the 5 % strain limit, the test is terminated, the data sheet is completed, and no further testing of that material is performed. In the case of unacceptable deformation ratios, the test is discontinued until specimen placement or alignment issues are corrected before any further testing can proceed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 314–317)</small></p>
+<p>Work under preconditioning and testing must be corrected when the vertical deformation ratio exceeds the acceptable limit, requiring realignment of the specimen before continuing. If the specimen reaches a total vertical permanent strain of five percent during conditioning, the process is stopped, the compaction is reviewed, and if no cause is found the material is re‑fabricated and a second test is performed; a repeat of the five‑percent strain on this second attempt leads to termination of the test and no further testing. When the deformation ratio is brought within the acceptable range and permanent strain remains below five percent, the test may proceed and results are accepted, possibly with minor adjustments to contact stresses. If permanent strain exceeds five percent during the resilient‑modulus portion of testing, the test is halted and the specimen is rejected for any additional testing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 314–317)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The preconditioning and testing documentation must capture a complete set of inspection records, test results, sampling information, certifications, and any corrective actions taken. Inspection records begin with the visual examination and thickness measurement of each asphalt core as required by Protocol P01, and include the bulk specific‑gravity determination per Protocol P02 and the theoretical maximum specific‑gravity determination per Protocol P03, together with the air‑void calculations prescribed by AASHTO T269. Each specimen is identified by the location‑based sample‑number convention (for example DA01, DB02), and the conditioning status of every subset is recorded, noting the temperature‑bath conditioning parameters of 25 °C for two hours. The laboratory also logs the chamber pressure settings, the status of the drainage valve, and performs QC/QA checks of the two vertical transducer outputs to verify specimen alignment and acceptable deformation ratios during conditioning. Test results entered on Worksheet T46 and the appropriate Form T46A or T46B must include the number of conditioning cycles, the applied axial and confining stresses, the recovered deformations for the last five cycles, the calculated resilient modulus, and the complete stress‑strain curve from the triaxial shear test. Sampling information such as specimen type, dimensions, and post‑test moisture content is documented alongside these results. The completed hard‑copy forms, the worksheet, and the electronic data files constitute the certification of the test. When the target saturation cannot be achieved with the two extra samples, the protocol calls for using a third specimen to attempt an additional combination of time and vacuum pressure, and this corrective action is recorded. If during conditioning the total vertical permanent strain reaches five percent, the conditioning process is terminated, a review of the compaction process is initiated, possible re‑fabrication of the specimen is considered, and the termination is noted on the data sheet as the required corrective action. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–317)</small></p>
+<p>Quality records for preconditioning and testing are compiled on the required hard‑copy forms (Form T46A or T46B) and Worksheet T46, and a complete electronic ASCII file is also submitted; these records are reviewed by the operator/technician through QC/QA checks of the dual‑transducer deformation data and by confirming that total vertical permanent strain never exceeds the 5 percent limit during conditioning, with any excess triggering a compaction‑process review and possible re‑fabrication and retesting; the documented strain, load, and moisture results, together with any corrective actions taken, constitute the acceptance evidence for the material and provide a traceable data set for evaluating future pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 314–317)</small></p>
+<h2 id="relationship-to-long-term-performance">Relationship to long-term performance</h2>
+<p>During preconditioning, the specimen is cycled until permanent deformation stabilizes; if the total vertical permanent strain exceeds the 5 % limit, the conditioning is stopped and the material is flagged as inadequately compacted, which signals a likely reduction in service life and greater susceptibility to distress. Acceptable vertical deformation ratios (Rv ≤ 1.30) are monitored to ensure proper specimen alignment, because ratios above this threshold indicate misplacement that can compromise the resilient modulus results used to predict stiffness and durability. The resilient modulus values obtained from the cyclic loading sequences, averaged over the final five cycles, serve as a quantitative indicator of the material’s ability to recover deformation, with higher modulus generally correlating with longer service life and better resistance to rutting and cracking. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 314–317)</small></p>
+<p>Following construction, the pavement should be periodically evaluated by extracting core specimens that have been exposed to field conditions. These field‑aged cores are subjected to additional Dynamic Shear Rheometer (DSR) testing using the same laboratory protocol, with the binder type recorded as Field Aged and the elapsed aging time noted in months. The test temperature is selected according to the project’s laboratory testing plan and the DSR is allowed to equilibrate to within ±0.1 °C of the target temperature before measurement, enabling the tracking of complex modulus and phase‑angle trends relative to the original laboratory values. In parallel, the same field‑aged cores are also evaluated with the Bending Beam Rheometer (BBR). After demolding, each specimen is placed directly into the temperature bath and conditioned at the prescribed test temperature for 60 ± 5 minutes; the test temperature range, soak time, preload, seating load, and recovery time are all documented. The resulting flexural creep stiffness data are compared with the design values to monitor long‑term performance. Throughout both sets of follow‑up tests, the material classification (Original, RTFO, PAV, or Field Aged) and the months since construction are recorded to ensure consistent interpretation of the results. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 224–227)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

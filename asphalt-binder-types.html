@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asphalt Binder Types</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html" class="active" aria-current="page">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-materials.html">Pavement Materials</a><span class="crumb-sep">›</span><a href="asphalt-concrete.html">Asphalt Concrete</a><span class="crumb-sep">›</span><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><span class="crumb-sep">›</span><span class="crumb-current">Asphalt Binder Types</span></nav>
+<article><h1>Asphalt Binder Types</h1>
+<div class="meta"><div class="part-of">Part of: <a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a> <span class="edge edge-taxonomic" title="Asphalt Binder Types is a topic under Binder (Asphalt Cement).">is-subtopic-of</span></div><div class="edge-reading">Asphalt Binder Types is a topic under Binder (Asphalt Cement).</div><div>Created 2026-11-25 · Updated 2026-11-25</div></div>
+<p>Asphalt binder types are the various forms of asphalt cement derived from the crude‑oil fraction that, when heated, become flowable and then solidify to coat and adhere aggregate, providing the glue for hot‑mix, warm‑mix, open‑graded, stone‑mastic, chip‑seal and tack‑coat applications [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The basic binder is simply heated to reduce viscosity, while modified binders achieve flowability by dispersing the cement in water (emulsions), solvents (cutbacks), polymers or crumb‑rubber, each still delivering the essential adhesion, cohesion and durability required for pavement systems [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Key defining characteristics—temperature‑dependent viscosity, the method of viscosity reduction, and, for rubberized binders, the particle size (≈30 mesh) and dosage (typically ≤10 % by mass) of ground‑tire rubber—govern workability, mixing/compaction temperatures, and performance attributes such as rutting resistance and durability [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (2)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a>, <a href="#ref-2">Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR How to use them in Asphalt Pavement Mixtures (2021)</a></div></details>
+
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Asphalt binder types are the different forms of asphalt cement derived from crude oil that are heated to become flowable for construction and then solidify to bind aggregate in pavement. The basic binder—called asphalt cement, neat asphalt, or asphalt binder—coats aggregates and acts as the glue in hot‑mix, warm‑mix, open‑graded, stone‑mastic asphalt, chip seals, and as a tack coat between layers. Modified binders such as emulsions, cutbacks, polymer‑modified and rubberized asphalts are produced by dispersing the cement in water, solvents, polymers or crumb rubber, but each still provides the essential adhesion, cohesion and durability needed for the pavement system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–74)</small></p>
+<p>Asphalt binder types are appropriate for the main structural and surface layers of hot‑mix and warm‑mix asphalt pavements, for thin surface courses such as open‑graded or stone‑mastic asphalt, and for surface treatments like chip seals, tack coats, and prime coats. In cooler or wetter climates where emulsions lose effectiveness, asphalt cutbacks are used, while warm‑mix technologies are chosen to allow lower mixing and compaction temperatures in cool weather or when long haul distances are required. Rubberized or polymer‑modified binders are employed when high rutting resistance or durability is needed, such as in high‑traffic surface courses. When VOC emissions, environmental restrictions, or the need for a fully impermeable, high‑strength base outweigh the benefits of these binder types, alternative materials such as conventional hot‑mix concrete or non‑asphalt binders should be considered. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–74)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Asphalt binder types are all derived from asphalt cement, the crude‑oil fraction that serves directly as the binding material in pavement. The primary distinction among the types lies in the method used to reduce the cement’s viscosity so that it can be placed. For hot‑mix and warm‑mix applications the cement is simply heated to a temperature that makes it flowable, whereas for emulsion the cement is sheared into microscopic droplets ranging from about 0.5 to 10 µm and dispersed in water with an emulsifying agent, the water‑to‑asphalt ratio typically falling between 40:60 and 60:40. Asphalt cutbacks are produced by dissolving the cement in petroleum‑based solvents such as gasoline, naphtha, kerosene, or low‑volatility oils, which allows the binder to remain liquid at ambient temperature. When polymers or crumb‑rubber modifiers are added, the resulting rubberized or polymer‑modified binders exhibit altered solid‑semisolid transition temperatures and improved performance characteristics. Rubber‑modified binders contain ground tire rubber (GTR) particles, and the size of those particles is a defining structural attribute; the GTR is typically ground to about 30 mesh, which is finer than the 15 mesh size used in other rubber‑asphalt binders. The dosage of GTR in rubber‑modified binders is generally limited to less than ten percent by mass to avoid gradation difficulties in fine‑graded mixtures, although higher percentages are permissible in stone‑matrix‑asphalt (SMA) and open‑graded friction course (OGFC) mixes where the principal concern shifts to potential drain‑down. In addition, the ASTM specification for rubberized asphalt requires a minimum of fifteen percent recycled rubber by mass, ensuring a substantive rubber content in the binder. These constituent and structural features—whether the binder is heated, emulsified, solvent‑diluted, polymer‑enhanced, or rubber‑modified—govern the physical behavior of the binder and dictate the design approach that follows the same principles applied to conventional or polymer‑modified binders. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<p>The binder’s flowability, curing behavior, and ultimate performance are directly linked to its composition and the way it is processed, because heating the asphalt cement to a specific temperature determines the viscosity that will later solidify as the material cools. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] When water and an emulsifier are introduced and the cement is sheared into droplets ranging from 0.5 to 10 µm, an emulsion is formed whose break and water‑evaporation rates are governed by the asphalt‑to‑water ratio, typically between 40:60 and 60:40 by weight. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Dissolving the cement in solvents such as gasoline, kerosene, or low‑volatility oils creates cutbacks whose volatility and VOC emissions vary with the solvent type, reflecting the influence of the solvent source on binder properties. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Incorporating crumb‑rubber modifier at or above the 15 % by mass threshold, as required by ASTM, produces rubberized asphalt that exhibits increased resistance to rutting and cracking, demonstrating how a specific proportion of recycled rubber alters stiffness and durability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The particle size of ground‑tire rubber (GTR) used in rubber‑modified binders also matters; rubberized‑asphalt binders (RMB) typically employ finer GTR around 30 mesh, whereas conventional AR binders use coarser 15 mesh material, a difference that affects the interaction between binder and aggregate matrix. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] In dense‑graded asphalt mixes, using more than about ten percent GTR can make achieving the desired fine gradation difficult, often necessitating adjustments to the aggregate gradation to maintain mixture performance. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Higher GTR contents are generally tolerated in stone‑mastic asphalt (SMA) and open‑graded friction course (OGFC) mixes, yet they raise the risk of drain‑down, indicating that the proportion of rubber must be balanced against mix stability considerations. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The use of gap‑graded aggregates in stone‑mastic asphalt or the omission of fine particles in open‑graded mixes changes stiffness, friction, and noise characteristics, illustrating how aggregate source and grading influence binder‑mix behavior. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Warm‑mix technologies further lower the required mixing temperature, extending workability in cooler weather and showing that processing method can modify the temperature sensitivity of the binder without altering its base composition. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>Performance of asphalt binders is fundamentally governed by their viscosity, a physical property that determines flowability when the material is heated and its ability to re‑solidify as it cools, enabling proper coating of aggregates [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Temperature controls this viscosity, so the thermal characteristics of the binder, expressed through the required mixing and compaction temperature range, are critical; warm‑mix technologies can reduce these temperatures by roughly 14 to 25 °C (25 to 80 °F) without compromising workability [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Mechanical performance is reflected in the binder’s resistance to permanent deformation and cracking, with high rutting resistance and top‑down cracking resistance being essential for the durability of stone‑mastic and other structural mixes [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The chemical makeup of the binder—whether it is unmodified asphalt cement, polymer‑modified, or rubberized with crumb rubber—directly influences adhesion to aggregates, stiffness, and long‑term stability, thereby affecting both mechanical and thermal behavior [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. In rubber‑modified binders, the physical attributes of the reclaimed tire rubber (GTR) added to the mix become additional key parameters; the typical particle size is about 30 mesh, finer than the 15 mesh used in conventional AR binders, and this fineness helps maintain blend homogeneity [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The proportion of GTR also matters, because incorporating more than approximately ten percent by weight can disrupt fine‑graded mixture designs and may necessitate adjustments to aggregate gradation, especially in dense‑graded asphalt [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. At higher GTR contents, particularly in stone‑mastic asphalt (SMA) and open‑graded friction course (OGFC) mixes, the tendency for drain‑down becomes a prominent concern, indicating that the binder’s viscosity and stability must be sufficient to keep the rubber particles suspended during placement and service [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Together, these physical (viscosity, particle size, dosage), mechanical (rutting and cracking resistance), chemical (binder type and composition), and thermal (mixing/compaction temperature range) properties define the overall performance of the various asphalt binder types across the guidelines [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<p>The key properties of rubber‑modified binders are identified by the amount of ground‑rubber tire (GTR) incorporated and the size of the GTR particles. Typical RMB mixes use GTR that is finer (about 30 mesh) than the 15 mesh used in other rubber‑modified binders, and the percentage of GTR is limited because levels above roughly ten percent can create gradation problems in dense‑graded asphalt, requiring adjustments. While higher GTR contents are generally acceptable in SMA and OGFC mixes, the potential for drain‑down must still be evaluated. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[2] — RMB (p. 19)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>The flow and stiffness of asphalt binders are controlled primarily by temperature‑dependent viscosity changes that dictate how the material transitions from a fluid to a semisolid state. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] In neat asphalt cement, heating reduces viscosity enough to allow coating of aggregate, while cooling restores the semisolid stiffness needed for load bearing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Emulsion binders rely on the creation of micron‑sized asphalt droplets suspended by a small amount of emulsifier; the stability of these dispersed phases governs workability until neutralization breaks the film, causing droplet coalescence and water evaporation, which then restores the binder’s stiffness. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Cutback binders depend on solvent dissolution of the asphalt and subsequent volatilization of the solvent, a chemical process that reconstitutes the binder and re‑establishes its mechanical properties. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Warm‑mix technologies extend workability by maintaining the binder at temperatures that keep viscosity low, thereby controlling the physical state without additional chemical additives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The incorporation of crumb‑rubber or polymer modifiers introduces additional physical networks within the asphalt matrix that increase resistance to rutting and enhance durability, altering the mechanical response of the binder. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] For rubber‑modified binders, the size of ground‑tire‑rubber particles is a key physical factor; particles around 30 mesh interact more uniformly with the asphalt matrix than larger particles. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] When the proportion of ground‑tire‑rubber exceeds roughly 10 percent in dense‑graded asphalt, the fine‑graded structure can be disrupted, requiring gradation adjustments to preserve workability and mechanical performance. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] In stone‑matrix asphalt (SMA) and open‑graded friction course (OGFC) mixes, higher rubber contents are generally tolerated, but the mechanical concern of drain‑down must be addressed to maintain mixture stability. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Consequently, the design of rubber‑modified mixtures follows the same principles applied to conventional and polymer‑modified binders, with the added requirement to manage the physical interaction of rubber particles and the resulting mechanical effects on workability and stability. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>Emerging asphalt binder types, including bio‑based alternatives, face durability concerns primarily because their long‑term performance has not been demonstrated, leaving uncertainty about their resistance to aging, cracking, and other deterioration mechanisms [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. In rubber‑modified binders, the dominant durability issue is the tendency of ground‑tire‑rubber particles to drain out of the mix, a phenomenon that must be controlled especially in stone‑matrix‑asphalt and open‑graded‑friction‑course applications [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. When the ground‑tire‑rubber content exceeds roughly ten percent in dense‑graded asphalt, achieving the required fine‑graded structure becomes problematic, often necessitating gradation adjustments that can compromise mixture stability [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The particle size of the rubber also influences durability; the typical use of about 30‑mesh particles in rubber‑modified binders promotes better incorporation, whereas larger particles increase the risk of segregation and consequent performance loss [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Together, these mechanisms—insufficiently proven aging resistance in bio‑based binders and particle drain‑down or segregation in rubber‑modified binders—represent the principal deterioration pathways that must be addressed in the design and specification of asphalt binder systems [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<p><small>[1] — Ch. 11 (p. 90); [2] — RMB (p. 19)</small></p>
+<p>Stone mastic asphalt, which combines asphalt cement with gap‑graded aggregates, exhibits a comparatively low susceptibility to deterioration because its dense, stone‑on‑stone structure imparts strong resistance to deformation such as rutting and to top‑down cracking; the guides do not identify specific temperature or moisture conditions that would alter this behavior for other binder types [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Rubber‑modified binders, on the other hand, show susceptibility that is closely linked to the properties of the ground‑tire‑rubber incorporated into the mix. The particle size of the GTR is a key factor, with the typical specification of about 30 mesh for rubber‑modified binders providing a finer dispersion than the coarser 15 mesh used in some other binder formulations [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Moreover, the proportion of GTR influences durability; when the GTR content exceeds roughly ten percent, the mixture can encounter gradation challenges in fine‑graded designs and an elevated risk of drain‑down, both of which can compromise the binder’s performance over time [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Conversely, the guides note that higher GTR levels in stone mastic asphalt and open‑graded friction courses generally do not introduce additional deterioration mechanisms, although the potential for drain‑down remains a consideration that must be managed through proper mix design and handling practices [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>Asphalt binder, commonly called asphalt cement, functions by coating and adhering to heated aggregates, thereby creating the cohesive matrix that binds together the particles in hot‑mix, warm‑mix, open‑graded, stone‑mastic and chip‑seal pavements. During construction, tack coats of asphalt cement, emulsion or cutback are sprayed onto existing pavement surfaces to develop a strong bond between successive asphalt layers, while prime coats are applied to aggregate bases to provide waterproofing and additional binding. When rubber crumb or polymer modifiers are blended into the cement, the resulting rubberized or polymer‑modified binder changes the nature of the aggregate‑binder adhesion and influences overall mixture performance. In rubber‑modified binders, the interaction with the aggregate skeleton is strongly governed by the size and dosage of the ground‑tire‑rubber (GTR) incorporated. The GTR used in these binders is typically finer, about 30 mesh, compared with the coarser 15 mesh rubber employed in conventional asphalt rubber (AR) binders, which enables the rubber particles to more readily coat aggregate surfaces. However, when the GTR content exceeds roughly ten percent, fine‑graded asphalt mixes can become difficult to achieve, often requiring adjustments to the aggregate gradation to retain workability. In open‑graded mixtures such as stone‑mastic asphalt (SMA) and open‑graded friction courses (OGFC), higher levels of GTR generally do not impair performance, although the tendency of the rubber particles to settle, known as drain‑down, must be managed during placement. Consequently, the binder’s rubber content, particle size, and the presence of polymer modifiers together dictate aggregate packing, mixture gradation, and the stability of the coating bond throughout construction and service. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Mixing temperature governs binder viscosity and workability; hot‑mix asphalt is typically blended at 275 °F to 329 °F, while warm‑mix technologies can lower both mixing and compaction temperatures by 25 °F to 80 °F, allowing the mix to remain compactable in cooler conditions and supporting higher placement density. For rubber‑modified binders, the mixing stage exerts a pronounced influence because the process demands substantial mixing and storage capacity, and the size and dosage of ground‑rubber particles directly shape the blend’s behavior. Ground‑rubber particles used in rubber‑modified binders are generally about 30 mesh, finer than the 15 mesh particles employed in conventional asphalt rubber binders, and when the rubber content exceeds roughly 10 percent, the finer particles can alter aggregate gradation, making fine‑graded mixes more difficult to achieve and potentially creating drainage concerns in open‑graded mixtures. Proper placement and compaction while the binder remains above its transition temperature are essential for producing a dense, well‑bonded pavement that resists rutting and cracking, regardless of binder type. When emulsified or cut‑back binders are placed, performance depends on subsequent curing: the emulsifier must break and water must evaporate, or the solvent must volatilize, so that the asphalt reverts to a semisolid state and develops the intended bond strength. The guides do not provide specific guidance on finishing or curing practices for rubber‑modified binders, indicating that the primary control of their final properties lies in the mixing parameters and rubber content. Collectively, these practices control the final stiffness, durability, and traffic performance of the various asphalt binder types. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<p>Construction‑related variations in the rubber‑modified binder, especially the size and proportion of ground‑tire‑rubber (GTR) added, have the greatest impact on long‑term performance. When the GTR content exceeds the threshold used in dense‑graded asphalt, the resulting fine‑graded mix can become difficult to control, often requiring gradation adjustments, while the smaller 30‑mesh GTR particles used for RMB influence mixture stiffness and durability. In addition, the tendency of GTR to settle or separate – known as drain‑down – is a persistent defect that can compromise the binder’s protective functions over time, even though higher GTR levels in SMA and OGFC mixes are generally less problematic. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[2] — RMB (p. 19)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>Selection of an asphalt binder is governed by the performance requirements of the pavement layer, the climatic conditions at the project site, the practicalities of construction, and any environmental constraints. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] When a layer requires high temperature resistance and stiffness, a neat asphalt cement is typically specified for hot‑mix, warm‑mix, open‑graded, stone‑mastic, chip‑seal, or tack‑coat applications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Warm‑mix binders are chosen when lower mixing temperatures, placement in cooler weather, or longer haul distances are desired, because they permit reduced mixing temperature and extended transportation windows. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Open‑graded binders are selected when surface friction and tire‑pavement noise reduction are priorities, while stone‑mastic binders are preferred for their superior resistance to rutting and top‑down cracking. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] In cooler or wetter regions where emulsions may be ineffective, cutback binders may be employed despite their higher VOC emissions, reflecting a trade‑off between workability and environmental impact. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] For rubber‑modified binders, the size of the ground‑rubber particles and the proportion of rubber incorporated become primary selection factors, with a particle size around 30 mesh generally preferred. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] If the rubber content exceeds roughly ten percent in dense‑graded asphalt mixtures, the mixture gradation may need to be adjusted to preserve fine‑graded performance. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] In open‑graded mixes such as stone‑mastic asphalt or open‑graded friction courses, higher rubber contents are usually permissible, but the potential for drain‑down must be evaluated as part of the design. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The availability of mixing and storage facilities capable of handling rubber‑modified binders, and the associated higher mixing investment, also influence whether a rubber‑modified binder is specified. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<p>Performance of asphalt binders can be improved through a range of modifiers and alternative technologies that target viscosity, temperature sensitivity, and long‑term durability [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Incorporating crumb‑rubber modifier or other polymer modifiers produces rubberized or polymer‑modified binders that enhance resistance to both low‑temperature cracking and high‑temperature rutting, while also contributing to overall structural stability [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. When ground‑tire rubber is used, the particle size and dosage are critical; a finer grade around 30 mesh integrates more uniformly with the asphalt matrix than the coarser 15 mesh material, leading to better binder performance [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The proportion of ground‑tire rubber must be managed carefully: in dense‑graded asphalt mixtures, exceeding roughly ten percent can disrupt the intended aggregate gradation, necessitating adjustments to the aggregate blend to preserve mix design criteria, whereas stone‑matrix asphalt and open‑graded friction courses can accommodate higher rubber contents provided that drain‑down is monitored and controlled as a quality‑control measure [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Warm‑mix asphalt technologies expand the toolbox by allowing the mixture to remain workable and compactable at lower temperatures, which reduces energy consumption and emissions relative to conventional hot‑mix or solvent‑based cutbacks [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Asphalt emulsion offers a low‑temperature, water‑based alternative for surface treatments and cold‑mix applications; the process creates microscopic asphalt droplets stabilized by a minimal amount of emulsifying agent, thereby avoiding the volatile organic compounds associated with cutback binders and supporting environmentally sensitive projects [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Together, these modifiers, dosage controls, particle‑size specifications, and alternative production methods constitute a comprehensive set of options for improving binder performance and mitigating known weaknesses [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>The basic asphalt binder must be heated to become flowable and then cool to a semisolid that provides cohesion, dictating the mixing and compaction temperatures required for hot‑mix and warm‑mix asphalt and influencing construction schedules, transport distances, and the ability to place pavement in cooler weather. Warm‑mix technologies can lower the required compaction temperature by up to 80 °F, reducing energy use and emissions and permitting longer haul distances, which impacts construction cost and environmental performance. Polymer or crumb‑rubber additives modify the binder’s stiffness and elasticity, giving rubberized binders greater resistance to rutting and cracking, thereby enhancing the durability of structural and surface layers and extending maintenance intervals. Rubber‑modified binders are designed using the same procedures as conventional or polymer‑modified binders, but the properties of ground‑tire‑rubber (GTR) particles, typically about 30 mesh, shape both construction practices and pavement performance. Because finer GTR particles limit the feasible content, exceeding roughly ten percent GTR in dense‑graded asphalt can disrupt the intended aggregate gradation and require gradation adjustments, whereas higher GTR levels are generally acceptable in stone‑mastic or open‑graded mixes but increase the likelihood of drain‑down during placement. The need for specialized mixing and storage equipment to handle finer GTR raises the overall mixing investment, influencing construction cost and schedule. Stone mastic asphalt, a form of modified binder, exhibits high resistance to pavement deformation (rutting) in wheelpaths and to top‑down cracking, contributing to long‑term structural performance. Open‑graded asphalt placed as a thin surface course over a traditional asphalt concrete improves surface friction, reduces tire‑pavement noise, and provides permeability, affecting surface‑course design and drainage considerations. The combined effects of binder viscosity, temperature susceptibility, and modification type therefore dictate the selection of mixing and compaction temperatures, the design of surface and structural layers, and the anticipated maintenance regime. Overall, the material properties and behavior of the various binder types directly influence pavement performance, durability, design parameters, construction logistics, and long‑term maintenance planning. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–74); [2] — RMB (p. 19)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li><li id="ref-2">G. Baumgardner, A. J. T. Hand, and T. B. Aschenbrener, &quot;Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR How to use them in Asphalt Pavement Mixtures,&quot; Department of Civil and Environmental Engineering, University of Nevada, Rep. FHWA-HIF-22-011; FHWA-HICP-40, 2021.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

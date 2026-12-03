@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stabilization Materials</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html" class="active" aria-current="page">Stabilization Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-materials.html">Pavement Materials</a><span class="crumb-sep">›</span><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><span class="crumb-sep">›</span><span class="crumb-current">Stabilization Materials</span></nav>
+<article><h1>Stabilization Materials</h1>
+<div class="meta"><div class="part-of">Part of: <a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a> <span class="edge edge-taxonomic" title="Stabilization Materials is a topic under Supporting/Foundation Layers.">is-subtopic-of</span></div><div class="edge-reading">Stabilization Materials is a topic under Supporting/Foundation Layers.</div><div>Created 2026-11-25 · Updated 2026-11-30</div></div>
+<p>Stabilization materials are a group of cementitious, lime‑based, or asphalt‑based soil modifiers—including Portland cement, hydrated lime, fly ash, cement kiln dust, lime kiln dust, and emulsified or foamed asphalt—applied to fine‑grained, plastic, non‑plastic or granular subgrades after a geotechnical inspection determines the appropriate type and dosage [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Through chemical reactions that generate pozzolanic or cementitious bonds (e.g., calcium from lime or free lime in CKD/LKD reacting with siliceous soil) and/or physical binding provided by emulsions, these additives reduce plasticity, suppress swelling, increase strength and compaction, and improve moisture resistance, thereby creating a load‑bearing, moisture‑tolerant layer [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The resulting stiffness can be tailored from a highly cemented, stiff base to a more flexible, emulsion‑rich mix, enabling a thinner, more economical pavement structure, faster construction, and extended service life while maintaining low environmental impact, provided that proper dosage and compaction (typically 92–98 % of the theoretical maximum specific gravity) are achieved [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Stabilization Materials”</strong> also include the following subtopics: <a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 192" width="242" height="192" role="group" aria-label="Concept map: Stabilization Materials and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="40">Stabilization Materials</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="soil-modifiers-and-stabilizers" data-desc="Soil modifiers and stabilizers are additive materials—such as Portland cement, lime, fly ash, cement kiln dust, and lime kiln dust—applied to the subgrade or granular layers of a pavement to…"><title>Soil modifiers and stabilizers are additive materials—such as Portland cement, lime, fly ash, cement kiln dust, and lime kiln dust—applied to the subgrade or granular layers of a pavement to…</title><a href="soil-modifiers-and-stabilizers.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Soil Modifiers and</tspan> <tspan x="121" y="160">Stabilizers</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a> supply the specific cementitious and waste-derived additives, such as Portland cement and lime, that provide the reactive calcium and pozzolanic constituents for chemical bonding. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Materials determine the chemical compatibility and dosage required to balance performance gains against environmental impacts during the selection process. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></div></details>
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Stabilization materials are a group of soil modifiers that include Portland cement, lime, fly ash, cement kiln dust (CKD), lime kiln dust (LKD) and asphalt‑based emulsions or foamed asphalt. These additives are incorporated into fine‑grained, plastic, non‑plastic or granular subgrade, as well as into full‑depth reclamation (FDR) mixtures and other granular pavement layers after a geotechnical inspection determines the appropriate type and dosage. By reacting chemically with soil minerals or by providing physical binding, the materials reduce plasticity, limit swelling and differential expansion, increase strength and compaction, and improve moisture resistance. The resulting improvement in stiffness can be tailored—from a highly cemented, stiff base to a more flexible, emulsion‑rich layer—providing a durable, load‑bearing foundation that permits a thinner, more economical pavement structure, speeds construction, and extends the service life of the flexible pavement system while keeping additional environmental impacts low. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–360)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Stabilization materials are principally cementitious or lime‑based additives that are introduced to soils or in‑situ pulverized pavement to create a bound, moisture‑resistant layer. The typical constituents include Portland cement, hydrated lime, fly ash, cement kiln dust (CKD), lime kiln dust (LKD) and asphalt‑based emulsions or foamed asphalt. Cement, fly ash, CKD and LKD are supplied as fine powders, whereas the asphalt products are delivered as liquid emulsions. The functional chemistry relies on the provision of reactive calcium or calcium‑rich compounds that, in the presence of reactive silica from the soil, generate pozzolanic bonds. These reactions diminish plasticity, suppress swelling, and develop strength. Fly ash may act alone when it is a self‑cementing Class C material; Class F fly ash requires a supplemental calcium source such as lime, CKD, LKD or cement to become effective. Lime, by neutralising exchangeable sodium, markedly lowers the plasticity of highly plastic soils, improves compactability and curtails differential expansion. The proportion and combination of these additives determine the internal structure of the stabilized mass, ranging from a very stiff, highly cemented matrix to a more flexible, emulsion‑rich composition, while also enhancing resistance to moisture infiltration. For full‑depth reclamation the blended mixture is compacted to achieve approximately 97 % of the laboratory‑determined maximum dry density, or between 92 % and 98 % of the theoretical maximum specific gravity, ensuring the desired engineering performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–358)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>The performance of stabilization materials is governed by an integrated set of physical, mechanical, chemical and thermal characteristics. Physically, the gradation of the soil‑additive blend, as determined by sieve analysis, together with the inherent soil plasticity and its moisture susceptibility, dictate the achievable density and the shape of the compaction curve. Selecting an optimum moisture content and the appropriate proportion of binder ensures that the target dry density can be reached during field compaction, which is essential for long‑term stability. Mechanically, the treated layer must develop adequate strength in both saturated and dry conditions; wet and dry strength, resilient modulus, and triaxial compressive strength are the principal indicators used to confirm that the mixture will resist traffic loads and limit differential movement during wet‑dry cycles. Chemically, the additives must supply reactive constituents—most commonly calcium from lime or supplementary cementitious material such as fly ash—that can react with siliceous soil fractions to form pozzolanic cementitious bonds. Compatibility with the soil’s sulfate content is critical, because inappropriate reactions can generate expansive products and cause undesirable swelling. The amount of binder incorporated is therefore calibrated to achieve sufficient cementation while avoiding deleterious expansion. Thermally, the stabilized layer should possess enough resistance to low‑temperature cracking so that temperature fluctuations do not compromise the integrity of the cemented matrix. Together, these properties guide the selection of the type and dosage of stabilization material, the design of the mixing and compaction procedures, and the specification of curing times required to attain the desired performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–358)</small></p>
+<p>Stabilization materials are first sorted according to their chemistry; fly ash, for example, is identified as Class C or Class F and noted whether it is self‑cementing, and the quantity of free lime that can react with siliceous soils is measured. Their reactive potential is then quantified through laboratory testing that includes sieve analysis to determine particle size distribution, extraction procedures to establish binder content, and standard soil plasticity tests. Moisture susceptibility, low‑temperature cracking resistance, resilient modulus, and triaxial compressive strength are also evaluated, with particular attention to wet and dry strength at specified curing periods. The results of these tests are used to develop a compaction curve that defines the optimal moisture content and additive dosage for the target strength. Based on the measured properties, mixtures are classified either as improved granular materials or as bound materials such as hot‑mix asphalt, reflecting a continuum of behavior that can range from very stiff when highly cemented to very flexible when the emulsion content dominates. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–358)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>The stabilization agents—Portland cement, lime, fly ash, CKD, and LKD—react with the soil to form cementitious or pozzolanic bonds that markedly raise the load‑bearing capacity, allowing the treated stratum to behave like a solid base. Lime, in particular, lowers the plasticity of highly plastic soils, which not only improves compaction but also curtails differential expansion during wetting and drying cycles. Cement and fly ash generate strength through chemical reactions with soil silica, yet when sulfates are present these reactions can induce swelling; therefore laboratory verification is required to confirm that the selected stabilizer will achieve the intended strength without undesirable expansion. Incorporating emulsion, cement, or an emulsion‑lime blend further enhances resistance to moisture damage, and the proportion of these additives governs the stiffness of the mixture—high cement content yields a very stiff response, while a high emulsion content produces a more flexible behavior. The emulsion‑lime blend is noted to be more cost‑effective than alternatives that rely on water, emulsion, or cement alone. Because the stabilized layer can be classified either as an improved granular material or as a bound HMA‑type layer, its performance under loading, moisture fluctuations, and temperature variations is evaluated through a suite of design tests, including critical low‑temperature cracking, resilient modulus, and triaxial compressive strength tests, which together define the service behavior expected for the chosen classification. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–358)</small></p>
+<p>The performance of stabilization materials is governed by an interplay of chemical, physical, and mechanical mechanisms that together modify soil behavior. Chemically, lime introduces calcium ions that react with siliceous particles in the soil to form pozzolanic cementitious bonds, while the free lime present in cement kiln dust (CKD) and lime kiln dust (LKD) can similarly engage in these reactions when present in sufficient quantities. Class C fly ash, which is often self‑cementing, can harden on its own, and when combined with an additional calcium source such as lime, CKD, or LKD it contributes further cementitious material. Cement and lime, either alone or in combination with emulsified asphalt, also reduce the soil’s susceptibility to moisture by altering the chemistry of the mix. Physically, lime lowers the plasticity of highly plastic soils, making them more compactable and markedly decreasing differential expansion during wet‑dry cycles. Emulsions and foamed asphalt act as a binding matrix for non‑plastic granular soils, providing stabilization without relying on chemical reactions, while compaction densifies the mixture to a target density that underpins the development of strength and stiffness after curing. Mechanically, the extent of cementation determines the stiffness of the treated layer; high cement content yields a very stiff, highly cemented material, whereas a higher proportion of emulsion produces a more flexible response. The resulting mechanical strength and stiffness are therefore a function of the type and amount of additive selected and the degree of compaction achieved. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–358)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>Durability of stabilization materials is compromised by several chemical and physical mechanisms. When the soil or the stabilizer contains sulfates, the chemical reactions that develop strength can instead produce expansive products, leading to excessive swelling and loss of strength. This risk applies to lime‑based stabilization as well as to fly ash, cement kiln dust (CKD) or lime kiln dust (LKD) that carry sulfates, and therefore laboratory testing must confirm that the selected dosage will achieve the intended strength without inducing such expansion. In addition to chemical susceptibility, stabilized full‑depth reclamation layers are exposed to moisture‑related damage and temperature‑induced cracking. Moisture infiltration can degrade the material, while low temperatures can cause thermal cracking; both phenomena threaten long‑term performance under traffic and environmental loading. The mixture design, including the choice and proportion of cement, lime, or emulsion‑lime additives, is intended to reduce moisture susceptibility, but its effectiveness is contingent on attaining the required compaction. The specification typically calls for a field density of at least 97 % of the laboratory‑determined maximum, or between 92 % and 98 % of the theoretical maximum specific gravity, and failure to meet these compaction targets can diminish strength and durability. Consequently, ensuring appropriate additive selection, dosage, and compaction are essential to mitigate chemical expansion, moisture damage, and thermal cracking in stabilized soils. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–358)</small></p>
+<p>Stabilization materials become most vulnerable when the soil or the stabilizer introduces sulfates, because the resulting chemical reactions can generate excessive expansion and a loss of strength. This risk is heightened if the mix contains fly ash, cement kiln dust (CKD) or lime kiln dust (LKD) that carry sulfates, or if the soil lacks reactive siliceous components that would otherwise engage in pozzolanic reactions with lime. Conversely, soils that contain siliceous minerals allow lime to supply calcium and promote pozzolanic cementation, which improves durability. Lime also mitigates susceptibility by reducing the plasticity of highly plastic soils, making them more compactable and limiting differential expansion during wet‑dry cycles. Adding moisture‑resistant agents such as emulsion, cement, or an emulsion‑lime blend further lowers the chance of moisture‑induced deterioration. Achieving a high level of compaction is equally critical; densities of at least 97 % of the laboratory maximum dry density, or roughly 92 % to 98 % of the theoretical maximum specific gravity, are recommended to limit deterioration. Proper laboratory testing to verify compatible material‑soil chemistry and to confirm that the selected additive amount and type meet these density targets provides an additional safeguard against deterioration. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–358)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>Stabilization materials interact with the surrounding soil and aggregate through a combination of chemical reactions and physical modifications. Portland cement reacts with fine‑grained, non‑plastic and granular particles to create a continuous solid matrix, imparting high stiffness. Lime supplies calcium that reacts with siliceous constituents of the soil, generating pozzolanic cementitious products that lower plasticity, increase compactability, and reduce swelling during wet‑dry cycles. When the soil contains sufficient siliceous material, the free lime present in cement kiln dust (CKD) or lime kiln dust (LKD) can similarly engage in pozzolanic reactions, allowing these by‑products to treat plastic soils provided they contain adequate free lime. Fly ash may function as a self‑cementing binder, but often requires supplemental calcium from lime, cement, CKD or LKD to achieve the desired cementation. In addition to chemical binding, the inclusion of emulsified asphalt or an emulsion‑lime blend modifies the moisture response of the mixture; the emulsion component improves resistance to moisture and, when combined with lime, yields a cost‑effective alternative to pure cement stabilization. By varying the type and dosage of cement, lime, fly ash, CKD/LKD, and emulsion, the overall behavior of the stabilized aggregate can be shifted along a continuum from a very stiff, highly cemented mass to a more flexible, moisture‑tolerant blend. This ability to tailor the binder‑aggregate interaction enables designers to meet specific performance requirements while managing expansion risks associated with sulfates and other reactive soil constituents. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–358)</small></p>
+<p>Chemical stabilizers such as lime, cement, fly ash, CKD, or LKD can react adversely with sulfates present in the soil or in the stabilizer itself, causing expansive swelling that undermines the expected strength gain, so a thorough laboratory compatibility test is required before full‑scale use. The source does not mention compatibility concerns related to organics, clays, reactive aggregates, other contaminants, dissimilar materials, corrosion, shrinkage restraint, or chemical attack. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–122)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Effective mixing and placement, guided by a thorough mixture design that specifies the correct type and amount of additive, water content, and compactive effort, lay the foundation for the desired behavior of stabilized layers. Achieving the target density through proper compaction—typically 92 % to 98 % of the theoretical maximum specific gravity—is as critical as the additive selection because it directly influences strength, stiffness, and moisture resistance. Curing practices, which must be matched to the chosen additives and prevailing climatic conditions, allow the material to develop its intended performance characteristics over time. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 357–358)</small></p>
+<p>Construction‑related defects that most affect the long‑term behavior of stabilization materials are primarily those that disrupt the intended chemical reactions and the achieved density. When the stabilizer—whether cement, lime, fly ash, CKD or LKD—is placed at an incorrect dosage or mixed inadequately, the expected strength may not develop, leaving the treated layer vulnerable to deterioration. In soils that contain sulfates, or when additives themselves contain sulfates, the incompatibility can trigger expansive reactions that cause swelling and loss of strength. Equally critical is the quality of field compaction. Failure to attain the design number of gyrations or to reach the target density—commonly expressed as at least 97 % of the laboratory‑determined maximum dry density, or between 92 % and 98 % of the theoretical specific gravity for fine‑graded mixtures—results in a lower‑density, weaker mass that degrades over time. Thus, improper additive dosage, chemical incompatibility leading to sulfate‑induced expansion, and insufficient compaction are the dominant construction variations that govern the long‑term performance of stabilized layers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–358)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>The selection of a stabilization material begins with a geotechnical inspection of the in‑situ properties of the soil to be treated, identifying whether the material is fine‑grained plastic, non‑plastic, or granular, and noting the presence of reactive silica or sulfate‑induced expansion potential. The chosen additive must be chemically compatible so that it can develop the required strength without causing undesirable reactions, and its mechanical action must suit the existing material. Project‑specific factors follow, including traffic levels, roadway geometry, existing pavement thickness and condition, and the need for a surface that delivers the required structural capacity while resisting moisture infiltration and thermal cracking. These considerations determine whether a very stiff, highly cemented mix or a more flexible, emulsion‑rich mix is appropriate and guide the classification of the stabilized layer as either an improved granular material or a bound HMA‑type material, which in turn sets the mixture‑design tests and compaction criteria. Cost‑effectiveness of the additive is weighed against the performance it can deliver for the particular project. Environmental impacts, such as CO₂ emissions for lime or cement and the waste‑product status of CKD/LKD, are also evaluated, with the expectation that the long‑term service‑life benefits will outweigh any initial environmental burden. Finally, a thorough laboratory investigation using the actual project soil and the proposed stabilizer is required to confirm that the material will achieve the expected strength and avoid unintended expansion before any full‑scale field application. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–360)</small></p>
+<p>Performance of cement‑, lime‑, fly‑ash‑, CKD/LKD‑ or asphalt‑based stabilizers can be improved by pairing the primary binder with complementary additives that supply the missing reactive chemistry. For instance, Class F fly ash should be combined with a calcium source such as lime, cement kiln dust, lime kiln dust or ordinary cement, while lime is frequently blended with fly ash when the soil lacks sufficient reactive silica to promote pozzolanic cementation. Emulsified or foamed asphalt provides an effective stabilizer for non‑plastic granular layers, and CKD or LKD can serve as low‑cost, waste‑derived calcium sources for plastic soils that already contain free lime. Selecting the appropriate additive type and dosage must be based on a geotechnical inspection of the in‑situ soil properties; matching the stabilizer to measured plasticity, moisture susceptibility and other characteristics enhances the expected service life and keeps the environmental burden low. A thorough laboratory investigation using representative project soils is required before full‑scale application, especially for sulfate‑bearing soils where unwanted expansion may occur. Mixture design should evaluate binder content, water, compactive effort, plasticity, low‑temperature cracking potential, resilient modulus and compressive strength, with the ultimate goal of determining the optimal quantity and type of additive. Incorporating emulsion, cement or an emulsion‑lime blend improves moisture resistance, and the emulsion‑lime combination has been shown to be more cost‑effective than water‑emulsion‑cement blends. Achieving the specified compaction level—generally about 97 % of the laboratory‑determined maximum density or between 92 % and 98 % of the theoretical maximum specific gravity—provides the density control needed to realize the intended stiff or flexible behavior of the treated layer. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–360)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation of stabilization materials for full‑depth reclamation begins with a laboratory program that characterizes the soil and the interaction with the chosen binder. Typical tests include sieve analysis to define gradation, extraction procedures to quantify binder content, and standard plasticity and moisture‑susceptibility tests. Low‑temperature cracking potential is assessed, and the resilient modulus and triaxial compressive strength are measured to capture both wet and dry strength. The results are used to develop a compaction curve that identifies the optimal moisture content and additive dosage for a specified cure period. In the field, performance is verified by confirming that the compacted layer reaches the target density, generally expressed as at least 97 % of the laboratory maximum dry density or between 92 % and 98 % of the theoretical maximum specific gravity, and by conducting a geotechnical inspection of the in‑situ properties of the granular material to ensure the proper type and amount of additive have been applied. Long‑term performance evidence is inferred from the anticipated improvement in pavement performance and service life that the stabilizer is expected to provide, although the source does not present specific durability monitoring data. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 357–360)</small></p>
+<p>Stabilization materials such as Portland cement, lime (including lime‑combined fly ash), asphalt emulsions, CKD, LKD, and fly‑ash‑based blends modify the subgrade by increasing stiffness and load‑bearing capacity while reducing plasticity and moisture‑induced swelling. The magnitude of these effects is governed by the type of additive and the dosage applied, which must be chosen on the basis of a geotechnical inspection of the in‑situ granular soil and verified through laboratory testing. When the appropriate additive and amount are used, the resulting cementation or pozzolanic reactions produce a more compactable, less plastic mass that can achieve the target compaction density early in construction, providing a stable working platform and allowing a thinner pavement structure with an extended service life. Conversely, an improper selection or insufficient dosage can lead to undesirable chemical reactions, such as expansion in sulfate‑rich soils, or to a failure to reach the required density, thereby compromising moisture resistance, load‑bearing capacity, and long‑term durability. The behavioral range of stabilized layers—from highly cemented, stiff material to a more flexible, emulsion‑rich mix—determines whether the layer is classified as an improved granular material or as a bound HMA‑type, which in turn drives the mixture‑design process, the required laboratory tests, and the selection of design parameters. Achieving the specified compaction density is as critical as selecting the correct additive because inadequate compaction negates the benefits of the stabilizer and can increase future maintenance needs. When the stabilizer performs as intended, construction proceeds more rapidly because a stable subgrade is obtained early, and maintenance demands are reduced as the stabilized layer resists moisture‑induced swelling and differential movement, ultimately offsetting the initial environmental and cost impacts of the stabilization effort. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–360)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

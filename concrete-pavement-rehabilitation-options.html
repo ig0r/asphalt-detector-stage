@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concrete Pavement Rehabilitation Options</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html" class="active" aria-current="page">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><span class="crumb-sep">›</span><a href="structural-rehabilitation.html">Structural Rehabilitation</a><span class="crumb-sep">›</span><span class="crumb-current">Concrete Pavement Rehabilitation Options</span></nav>
+<article><h1>Concrete Pavement Rehabilitation Options</h1>
+<div class="meta"><div class="part-of">Part of: <a href="structural-rehabilitation.html">Structural Rehabilitation</a> <span class="edge edge-taxonomic" title="Concrete Pavement Rehabilitation Options is a topic under Structural Rehabilitation.">is-subtopic-of</span></div><div class="edge-reading">Concrete Pavement Rehabilitation Options is a topic under Structural Rehabilitation.</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>Concrete pavement rehabilitation options comprise a suite of treatment strategies employed when a concrete slab has deteriorated beyond simple repair, aiming to restore structural capacity, ride quality, and functional performance while extending service life [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. These options work by addressing underlying distress mechanisms—such as loss of support, poor load transfer, and surface spalling—through techniques that range from bonded or unbonded overlays, slab stabilization or jacking, modular panel replacement, and single‑lane reconstruction, each selected according to the slab’s condition and subgrade support [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The defining characteristics of these options are their condition‑dependent application, the use of appropriate interlayers or replacement materials, and the requirement for a proper bond or separation layer to mitigate reflection cracking and ensure durability [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-treatment-objectives">Purpose and treatment objectives</a></li><li><a href="#distress-characterization-and-causes">Distress characterization and causes</a></li><li><a href="#applicability-and-treatment-selection">Applicability and treatment selection</a></li><li><a href="#condition-assessment-and-timing">Condition assessment and timing</a></li><li><a href="#materials-and-repair-details">Materials and repair details</a></li><li><a href="#treatment-procedures">Treatment procedures</a></li><li><a href="#quality-and-workmanship">Quality and workmanship</a></li><li><a href="#performance-and-service-life">Performance and service life</a></li><li><a href="#monitoring-and-follow-up">Monitoring and follow-up</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="purpose-and-treatment-objectives">Purpose and treatment objectives</h2>
+<p>Concrete pavement rehabilitation options are employed when a concrete surface has deteriorated beyond the point where simple repairs can restore acceptable performance. Typical distress conditions include extensive cracking, widespread patching, material failures, and overall poor structural condition that jeopardize ride quality and promote reflection cracking. Joint spalling and other surface distresses that affect roughly the top third to one‑half of the slab also degrade ride quality and compromise structural integrity. In some cases the loss of underlying support creates voids, excessive deflection, and localized settlement or depression of the slab. Poor load transfer across joints or cracks can lead to excessive slab deflection, joint pumping, faulting, void formation, and corner breaks. When these conditions are present, a range of treatments is selected to address the specific problem. Unbonded concrete overlays are used for very advanced deterioration that cannot be effectively corrected before overlaying, while bonded overlays are applied to increase structural capacity and improve ride quality when the existing slab remains sound. Structural asphalt overlays, often combined with crack‑and‑seat or rubblization, break up badly damaged concrete and reduce it to an aggregate‑like base, limiting reflection cracking in poor‑condition pavements. Full‑depth repairs of deteriorated joints and cracks, or full‑panel replacement of severely deteriorated slabs, are provided by modular intermittent systems to restore structural integrity. Single‑lane rehabilitation targets outer truck lanes that have suffered structural loss while inner lanes remain in good condition, reconstructing the deficient lane to restore functional performance and align its elevation with the serviceable lanes. Slab stabilization fills voids beneath the pavement to restore support and reduce deflections, and slab jacking injects cement grout or expansive polyurethane beneath settled slabs to lift them back to their original profile. Dowel‑bar retrofitting restores load transfer across deficient joints or cracks, reducing deflection and mitigating pumping, faulting, void formation, and corner breaks. Partial‑depth repair materials are used to address localized joint spalling and surface distresses, and diamond grinding is typically applied afterward to blend the repaired surface with the surrounding pavement, thereby improving ride quality and preserving structural performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–335)</small></p>
+<p>Concrete pavement rehabilitation options are intended chiefly to return a deteriorated slab to a condition that can continue to serve traffic, which means restoring its structural capacity, ride quality, and functional performance while also extending its useful service life. The various treatments—such as crack‑and‑seat or rubblization that break the slab into smaller pieces, bonded or unbonded concrete overlays that add structural capacity, modular systems that allow thinner yet longer‑lasting structures, single‑lane rehabilitation that reconstructs an outer truck lane to match the elevation of inner lanes, slab stabilization that fills voids beneath the slab, slab jacking that injects cement grout or expansive polyurethane to lift settled sections, and partial‑depth repairs that address joint spalling limited to the top third‑to‑half of the slab—are all directed toward repairing damage and re‑establishing support before further loss occurs. By mitigating reflection cracking, reducing deflections, and providing a renewed riding surface, these methods not only repair the existing distress but also slow the progression of future deterioration, thereby prolonging the pavement’s service life and minimizing the need for extensive reconstruction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–333)</small></p>
+<h2 id="distress-characterization-and-causes">Distress characterization and causes</h2>
+<p>The distress addressed by concrete pavement rehabilitation options is found primarily in the outer, truck‑designated lanes of multi‑lane highways, where those lanes have deteriorated to the point that structural rehabilitation or reconstruction is required while the inner lanes remain in relatively good condition. The affected area is confined to a single lane, and the damage often extends only through the upper one‑third to one‑half of the concrete slab, manifesting as joint spalling and other surface‑level defects. Because the degradation is shallow, it chiefly compromises ride quality and can locally undermine structural integrity, yet the severity is sufficient to demand a thick concrete or asphalt overlay—or, in some cases, full‑depth lane reconstruction—to restore the required structural capacity and to match surface elevations with the adjacent inner lanes. Although the report does not quantify a progression rate, it notes that failure to complete repairs properly can lead to increased roughness, which in turn reduces ride comfort and may affect safety. Operationally, the rehabilitation work can cause traffic delays during reconstruction, and careful phasing is needed to minimize impacts while ensuring a smooth, structurally sound surface before any more extensive full‑depth treatments are considered. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 159–333)</small></p>
+<p>Distress in concrete pavements that rehabilitation techniques aim to mitigate is fundamentally driven by two interrelated mechanisms. First, voids that develop beneath the slab over its service life erode the support provided by the underlying base, especially in locations such as bridge approaches and culvert crossings where subsurface conditions are prone to change. The resulting loss of support permits the slab to settle or depress, increasing deflections and degrading the original surface profile. Second, insufficient load transfer across joints and cracks allows slabs to flex excessively under traffic loads, which in turn promotes pumping of water, faulting, the creation of additional voids, and corner breaks. The combination of reduced sub‑grade support and poor load transfer accelerates the deterioration of the pavement, necessitating interventions such as slab stabilization or jacking to fill underlying voids and restore the original profile, and dowel‑bar retrofitting to reestablish effective load transfer and limit deflection‑related failures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 330–335)</small></p>
+<h2 id="applicability-and-treatment-selection">Applicability and treatment selection</h2>
+<p>Concrete pavement rehabilitation is selected based on the condition of the existing slab, the capacity of the subgrade, the traffic configuration, and site‑specific environmental and operational considerations. When the slab retains good to excellent structural capacity, a thin bonded concrete overlay can be placed to increase structural capacity and improve ride quality. If the slab exhibits advanced deterioration that cannot be effectively repaired, an unbonded concrete overlay with a separation layer is appropriate, with the overlay thickness and structural design governed by the support conditions and the anticipated traffic loads. Where the slab is in poor condition with extensive patching, a structural asphalt overlay may be placed directly, or the slab may be cracked‑and‑seated or rubblized to mitigate reflection cracking, provided the underlying subgrade is sufficiently firm; rubblization is avoided when the subgrade is too soft or when the observed distresses are not suited to that method. Modular rehabilitation systems are most suitable where distress is localized—such as deteriorated joints, cracks, or severely damaged slabs—that can be addressed with isolated full‑depth repairs or panel replacements, especially on low‑speed or urban facilities where aesthetics and rapid utility access are valued, and where thinner, longer‑lasting structures can reduce life‑cycle environmental impacts. Single‑lane reconstruction is appropriate on multi‑lane highways when the outer truck lane requires structural repair or reconstruction while the inner lanes remain in relatively good condition; this option is considered when a thick overlay would be needed on the truck lane and the inner lanes would otherwise have to be raised to the same elevation, or when mixed pavement types exist in adjacent lanes without creating major maintenance issues. Environmental benefits are realized when the removed pavement material can be recycled on‑site for the new lane and when the life‑cycle impacts of a lane‑only reconstruction compare favorably with a full‑width overlay. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–160)</small></p>
+<p>Concrete‑pavement rehabilitation techniques such as bonded or unbonded overlays, rubblization, slab stabilization, and slab jacking each have clear limits that dictate when they should be set aside in favor of an alternative maintenance, preservation, or rehabilitation strategy. A bonded concrete overlay, for example, can only be placed when the existing slab is judged to be in good to excellent structural condition; if the slab falls short of that standard, the practitioner must look to other remedies such as slab stabilization, modular replacement, or a structural asphalt overlay. Rubblization, which converts the slab to an aggregate‑like base, is likewise constrained: it is inappropriate when the supporting subgrade is too soft to endure the breaking process or when the pavement’s distress pattern does not align with the conditions for which rubblization is the preferred remedy. In those scenarios, a different preservation or rehabilitation method must be selected. Slab stabilization is only appropriate where a loss of support has been identified and must be applied before any damage from that loss becomes evident; using it after damage has occurred or without a known support deficiency defeats its purpose and calls for another treatment. Similarly, slab jacking is limited to correcting localized settlement or depressions and should not be employed to address common transverse joint faulting, which requires a different repair approach. Whenever any of these criteria are not met, the appropriate course is to choose an alternative maintenance, preservation, or rehabilitation option that better matches the observed condition. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–330)</small></p>
+<h2 id="condition-assessment-and-timing">Condition assessment and timing</h2>
+<p>Concrete pavement rehabilitation is chosen according to the severity and type of distress. When the existing slab remains in good to excellent structural condition, a bonded concrete overlay may be placed to increase capacity or improve ride quality, whereas an unbonded overlay is reserved for pavements whose deterioration is so advanced that repair before overlay is not feasible. If the concrete is in poor condition with extensive patches, material problems, or loss of support, rubblization or crack‑and‑seat is employed to break the slab into an aggregate‑like material, provided the subgrade can support the process. When loss of support is known but surface damage has not yet appeared, slab stabilization or slab jacking should be applied to fill voids or lift settled slabs, especially at bridge approaches or over culverts. Isolated full‑depth failures such as deteriorated joints, cracks, or severely deteriorated whole slabs are appropriate for intermittent modular systems that use precast concrete panels to replace the failed portion. When only the outer truck lanes have reached a condition requiring a structural overlay or full reconstruction while the inner lanes remain relatively good, single‑lane reconstruction or a thick overlay on the outer lane can be performed, with the inner lane receiving a thin overlay only if elevation continuity is needed. Thus, each rehabilitation option is applied at the stage where the identified distress—advanced overall deterioration, extensive patching, loss of support, isolated full‑depth failures, or lane‑specific degradation—matches the selected treatment. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–330)</small></p>
+<h2 id="materials-and-repair-details">Materials and repair details</h2>
+<p>Concrete pavement rehabilitation can be accomplished through a variety of overlay, modular, lane‑reconstruction, and slab‑support techniques, each specifying particular materials, thicknesses, and construction steps. When a structural asphalt overlay is selected, a tack coat is applied to the existing concrete and a new asphalt mix is placed; if the underlying slab is severely deteriorated, the pavement may first be broken up by crack‑and‑seat or rubblization to produce an aggregate‑like base that the subgrade can support. Structural concrete overlays are divided into bonded and unbonded systems. An unbonded overlay incorporates a separation interlayer—commonly a 1‑ to 2‑inch asphalt sheet or a non‑woven geotextile—over which a new concrete slab 6 to 12 inches thick is poured. A bonded overlay, by contrast, consists of a thin 3‑ to 4‑inch concrete layer placed directly on a sound existing slab, creating a monolithic pavement.</p>
+<p>Modular rehabilitation options employ precast concrete elements. For isolated repairs, intermittent systems use full‑depth precast slabs to replace cracked joints or entire deteriorated panels. Larger projects may use continuous systems that join precast panels equipped with dowel bars or employ post‑tensioned prestressed panels, forming a unified slab. Interlocking concrete pavements provide an additional modular alternative suitable for low‑speed or urban routes, offering thin, durable surfaces and convenient utility access.</p>
+<p>In single‑lane rehabilitation the outer, truck‑travel lane is reconstructed in‑place with either an asphalt, concrete, or semirigid pavement layer that matches or slightly exceeds the elevation of the remaining lanes; the inner lanes are then overlaid with a thin asphalt course to achieve functional balance. Material removed from the existing pavement can be processed on‑site and recycled into the new lane construction.</p>
+<p>When loss of support beneath a slab is identified, slab stabilization or slab jacking is performed by injecting a cement grout or expansive polyurethane material into the voids. Stabilization simply fills the voids to reduce deflection, whereas jacking uses the same material to lift the settled slab back to its original profile.</p>
+<p>Load‑transfer deficiencies are addressed through dowel‑bar retrofitting. The procedure cuts slots across the deficient joint or crack, removes the deteriorated concrete, installs dowel bars seated on small concrete chairs, and backfills the slots with a repair grout, thereby creating a continuous load path and limiting pumping, faulting, and corner breaks. Diamond grinding is frequently paired with these rehabilitation measures to remove faulting and lower pavement noise. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the placement of dowel bars during a dowel bar retrofitting operation.</p>
+<!-- concept-compliance:begin fig=1f8d1c95 n=1 -->
+<figure class="cmp-figure" id="cmp-concrete-pavement-rehabilitation-options-1">
+<img src="assets/concrete-pavement-rehabilitation-options/1f8d1c95871bb1c24fb4a91d2fe546c8832b2f3b3e91c4f6ef8eb3dd1913d654.jpg" alt="Dowel bars installed in slots cut across concrete pavement joints.">
+<figcaption>Dowel bars installed in slots cut across concrete pavement joints. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image shows three longitudinal slots cut into a concrete pavement slab, each containing a dowel bar seated on a small support chair. The dowel bars are coated with a yellow slip-layer material to allow for thermal expansion and contraction while maintaining load transfer. This figure illustrates dowel bar retrofitting, a rehabilitation technique that involves cutting slots across joints or cracks to install dowel bars, thereby restoring load transfer and reducing pavement distresses such as pumping and faulting.</p>
+<p><small>[1] — Ch. 11 (pp. 148–335)</small></p>
+<p>The performance of any concrete‑pavement rehabilitation strategy is governed first and foremost by the condition of the existing slab and by how well the selected material and construction method match that condition. For thin‑bonded concrete overlays the new concrete layer is typically only three to four inches thick and must be placed on a slab that is in good to excellent structural condition; the bond between the two layers is essential for durability. When the underlying slab is too deteriorated for repair, an unbonded overlay is used instead, employing a one‑ to two‑inch separation layer—commonly asphalt, but increasingly a non‑woven geotextile—to isolate the new concrete from the weak substrate. Structural asphalt overlays are applied directly to the existing concrete with a tack coat, but if the slab exhibits extensive patching or material loss, rubblization may be considered, provided the subgrade can tolerate the breaking process; a soft subgrade precludes rubblization.</p>
+<p>In single‑lane rehabilitation the need to preserve a uniform deck height drives the design. When only the outer truck lane requires reconstruction while the inner lanes remain serviceable, the new pavement must either match the existing elevation or be placed slightly higher so that a thin overlay on the inner lanes can restore functional performance. Mixed‑type corridors can accommodate an inlaid concrete truck lane adjacent to an existing asphalt lane—or vice‑versa—so long as the combined cross‑section does not create future maintenance problems and the elevations are aligned. The ability to recycle the removed material on‑site also influences construction feasibility and long‑term performance.</p>
+<p>Slab stabilization and slab jacking address loss of support beneath the slab. Stabilization involves injecting a compatible material—typically a cement grout or an expansive polyurethane—into voids that have formed under service before any visible distress appears, thereby reducing deflection. For slab jacking, the same compatible injection material is used to gradually lift a settled slab back to its original profile. Because stabilization is usually the first step in a larger rehabilitation effort, its success depends on early application, prior to the onset of damage caused by loss of support.</p>
+<p>Partial‑depth repairs are appropriate only when distress is confined to the top third to one‑half of the slab, such as joint spalling. Approved repair materials that are chemically and physically compatible with the existing concrete must be used, and the repaired area should be finished with diamond grinding to blend the surface and maintain ride quality. Timing is critical: these repairs are typically performed after slab stabilization and before any full‑depth rehabilitation.</p>
+<p>When joints or cracks exhibit poor load transfer, dowel‑bar retrofitting restores continuity by cutting slots, installing dowels seated on small chairs, and backfilling with repair grout. This improves load transfer, reduces slab deflection, and mitigates pumping, faulting, void formation, and corner breaks. Diamond grinding is often paired with rehabilitation when faulting or excessive noise is present, as it removes surface irregularities and lowers noise levels, further enhancing the performance of the repaired section. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–335)</small></p>
+<h2 id="treatment-procedures">Treatment procedures</h2>
+<p>The rehabilitation process begins with a thorough inspection and cleaning of the existing concrete surface. When the pavement is judged to be in poor condition, it is fragmented into smaller pieces using crack‑and‑seat or rubblization techniques before any overlay is applied. For a structural asphalt overlay, a tack coat is first sprayed onto the intact or treated concrete, after which the asphalt mix is placed. When a concrete overlay is selected, the method of placement dictates the interlayer requirements: an unbonded overlay calls for a 1‑ to 2‑inch separation layer—either asphalt or geotextile—between the old slab and a new concrete layer that is 6 to 12 inches thick, whereas a bonded overlay is limited to a 3‑ to 4‑inch concrete layer that is placed directly on a sound existing slab to create a monolithic bond. Prior to any full‑depth rehabilitation, partial‑depth repairs are performed after slab stabilization; the damaged joint area is cleaned, filled with an approved repair material, and then diamond‑ground to achieve a smooth transition with the surrounding pavement. When dowel bars are retrofitted, slots are cut across the joint or crack, the concrete within the slots is removed and the faces are prepared, small chairs are installed to support the dowels, the dowels are placed on the chairs, and the slots are backfilled with repair grout. The grout and any newly placed concrete or asphalt layers are finished appropriately and allowed to cure, completing the rehabilitation sequence. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–335)</small></p>
+<p>The implementation of concrete‑pavement rehabilitation is driven first by an assessment of the existing slab’s structural condition and the supporting subgrade. When the slab is in good to excellent condition, a bonded concrete overlay can be placed directly, using tack‑coat equipment to bond the new layer to the intact, distressed concrete. If the slab is in poor condition, preparatory breaking—either crack‑and‑seat or rubblization—must be performed before any overlay; the choice of equipment for these steps depends on the ability of the subgrade to support the forces generated, because a soft subgrade cannot sustain rubblization. When deterioration is so advanced that it cannot be effectively corrected, an unbonded overlay is selected, which does not rely on a structural bond to the existing concrete.</p>
+<p>Partial‑depth concrete repairs follow a distinct sequence: slab stabilization is completed first, after which the partial‑depth repair is placed, and only then are full‑depth rehabilitation measures considered. Diamond‑grinding equipment is employed after the repair to blend the restored surface with the surrounding pavement, ensuring a smooth ride; improper finishing at this stage can degrade ride quality. Throughout these processes, the need for specialized equipment—crack‑and‑seat tools, rubblization rigs, tack‑coat applicators, and diamond‑grinding machines—combined with the condition‑dependent sequencing and the requirement that the subgrade be sufficiently firm, governs the feasibility and timing of each rehabilitation option. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–333)</small></p>
+<h2 id="quality-and-workmanship">Quality and workmanship</h2>
+<p>A satisfactory concrete‑pavement rehabilitation is judged by whether the chosen method meets its specific performance requirements: bonded concrete overlays must achieve an effective bond with the existing slab, which in turn requires the existing concrete to be in good to excellent structural condition; unbonded overlays must include an appropriate separation layer (typically 1‑2 in. asphalt or a geotextile) and be placed at the prescribed thickness of about 6‑12 in.; and structural asphalt overlays must be applied over a properly prepared surface with a tack coat, using crack‑and‑seat or rubblization only when the subgrade can support the process. Meeting these conditions indicates an acceptable rehabilitation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the construction of a bonded concrete overlay, a method that requires the existing slab to be in good to excellent structural condition to ensure an effective bond.</p>
+<!-- concept-compliance:begin fig=0bf5b56e n=2 -->
+<figure class="cmp-figure" id="cmp-concrete-pavement-rehabilitation-options-2">
+<img src="assets/concrete-pavement-rehabilitation-options/0bf5b56eec16cb5b17c0fbf2db15aff45880667e6be9863ad9b46ca7470adb35.jpg" alt="A large paving machine placing a bonded concrete overlay on an existing pavement surface.">
+<figcaption>A large paving machine placing a bonded concrete overlay on an existing pavement surface. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image shows a large piece of construction equipment with a screed extending across the width of the road, actively placing a layer of fresh concrete. This scene depicts the construction of a bonded concrete overlay, which is characterized by the placement of a relatively thin concrete layer over an existing concrete pavement. This specific rehabilitation option is used to eliminate surface distresses and improve ride quality while requiring a strong bond between the new overlay and the existing pavement.</p>
+<p><small>[1] — Ch. 11 (pp. 148–149)</small></p>
+<h2 id="performance-and-service-life">Performance and service life</h2>
+<p>Concrete pavement rehabilitation options improve condition and functionality by addressing specific distress mechanisms. Structural overlays are chosen according to the existing slab’s state; an unbonded overlay inserts a separation layer that isolates the new concrete and limits reflection cracking when the underlying pavement is severely deteriorated, whereas a bonded overlay creates a monolithic slab that raises structural capacity and ride quality when the existing concrete remains sound. When the pavement is in poor condition with extensive patches, rubblization reduces the concrete to an aggregate‑base condition, providing a suitable foundation for a structural asphalt overlay that restores functionality and slows further cracking, although the source does not give a quantified service‑life extension for these treatments. Partial‑depth repairs target joint spalling and surface distress confined to the upper one‑third to one‑half of the slab; by applying approved repair materials and often finishing with diamond grinding, the ride quality and structural integrity of the localized area are restored and the joint is sealed, improving overall pavement condition. Dowel‑bar retrofitting restores load transfer across joints or cracks by cutting slots, removing deteriorated concrete, installing dowels seated on small chairs, and backfilling with grout; the improved load sharing reduces slab deflection, pumping, faulting, void formation, and corner breaks, thereby enhancing functional performance and extending service life beyond what would occur without the retrofit. Modular rehabilitation systems, whether applied intermittently with precast slabs for isolated full‑depth joint and crack repairs or continuously for full‑scale slab replacement, provide engineered, thinner sections that are more durable and capable of longer service life, while also facilitating utility cuts that reduce repair costs and user delays, further preserving roadway functionality. Collectively, these treatments raise pavement condition, improve ride quality and load transfer, increase durability, and, where documented, contribute to longer expected service life, although some options lack explicit life‑cycle estimates. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–335)</small></p>
+<p>When concrete pavements are rehabilitated, a number of recurring distresses can undermine the intended performance of the treatment. The most frequently observed problem with both bonded and unbonded overlays is reflection cracking, which arises because the new slab moves independently of the deteriorated concrete beneath it; unbonded overlays mitigate this by incorporating a separation layer, whereas bonded overlays depend on achieving a monolithic connection and are therefore limited to pavements that retain adequate structural condition. Bond failure in a bonded overlay is another common failure mode, and its occurrence is driven by the quality of the bond preparation and the condition of the existing slab. Rubblization, often employed before a structural asphalt overlay, can also become a source of distress when the underlying subgrade lacks sufficient strength, because a soft subgrade cannot support the rubblizing process and may lead to premature failure of the rehabilitated surface.</p>
+<p>Loss of underlying support creates voids that manifest as slab settlement and depressions; slab stabilization attempts to restore support by filling those voids, while slab jacking lifts the settled slab by injecting cement grout or expansive polyurethane. However, slab jacking does not address transverse joint faulting, so if joint faulting is present it may persist after the lift. Joint spalling and other surface distresses that are confined to the upper third to one‑half of the slab are another typical failure, especially when the repair finishing is not executed correctly. Improper finishing can produce poor ride quality, a treatment failure that can be avoided by using approved repair materials and applying a diamond grind to blend the repaired surface to the surrounding pavement.</p>
+<p>Inadequate load transfer across joints or cracks is a root cause of pumping, faulting, void formation, and corner breaks. Poor load transfer permits excessive slab deflection and differential movement, which encourages water infiltration and loss of structural integrity. Dowel‑bar retrofitting restores load transfer by cutting slots across the deficient joint or crack, installing dowel bars on small chairs, and backfilling the slots with repair grout. The success of this treatment hinges on proper slot preparation, correct dowel placement, and high‑quality grout fill. Across all of these rehabilitation options, the development of failures is fundamentally influenced by the existing concrete condition, the effectiveness of bond or separation layers, the support capacity of the subgrade, the accuracy of loss‑of‑support diagnosis, the quality of finishing and joint sealing, and the precision of load‑transfer restoration procedures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 148–335)</small></p>
+<h2 id="monitoring-and-follow-up">Monitoring and follow-up</h2>
+<p>When the outer truck lanes of a multi‑lane highway show clear structural deficiency—evidenced by the need for a thick concrete or asphalt overlay—while the inner lanes remain in relatively good condition, the disparity signals that additional rehabilitation is required. In such cases the outer lane may be locally reconstructed or receive a structural overlay, and the inner lanes are typically treated with a thin overlay to preserve a uniform surface elevation. The emergence of voids beneath a concrete slab, especially at bridge approaches or over culverts, creates loss of support that manifests as settlement or depressions; this condition calls for slab stabilization and, when the slab has begun to settle, slab jacking using cement grout or expansive polyurethane to lift the slab back to its original profile before visible cracking occurs. Surface distress confined to the upper one‑third to one‑half of the slab, such as joint spalling, also indicates a performance trend that warrants partial‑depth repair with approved materials, followed by diamond grinding to restore ride quality and properly seal the joints; if the repair does not achieve acceptable smoothness, further maintenance or full‑depth rehabilitation may become necessary. Finally, joints or cracks that exhibit poor load transfer produce excessive deflection, pumping, faulting, void formation, or corner breaks, revealing insufficient load‑transfer capacity; addressing these deficiencies typically involves dowel‑bar retrofitting to improve load transfer and mitigate the associated distresses. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 159–335)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

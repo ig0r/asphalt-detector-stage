@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sustainability Assessment</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html" class="active" aria-current="page">Sustainability Assessment</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><span class="crumb-sep">›</span><span class="crumb-current">Sustainability Assessment</span></nav>
+<article><h1>Sustainability Assessment</h1>
+<div class="meta"><div class="part-of">Part of: <a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a> <span class="edge edge-taxonomic" title="Sustainability Assessment is a topic under Pavement Sustainability Assessment and Decision-Making.">is-subtopic-of</span></div><div class="edge-reading">Sustainability Assessment is a topic under Pavement Sustainability Assessment and Decision-Making.</div><div>Created 2026-11-25 · Updated 2026-11-30</div></div>
+<p>Sustainability assessment is a systematic, life‑cycle‑wide framework that helps owners and agencies select the most appropriate combination of life‑cycle cost analysis, life‑cycle assessment, and rating‑system tools to meet strategic goals such as greenhouse‑gas reduction, cost efficiency, or broader societal outcomes [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. By quantifying economic costs, emissions, and performance from material extraction through construction, use, maintenance, and end‑of‑life, it enables trade‑off analysis—often via Pareto‑optimal frontiers—and the weighting of criteria according to agency‑defined priorities, while recognizing that robust equity and social‑impact metrics remain largely unavailable [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The approach is applicable at any major stage of a pavement program, from early design alternative generation through maintenance planning, and its results are used to guide decisions, set performance thresholds, and document measurable improvements across the three sustainability pillars [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Sustainability Assessment”</strong> also include the following subtopics: <a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a>, <a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a>, <a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a>, <a href="sustainability-metrics.html">Sustainability Metrics</a>, and <a href="sustainability-rating-systems.html">Sustainability Rating Systems</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 886 210" width="886" height="210" role="group" aria-label="Concept map: Sustainability Assessment and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="338" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="443" y="40">Sustainability Assessment</tspan></text></g>
+    <path class="hd-edge" d="M443 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M443 64 V 96 H 267 V 128"/>
+    <path class="hd-edge" d="M443 64 V 96 H 443 V 128"/>
+    <path class="hd-edge" d="M443 64 V 96 H 619 V 128"/>
+    <path class="hd-edge" d="M443 64 V 96 H 795 V 128"/>
+    <g class="hd-child" data-slug="life-cycle-assessment-lca" data-desc="Life‑Cycle Assessment (LCA) is a systematic, transparent, and quantitative framework that captures the environmental burdens of pavement systems from raw‑material extraction through construction…"><title>Life‑Cycle Assessment (LCA) is a systematic, transparent, and quantitative framework that captures the environmental burdens of pavement systems from raw‑material extraction through construction…</title><a href="life-cycle-assessment-lca.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="144">Life-Cycle</tspan> <tspan x="91" y="160">Assessment (LCA)</tspan></text></a></g>
+    <g class="hd-child" data-slug="life-cycle-cost-analysis-lcca" data-desc="Life‑Cycle Cost Analysis (LCCA) is an economic decision‑support tool that agencies use to evaluate competing pavement alternatives over the entire service life of a project."><title>Life‑Cycle Cost Analysis (LCCA) is an economic decision‑support tool that agencies use to evaluate competing pavement alternatives over the entire service life of a project.</title><a href="life-cycle-cost-analysis-lcca.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">Life-Cycle Cost</tspan> <tspan x="267" y="160">Analysis (LCCA)</tspan></text></a></g>
+    <g class="hd-child" data-slug="life-cycle-cost-and-environmental-impact-analysis" data-desc="Life‑Cycle Cost and Environmental Impact Analysis is a quantitative framework applied during the design‑life selection stage of a pavement project to evaluate alternative materials, design‑life…"><title>Life‑Cycle Cost and Environmental Impact Analysis is a quantitative framework applied during the design‑life selection stage of a pavement project to evaluate alternative materials, design‑life…</title><a href="life-cycle-cost-and-environmental-impact-analysis.html"><rect x="368" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="443" y="144">Life-Cycle Cost and</tspan> <tspan x="443" y="160">Environmental…</tspan></text></a></g>
+    <g class="hd-child" data-slug="sustainability-metrics" data-desc="Sustainability Metrics are a suite of quantitative tools that enable agencies to evaluate pavement alternatives by linking performance, life‑cycle cost, and environmental impact within a chosen…"><title>Sustainability Metrics are a suite of quantitative tools that enable agencies to evaluate pavement alternatives by linking performance, life‑cycle cost, and environmental impact within a chosen…</title><a href="sustainability-metrics.html"><rect x="544" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="619" y="144">Sustainability</tspan> <tspan x="619" y="160">Metrics</tspan></text></a></g>
+    <g class="hd-child" data-slug="sustainability-rating-systems" data-desc="A sustainability rating system is a point‑based framework that distills a catalog of best‑practice measures into a single, common metric, often expressed as a tally of points that may be weighted to…"><title>A sustainability rating system is a point‑based framework that distills a catalog of best‑practice measures into a single, common metric, often expressed as a tally of points that may be weighted to…</title><a href="sustainability-rating-systems.html"><rect x="720" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="795" y="144">Sustainability</tspan> <tspan x="795" y="160">Rating Systems</tspan></text></a></g>
+    <path class="hd-stub" d="M91 176 V 194"/>
+    <path class="hd-stub" d="M267 176 V 194"/>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>Sustainability Assessment integrates <a href="life-cycle-assessment-lca.html">Life-Cycle Assessment</a> to quantify environmental burdens and <a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis</a> to determine economic net present values, while employing <a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a> to expose trade-offs via Pareto frontiers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The framework utilizes <a href="sustainability-metrics.html">Sustainability Metrics</a> to translate disparate performance and emission data into a unified point scale for strategic comparison, and applies <a href="sustainability-rating-systems.html">Sustainability Rating Systems</a> to aggregate best-practice credits into a single common score for prioritization. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#timing-and-implementation">Timing and implementation</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (5)</summary><div class="subconcepts-body"><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a> · <a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a> · <a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a> · <a href="sustainability-metrics.html">Sustainability Metrics</a> · <a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></div></details>
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>Sustainability assessment is intended to support the owner or agency’s decision about which sustainability evaluation framework—life‑cycle cost analysis, life‑cycle assessment, a rating system, or a combination of these—is most appropriate for a given pavement project. The selection is shaped by the agency’s strategic priorities, such as statewide greenhouse‑gas reduction goals or a desire to communicate sustainability performance, by the specific characteristics of the project—including the range of design alternatives, material options, maintenance or overlay strategies, and the potential use of recycled versus virgin materials—and by the outcomes the owner wishes to achieve, whether minimizing life‑cycle cost, emissions, or broader societal impacts. By quantifying costs, emissions, and performance across the full pavement life cycle, the assessment enables the agency to match its goals with the method that best captures the relevant metrics, to evaluate trade‑offs, and to choose the most suitable approach, recognizing that the methods can be applied independently or in concert while noting that equity and social‑impact metrics remain largely unavailable. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 10 (p. 29), Ch. 11 (pp. 49–434)</small></p>
+<p>Sustainability assessment was introduced to remedy the lack of a unified, systematic method for defining and evaluating explicit sustainability objectives across the full life‑cycle of a pavement. Transportation agencies must balance engineering performance with environmental stewardship, economic efficiency, and social equity, yet current practice measures performance, cost, and environmental effects in isolation and suffers from inconsistent definitions, system boundaries, and valuation methods. Without a common set of quantitative tools, agencies cannot establish baseline benchmarks, track progress toward goals such as statewide greenhouse‑gas reduction targets, or communicate sustainability performance. The assessment therefore supplies a structured framework that combines performance assessment, life‑cycle cost analysis, life‑cycle assessment, and rating systems, enabling trade‑off analysis, Pareto‑optimal selection, and the setting of performance thresholds—such as a minimum service life of 15 years and a roughness limit of 137 in/mi—while accommodating agency‑specific weightings of cost versus emissions. It also addresses the need to quantify the benefits of recycled‑material use, optimize transport distances, and evaluate maintenance and preservation strategies, all within the broader life‑cycle that includes material production, construction, use, rehabilitation, and end‑of‑life. Crucially, the framework highlights persistent gaps, notably the scarcity of accepted metrics for equity and other social impacts and the difficulty of weighting disparate results, which must be resolved to ensure that any new material or design choice delivers net environmental benefits without compromising pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 2 (p. 23), Ch. 10 (p. 29), Ch. 11 (pp. 34–442)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Sustainability assessment can be applied across the full spectrum of pavement projects. In the design‑bid‑build delivery process, regardless of whether the pavement is asphalt, concrete, modular or composite, the assessment is appropriate during the design phase when alternatives are generated; tools such as life‑cycle cost analysis, life‑cycle assessment and rating systems are then used to compare economic, environmental and societal impacts. The same suite of tools is also relevant for major pavement projects in which the agency seeks the lowest life‑cycle‑cost solution during the pavement‑type selection stage, or when a statewide greenhouse‑gas reduction target or a strategic objective to demonstrate sustainability calls for broader rating‑system analysis. Beyond new construction, sustainability assessment is especially useful for maintenance and preservation decisions, for example when selecting overlay intervals or trigger roughness levels; by plotting life‑cycle cost against greenhouse‑gas emissions, decision‑makers can identify Pareto‑optimal alternatives and apply cost or sustainability constraints to narrow the set of acceptable treatments, frequencies and functional condition levels. Because the methods are adaptable, they can be employed at any major stage of a pavement program—agency‑wide goal setting, system‑level analysis, or the evaluation of an individual project—whenever a decision‑maker needs to compare alternatives or measure impacts, independent of specific asset conditions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 140–434)</small></p>
+<p>When an agency lacks the data or analytical tools needed to quantify social impacts, or when the results from performance assessment, life‑cycle cost analysis, and life‑cycle assessment cannot be readily compared or weighted, a comprehensive sustainability assessment becomes impractical. In such cases a more narrowly focused approach is preferable. If the primary objective is to meet a statewide greenhouse‑gas reduction target, applying life‑cycle assessment alone provides a direct metric for accounting and process improvement. When the goal is to minimize life‑cycle cost, life‑cycle cost analysis by itself is sufficient. For agencies that wish to communicate sustainability through a single, aggregated score, a rating system that consolidates economic, environmental, and best‑practice criteria into one point value can replace a multi‑method assessment. Ultimately, the decision depends on the owner’s priorities, the characteristics of the project, and the desired outcomes; when those priorities are limited to a single dimension or when reliable equity or social‑impact metrics are unavailable, agencies should rely on the single tool that directly addresses the targeted goal or develop supplemental analyses rather than depend on the full suite of sustainability assessment methods. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 49–434)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>A sustainability assessment of a pavement must begin with a complete accounting of all cost elements, starting with the initial construction outlay and extending to discounted future expenditures such as routine maintenance, user‑cost impacts, reconstruction, rehabilitation, restoring and resurfacing. For projects that incorporate recycled materials, the analysis must also capture the costs of material handling, preparation for reuse, and especially transportation, because distance to the nearest recycling or virgin‑material source directly influences both cost and environmental impact. Economic inputs further include vehicle operating costs, crash‑related costs, and any premium or additional thickness associated with the chosen design, which affect the upfront financial burden.</p>
+<p>Environmental information is required for every stage of the pavement’s life cycle. The assessment must quantify the energy consumed and greenhouse‑gas emissions—expressed as global‑warming‑potential—during raw‑material extraction, refining, transport, and binder production, whether the binder is conventional asphalt cement, cutbacks, emulsions, or contains modifiers such as rubber, polymers, or emulsifying agents. The mixture type (hot‑mix, warm‑mix, dense‑graded, open‑graded) and placement method (paver versus surface treatment) also shape the environmental profile, as does the amount and type of recycled content (RAP, CRM, RAS, etc.). Additional environmental metrics include pollutant loading in storm‑water runoff, noise generation, air‑quality effects, and storm‑water treatment requirements, all of which feed into rating‑system calculations.</p>
+<p>Site‑specific and condition data provide the context needed to interpret the cost and environmental numbers. The assessment must record the project’s location, climate, locally available materials, facility type, required level of service, and the agency’s overarching economic, environmental, and societal goals. Functional condition indicators—particularly pavement roughness or trigger levels that dictate overlay frequency—must be measured, together with expected service life, macro‑texture, permeability, and surface reflectivity, because these attributes influence use‑phase impacts such as vehicle fuel consumption, noise, safety performance, storm‑water runoff volumes, and urban temperature effects. Traffic‑related inputs, including congestion impacts, lane‑closure durations, and fuel use, translate directly into both cost and emissions outcomes.</p>
+<p>Stakeholder input is essential for balancing trade‑offs. Agencies supply relative weightings for life‑cycle cost versus life‑cycle CO₂ emissions, or impose explicit cost or sustainability constraints that determine which points on the Pareto‑optimal frontier are acceptable. When a design incorporates higher initial environmental impacts—such as greater GWP from material production—the assessment uses the projected design life (for example, 20, 40, or 100 years) to calculate a payback period, indicating when cumulative environmental benefits offset the larger upfront burden. This integrated set of cost, environmental, condition, traffic, site, and stakeholder data enables a rigorous trade‑off analysis that aligns pavement decisions with the defined sustainability objectives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 10 (p. 29), Ch. 11 (pp. 34–442)</small></p>
+<p>The source states that sustainability assessment information must be accurate and region‑specific, emphasizing the need to populate the life‑cycle inventory database with accurate, regionalized data and to develop models that accurately capture use‑phase impacts. It does not specify any explicit requirements for how current or how complete the information must be. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 440–442)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>To conduct a pavement sustainability assessment the analyst should assemble a portfolio of alternatives that span the full spectrum of performance, cost, environmental, and emerging social dimensions. The analytical backbone consists of four core tools—performance assessment to gauge fitness‑for‑use, life‑cycle cost analysis (LCCA) to capture total ownership cost, life‑cycle assessment (LCA) to quantify environmental burdens, and a sustainability rating system such as Greenroads®, INVEST, Envision™ or GreenLITES that aggregates best‑practice metrics into a common score. These tools may be applied singly or in concert, and a trade‑off analysis can be layered on top to reveal the Pareto frontier between life‑cycle cost and emissions. On the material side the alternatives include the choice of binder (asphalt cement, cutbacks, or emulsions) and the selection and dosage of binder modifiers (rubber, polymers, PPA, solvents, emulsifying agents). Mixture design options such as hot‑mix versus warm‑mix, dense‑graded versus open‑graded, and the construction method (paver placement versus surface‑treatment application) must be examined for their energy use and emissions. The quantity and type of recycled‑content waste material—reclaimed asphalt pavement (RAP), reclaimed concrete material (CRM), reclaimed asphalt shingle (RAS), or other recycled aggregates—should be compared with virgin aggregate, and the analysis should differentiate on‑site recycling or short‑range haulage from long‑distance transport, recognizing that local sources are often more cost‑effective. Closed‑loop recycling (returning material to the same pavement system) and open‑loop recycling (diverting material to other uses) can be evaluated using allocation rules such as the cut‑off or substitution method to assign recycling credits. Structural alternatives—conventional asphalt, Portland cement concrete, modular panels, or composite systems—should be assessed with the same suite of tools. Service‑life alternatives provide another axis of comparison; designs targeting 20‑, 40‑, or 100‑year design lives can be contrasted by their global‑warming‑potential (GWP) in the production and construction phases, noting that a 40‑year design initially incurs higher GWP than a 20‑year design and that the crossover point where the 100‑year design becomes advantageous occurs around 93 years. Operational alternatives such as different overlay intervals and associated roughness triggers—e.g., intervals shorter than 15 years with a trigger of 137 in/mi—can be plotted on a Pareto chart of life‑cycle cost versus emissions to identify optimal strategies. By juxtaposing these measurement approaches with the full set of material, structural, service‑life, and operational alternatives, the assessment yields a comprehensive picture of pavement sustainability while also highlighting the current lack of widely accepted equity and social‑impact metrics. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 2 (p. 23), Ch. 10 (p. 29), Ch. 11 (pp. 47–434)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>The decision for a sustainability assessment should be governed primarily by life‑cycle cost and the associated environmental impact, typically expressed as greenhouse‑gas emissions. Using a Pareto analysis, alternatives are plotted on a cost‑versus‑emissions chart and the final choice is made from the Pareto‑optimal frontier, where the agency’s relative weighting of cost and sustainability (or any explicit cost or sustainability constraints) determines the selected option. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 302–304)</small></p>
+<p>Weighting competing sustainability criteria for a pavement project begins with a clear articulation of the owning agency’s strategic goals and the specific attributes of the project. The agency first identifies the relative importance of economic, environmental, and societal objectives, taking into account the materials and technologies that are available and the broader system context in which the pavement will operate. Functional performance serves as the baseline filter; any alternative that would compromise serviceability is eliminated because a loss of performance can negate any cost or environmental advantage. Once performance is secured, the agency applies life‑cycle perspectives in proportion to its stated priorities. When minimizing total cost is the dominant aim, life‑cycle cost analysis receives the greatest weight; when reducing greenhouse‑gas emissions or meeting other environmental targets is paramount, life‑cycle assessment is emphasized; and when a comprehensive communication of sustainability is desired, a rating‑system approach translates disparate results into a common point scale that can be aligned with strategic credits. Trade‑offs among these dimensions are examined explicitly, often by plotting cost against emissions to generate a Pareto‑optimal frontier. The agency then selects the point on that frontier that best reflects its relative valuation of cost versus emissions, subject to any project‑specific constraints. Rating systems further aid weighting by providing a unified metric that incorporates multiple sustainability components, allowing agencies to target specific credits that match their objectives. Because robust, universally accepted metrics for equity and social impacts are still lacking, these dimensions currently receive limited quantitative weighting until more reliable measures are developed. Ultimately, the weighting of criteria emerges from a systematic, context‑sensitive process that integrates performance, LCCA, LCA, and rating‑system scores, balances trade‑offs, and respects the agency’s declared priorities while acknowledging the present gaps in social‑impact measurement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 2 (p. 23), Ch. 10 (p. 29), Ch. 11 (pp. 49–442)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>Sustainability assessment of pavements relies on a core set of quantitative evaluation tools that can be applied singly or in combination to capture the economic, environmental, and social dimensions of a project. A functional‑performance assessment provides a numeric measure of how well a pavement meets its service expectations and serves as the basis for determining fitness for use. Economic impacts are quantified through life‑cycle cost analysis, most often implemented with the FHWA RealCost software, which aggregates initial expenditures and discounted future costs to produce a total cost over the pavement’s service life. Environmental burdens are measured with life‑cycle assessment, which quantifies energy use, greenhouse‑gas emissions, and other impacts across the entire life cycle of the pavement system. Sustainability rating systems translate a range of best‑practice criteria—such as the proportion of recycled material, design service life, storm‑water pollutant loading, and pedestrian accessibility—into a common point‑based score that enables comparison across alternatives. Trade‑off analysis is treated as a holistic benefit‑cost analysis that incorporates risk considerations, allowing agencies to weigh economic, environmental, and social impacts together. When decisions involve two dominant criteria, a Pareto‑analysis approach is sometimes employed, plotting life‑cycle cost against greenhouse‑gas emissions to locate a Pareto‑optimal frontier and highlight cost‑environment trade‑offs for different maintenance or material strategies. Emerging integrated tools are beginning to blend LCCA, LCA, and rating‑system elements, supporting more comprehensive trade‑off analyses among competing sustainability objectives. Together, these tools provide the quantitative foundation for comparing design alternatives and aligning pavement choices with agency sustainability goals. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 2 (p. 23), Ch. 10 (p. 29), Ch. 11 (pp. 47–442)</small></p>
+<p>The results of a pavement sustainability assessment are fundamentally driven by a series of assumptions that introduce considerable uncertainty. Central to the analysis is the premise that sustainability is an aspirational, context‑sensitive goal; each project must be evaluated against its specific location, climate, available materials, facility type, required service level, and the overarching objectives of the agency. Because the definition of sustainability evolves, a material or technology that appears beneficial in one setting may become counterproductive in another—for instance, importing recycled aggregates from a distant source can raise greenhouse‑gas emissions relative to using locally sourced virgin aggregate. Assumptions about system boundaries further shape the outcome. Life‑cycle assessment (LCA) frameworks are still being refined, and the set of processes included—construction, use, maintenance, and end‑of‑life disposal—varies among studies, making comparisons difficult. The life‑cycle cost analysis (LCCA) assumes that the total economic cost over the pavement’s service life adequately captures the economic dimension, while sustainability rating systems reduce a checklist of best‑practice items to a single point metric, an approach that is inherently subjective. Weighting of disparate metrics—performance, cost, and environmental impact—adds another layer of uncertainty because the relative importance of each factor depends on agency priorities, and there is no widely accepted quantitative metric for equity or social impacts. Consequently, any inclusion of social dimensions relies on subjective judgments about which practices to count and how heavily to weight them. Assumptions concerning material properties, design life, and initial environmental impact also influence results. Payback‑time analyses, which compare the period required for a higher‑impact, longer‑life design to “break even” with a standard alternative, are highly sensitive to the chosen payback period; the reported crossover point of 93 years between 40‑ and 100‑year design lives illustrates how small variations in input data can dramatically shift the outcome, and longer periods increase confidence gaps. The analysis typically assumes that maintenance and preservation activities are inherently sustainable, yet the environmental consequences of specific treatment types, application frequencies, and functional condition levels such as surface roughness are often omitted. When recycled‑material pavements are evaluated, the assessment presumes a transport distance that balances cost and emissions, generally favoring on‑site recycling or short‑radius movement, and applies an allocation rule—most commonly the cut‑off or substitution method—to assign recycling credits or burdens. It also assumes that the recycled material’s properties and the local collection infrastructure are sufficient for reuse, even though performance risk, whether perceived or real, introduces variability in predicted service life and functionality. The optimal proportion of recycled content is treated as context‑specific and may evolve as technologies and implementation methods improve. Underlying all of these assumptions are data gaps. Life‑cycle inventory data required for LCA are often incomplete or lack regional specificity, reflecting the broader need to develop a consensus LCA framework and to populate databases with accurate, localized information. Models used to estimate use‑phase impacts are still evolving, limiting the ability to capture the contribution of the use phase accurately. Simple tools for integrating performance assessment, LCCA, and LCA are not yet widely available, further complicating the trade‑off analysis. Together, the evolving definition of sustainability, variable system boundaries, subjective weighting, the absence of robust equity/social metrics, uncertainties in life‑cycle data, and assumptions about maintenance, transport, and recycled‑material performance create a landscape in which sustainability assessment results are highly dependent on the underlying assumptions and the uncertainties they entail. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 2 (p. 23), Ch. 11 (pp. 34–442)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>The owner or the agency that funds and oversees the pavement project is the central participant throughout the sustainability assessment. It first supplies the essential input by establishing the project’s design and policy objectives, including any explicit sustainability goals, and by articulating the priorities that will guide the analysis—such as the relative importance of life‑cycle cost versus greenhouse‑gas emissions. With those priorities defined, the owner or agency selects the combination of life‑cycle assessment, life‑cycle cost analysis, rating‑system approaches, or other quantitative tools that best address the stated objectives. It then applies the chosen methodology, for example a Pareto‑optimal analysis that uses the agency‑set values for cost and emissions to locate the preferred point on the frontier, and makes the final selection of the alternative that satisfies the constraints. The same entity that provided the input and made the methodological choices also issues the approval of the sustainability assessment outcome. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 10 (p. 29), Ch. 11 (pp. 140–433)</small></p>
+<p>The range of sustainability assessment approaches that can be applied to pavement projects is bounded by a combination of standards, agency policies, and strategic goals rather than by explicit permitting or funding mandates. The ISO 14044 standard defines how life‑cycle inputs and outputs must be allocated, which limits the choice of allocation methodology to the options described in that standard, most commonly the cut‑off and substitution approaches, with open‑ or closed‑loop options also permissible. In parallel, state departments of transportation that have adopted policies to select the lowest‑life‑cycle‑cost solution require the use of life‑cycle cost analysis when choosing pavement types, and any statewide greenhouse‑gas reduction targets make life‑cycle assessment the preferred metric for accounting and improvement. When a DOT’s strategic objective includes communicating sustainability, rating‑system requirements may compel the inclusion of both life‑cycle cost analysis and life‑cycle assessment within the evaluation framework. Economic‑incentive policies that favor recycled pavement materials further shape the assessment by encouraging cost‑effective recycling options, although they do not constitute a distinct permitting or funding rule. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 349–433)</small></p>
+<h2 id="timing-and-implementation">Timing and implementation</h2>
+<p>The decision to perform a sustainability assessment should be made at the very start of the pavement design process, immediately after the owner or agency defines its design, policy and sustainability objectives. Once those objectives are set and the design alternatives are generated, tools such as LCCA, LCA and rating systems are then applied to evaluate the economic, environmental and societal impacts. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (p. 140)</small></p>
+<p>Action for a sustainability assessment is triggered when the evaluated pavement alternatives are not on the Pareto optimal frontier, meaning a lower life‑cycle cost could be achieved without raising GHG emissions. Specifically, options that fall to the right of the frontier with a service life of less than 15 years and a roughness below 137 in/mi are identified as sub‑optimal and prompt a reassessment of overlay frequency or treatment. Moreover, any agency‑imposed cost or sustainability constraint that narrows the acceptable range on the frontier also initiates a decision to adjust the maintenance or preservation plan. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 302–304)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Success in a pavement sustainability assessment is reached when the pavement demonstrably satisfies the four system characteristics: it achieves the engineered performance for which it was built, it preserves or restores the surrounding ecosystem, it utilizes financial, human and environmental resources efficiently, and it meets basic human needs such as health, safety, equity and comfort. This condition is confirmed by measurable improvements across the three sustainability pillars throughout the pavement’s service life, including lower energy consumption, reduced greenhouse‑gas emissions, diminished noise, better storm‑water treatment, safer and smoother travel, greater access and aesthetic value, and lower construction, maintenance, vehicle‑operating and crash costs. A clear baseline must be established and each design alternative must either match or exceed that baseline, with the degree of improvement quantified through the four established tools—performance assessment, life‑cycle cost analysis, life‑cycle assessment and sustainability rating systems—applied singly or in combination. Life‑cycle cost analysis provides the total project cost over the asset’s life; life‑cycle assessment supplies inventories of environmental impacts such as energy use, GHG emissions, noise, air‑quality and storm‑water effects; rating systems translate best‑practice metrics into a common point score that can be aligned with agency‑defined sustainability credits. Trade‑off analysis, for example a Pareto‑optimal frontier that plots life‑cycle cost against GHG emissions, ensures that any increase in cost is offset by a commensurate reduction in emissions, while pay‑back‑time analysis identifies the crossover year at which the cumulative impact of an alternative equals or falls below that of a conventional baseline—illustrated by a 29‑year crossover for a 40‑year pavement versus a 20‑year pavement, or a 93‑year crossover for longer design lives. Success is therefore recorded when the quantitative results—detailed life‑cycle cost data, emissions inventories, and composite rating scores—meet or surpass agency‑set thresholds or credit goals for functional performance, economic efficiency, environmental impact and social outcomes, and when these results are documented with numeric measures of material efficiency, cost savings and emission reductions. Moreover, the assessment must align with the owner’s or agency’s priorities and the specific project characteristics, delivering the intended outcomes such as the lowest total cost, the greatest GHG reduction, or clearer communication of performance, and must be capable of monitoring progress over time and demonstrating tangible benefits to the pavement community. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 2 (p. 23), Ch. 10 (p. 29), Ch. 11 (pp. 34–442)</small></p>
+<p>Results from pavement sustainability assessments should be entered into the emerging integrated tools that combine life‑cycle cost analysis, life‑cycle assessment, and sustainability rating‑system metrics, using a consensus LCA framework populated with accurate, region‑specific inventory data. By maintaining this database, agencies can continuously monitor overall sustainability progress, compare the environmental impacts of alternative designs, and feed the insights back into future material‑selection and design decisions to achieve better trade‑offs. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 440–442)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a></li>
+<li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a></li>
+<li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li>
+<li><a href="sustainability-metrics.html">Sustainability Metrics</a></li>
+<li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

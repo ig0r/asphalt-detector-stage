@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construction Quality Control and Assurance</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html" class="active" aria-current="page">Construction Quality Control and Assurance</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><span class="crumb-sep">›</span><span class="crumb-current">Construction Quality Control and Assurance</span></nav>
+<article><h1>Construction Quality Control and Assurance</h1>
+<div class="meta"><div class="part-of">Part of: <a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a> <span class="edge edge-taxonomic" title="Construction Quality Control and Assurance is a topic under Pavement Construction and Quality Assurance.">is-subtopic-of</span></div><div class="edge-reading">Construction Quality Control and Assurance is a topic under Pavement Construction and Quality Assurance.</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>Construction Quality Control and Assurance (CQCA) is a systematic program that monitors and verifies that every material, process, workmanship, and performance characteristic of pavement construction conforms to design‑derived specifications, thereby securing the intended durability, service life, and ride quality of concrete and asphalt pavements[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. It achieves this by controlling batch size, mixing time, and drum revolutions for concrete and by inspecting placement, compaction, joint density, temperature, layer thickness, segregation, and in‑place density for asphalt, while employing real‑time profiling, resident‑engineer oversight, and statistical percent‑within‑limits evaluation to trigger corrective actions whenever deviations arise[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The program integrates calibrated equipment, frequent moisture and scale checks, standardized test methods (e.g., AASHTO M 157, ASTM C94, LTPP P46), and documented inspection and testing records to ensure uniformity, smoothness, and structural performance, ultimately extending pavement service life and reducing lifecycle costs[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Construction Quality Control and Assurance”</strong> also include the following subtopics: <a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 192" width="242" height="192" role="group" aria-label="Concept map: Construction Quality Control and Assurance and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="32">Construction Quality Control</tspan> <tspan x="121" y="48">and Assurance</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="quality-and-performance-of-constructed-pavement" data-desc="The Quality and Performance of Constructed Pavement program is a performance‑specification‑driven system that evaluates and controls key material and construction attributes of any pavement…"><title>The Quality and Performance of Constructed Pavement program is a performance‑specification‑driven system that evaluates and controls key material and construction attributes of any pavement…</title><a href="quality-and-performance-of-constructed-pavement.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Quality and</tspan> <tspan x="121" y="160">Performance of…</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>Construction Quality Control and Assurance incorporates the <a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a> program as a performance‑specification‑driven system that evaluates and controls key material and construction attributes of any pavement structure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The program operates by continuously monitoring in‑situ density with calibrated ground‑penetrating radar, surface temperature with infrared thermography positioned immediately behind the screed, and intelligent‑compaction roller data on passes, speed and temperature. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] By insisting on high‑quality paving materials, proper tack‑coat application, and consistent workmanship, the approach raises initial material quality, extends service life, reduces lifecycle cost, and supports sustainability goals. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#relationship-to-long-term-performance">Relationship to long-term performance</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (2)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a>, <a href="#ref-2">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></div></details>
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>Construction Quality Control and Assurance programs are directed at a range of material, process, workmanship, and performance characteristics that together determine the durability, service life, and ride quality of both concrete and asphalt pavements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] For concrete, the program monitors the consistency and uniformity of each batch by controlling batch size, material sequencing, and mixing time, with prescribed minimum mixing times of one minute plus fifteen seconds per cubic yard and a limit of three hundred drum revolutions after water addition. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Scale calibration, frequent aggregate moisture checks, and regular mixer‑uniformity testing are required to keep fresh‑state properties such as slump, air content, and workability within specification, and to ensure that hardened properties including strength, freeze‑thaw resistance, and overall durability are uniform throughout the batch. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Any deviation from these limits triggers corrective actions to preserve the intended performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] For asphalt, the quality program inspects and tests placement, compaction, and smoothness, requiring verification of subgrade density, ambient and mix temperatures, layer thicknesses, joint construction, segregation, and in‑place density expressed as air voids. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Acceptance of these characteristics is often based on a percent‑within‑limits statistical approach, and profile testing is used to confirm the as‑constructed smoothness. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Longitudinal joints receive special attention; their density must not fall more than two percent below the mat density and no individual measurement may be less than ninety percent of the theoretical maximum, while segregation and lack of adhesion are also monitored to prevent joint failures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Smoothness is further evaluated in real time for concrete pavements using non‑contact surface profilers positioned behind the paver, which generate International Roughness Index and Profile Index values that allow immediate adjustments to the construction process. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] By enforcing construction quality specifications and an effective quality‑assurance plan, the program seeks to reduce variability in construction practices, thereby achieving higher and maintained levels of smoothness, frictional properties, structural and functional performance, load‑bearing capacity, and ultimately a longer service life for the pavement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] For unbound materials, Construction Quality Control and Assurance focuses on evaluating the resilient modulus performance characteristic, requiring that testing proceed only after formal approvals such as FHWA COTR clearance, Form L04 endorsement, and completion of material classification. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The laboratory’s QC/QA plan for resilient‑modulus testing must be approved, and the laboratory must demonstrate that its testing equipment satisfies or exceeds the protocol specifications and follows the prescribed start‑up and QC procedures, thereby ensuring that the measured resilient modulus reflects the intended material behavior. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p>The following figure illustrates the experimental setup used to measure these material properties, showing an asphalt specimen with extensometers mounted.</p>
+<!-- concept-compliance:begin fig=b78b054b n=1 -->
+<figure class="cmp-figure" id="cmp-construction-quality-control-and-assurance-1">
+<img src="assets/construction-quality-control-and-assurance/b78b054bc71fc7dec68203f89aad774e31b7c84a56fdc471c6d2c58fb0debb9e.jpg" alt="Cylindrical asphalt concrete specimen with two mechanical extensometers mounted on opposite sides for measuring deformation.">
+<figcaption>Asphalt specimen with extensometers mounted [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image displays a cylindrical asphalt core specimen mounted between two mechanical testing devices equipped with extensometers.</p>
+<p><small>[1] — Ch. 11 (pp. 110–209); [2] — App. B (p. 291)</small></p>
+<p>Construction Quality Control and Assurance is intended to guarantee that every phase of pavement construction and material testing conforms to design‑derived specifications so that the finished pavement attains its required structural and functional performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] For concrete and asphalt mix production, the primary requirement is that the on‑site mix matches the laboratory mix design, which is verified by field testing of each batch and by meeting uniformity criteria such as the AASHTO M 157 limit of 300 drum revolutions after water addition and a minimum mixing time of one minute plus 15 seconds per cubic yard unless performance testing demonstrates acceptable uniformity in a shorter period. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Consistent batch‑to‑batch uniformity is required to prevent variability that would otherwise degrade ride quality, surface texture, and service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] For each pavement layer, placement and compaction must achieve the specified in‑place density, with longitudinal joints required to be within two percent of the surrounding mat density and not less than ninety percent of the theoretical maximum (some specifications permit a minimum of eighty‑eight percent). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The QA program also mandates verification of smoothness through profile testing, preferably using real‑time, non‑contact measurements taken directly behind the paver to avoid the influence of texture and joint formation and to allow immediate corrective actions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Inspection, sampling, and resident‑engineer oversight are employed to detect segregation, inadequate adhesion, or deviations in temperature, thickness, or air‑void content, any of which would trigger corrective work, penalties, or increased lifecycle costs. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] In the case of unbound materials, resilient‑modulus testing may only commence after the FHWA COTR and the FHWA‑LTPP Region have approved the project, material classification, and final layer assignments, thereby preventing the use of unverified equipment or procedures that could generate inaccurate modulus values and jeopardize pavement design durability. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The laboratory conducting the resilient‑modulus testing must have an approved QC/QA plan, must demonstrate that its testing equipment meets or exceeds the protocol specifications, and must successfully complete the start‑up and QC procedures required by the LTPP P46 protocol. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] These requirements collectively address the potential problems of non‑uniform mix production, insufficient compaction, improper joint construction, inadequate smoothness, and erroneous material property data, all of which could lead to reduced pavement service life, compromised ride quality, and higher lifecycle costs. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–362); [2] — App. B (p. 291)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Construction quality‑control and assurance is mandated for every plant‑produced concrete mixture employed in pavement work, including slip‑form paving concrete, roller‑compacted concrete, cement‑stabilized or cement‑treated bases, and pervious concrete, as well as for all asphalt‑concrete materials and the supporting subgrade. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The procedure also extends to unbound pavement materials whenever they are to be evaluated by resilient‑modulus testing, a activity that may proceed only after the FHWA Contracting Officer’s Technical Representative authorizes the test, the appropriate Form L04 receives FHWA‑LTPP Region approval, material‑classification tests are completed, and final layer assignments are confirmed. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] For concrete mixes, the fresh‑mix properties must satisfy slump limits of 0.5 to 1.5 inches, air content of 5 to 7.5 percent, a minimum mixing time of one minute plus fifteen seconds per cubic yard, and drum revolutions limited to three hundred after water addition, with batch‑scale calibrations and aggregate‑moisture checks performed each shift to ensure uniformity. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] These concrete‑mix requirements are applied throughout all construction steps—material handling, mixing, placement, compaction, achievement of specified density, temperature, thickness, and surface smoothness, as well as inspection, sampling, and testing—so that each layer conforms to the design criteria. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Soil‑stabilization techniques applied to subgrade and base layers are likewise covered; stabilization may involve pulverization, homogenization, or the addition of single additives such as lime, cement, asphalt binder, fly ash, or mineral fillers, or combinations such as lime‑fly‑ash or lime‑cement‑fly‑ash. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Longitudinal joints in asphalt‑concrete surface layers, particularly when lift thickness ranges from 1.5 to 3 inches, must be constructed to achieve a joint density no more than two percent below the mat density and never less than ninety percent of the theoretical maximum (some agencies accept as low as eighty‑eight percent), with acceptable configurations including a notched‑wedge joint and the use of joint adhesives, over‑banding sealants, or tacking with emulsion or asphalt binder to prevent segregation and loss of adhesion. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The quality‑assurance program relies on systematic resident‑engineer oversight, statistical acceptance methods such as percent‑within‑limits, and profile testing to verify as‑built smoothness, with any failure to meet the criteria triggering corrective actions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] When unbound‑material resilient‑modulus testing is performed, the testing laboratory must submit and obtain approval of a QC/QA plan, demonstrate that its equipment meets or exceeds the protocol specifications, and successfully complete all start‑up and QC procedures required by the LTPP P46 testing protocol. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The same rigorous controls are applied to recycled pavements constructed using full‑depth reclamation, especially when the inherent complexity of the work or the involvement of inexperienced contractors raises the risk of poor construction and threatens long‑term pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–362); [2] — App. B (p. 291)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>Construction quality‑control and assurance for pavement construction relies on a set of standardized test methods that are applied to both bound concrete mixtures and unbound granular layers. For concrete pavements the guides require verification of fresh and hardened properties using AASHTO T 97 for third‑point flexural strength, AASHTO M 157 for mixing uniformity, and ASTM C94 for mixer‑uniformity testing [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The equipment specified for concrete production includes a stationary central mixer with a tilt‑rotating drum, calibrated batch scales, weigh hoppers, and delivery trucks that operate at prescribed speeds, while truck mixers must be capable of running at 12‑18 rpm for mixing and 2‑6 rpm for agitation [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The step‑by‑step procedure begins with batching ingredients according to the laboratory‑derived mix design, adding water first and holding back approximately ten percent for later use, then adding coarse aggregate, sand, cementitious materials and admixtures in a fixed sequence, followed by a mixing time of at least one minute plus fifteen seconds per cubic yard unless a performance test demonstrates a shorter time, and limiting drum revolutions to three hundred after water addition [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. After mixing, the concrete is transferred to non‑agitating trucks or to a truck mixer that continues to rotate within the specified speed range, with continuous monitoring of aggregate moisture and periodic verification of scale calibration to maintain consistency [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Acceptance criteria are based on achieving a flexural strength of 600‑800 lb/in² at 28 days, an air content of 5‑7.5 percent, and uniformity results that satisfy the AASHTO M 157 and ASTM C94 requirements; any deviation triggers adjustment of batch proportions or mixing time [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. For unbound granular materials the guides mandate resilient‑modulus testing only after a series of administrative approvals, including authorization by the FHWA COTR, approval of Form L04 by the FHWA‑LTPP Region, completion of material‑classification tests, and confirmation of final layer assignments [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The laboratory must first submit a QC/QA plan for the resilient‑modulus test and obtain its approval, then demonstrate that its testing equipment meets or exceeds the specifications contained in the protocol, and finally satisfy all requirements of the Start‑up and QC Procedure for LTPP P46 Resilient Modulus Testing before any testing can commence [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The standardized test method for the resilient modulus is defined in the LTPP P46 protocol, and the equipment used must be calibrated and capable of applying the prescribed cyclic loads and confining pressures as outlined in that protocol, provided it meets or exceeds the stated specifications [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Once the approvals and equipment verification are complete, the laboratory conducts the resilient‑modulus test according to the step‑by‑step sequence prescribed in the LTPP P46 procedure, which includes specimen preparation, conditioning, loading cycles, and recording of deformation to calculate the modulus, with all data subject to the QC/QA plan requirements [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Thus, across the sources the construction quality‑control framework integrates standardized test methods such as AASHTO T 97, AASHTO M 157, ASTM C94, and the LTPP P46 resilient‑modulus protocol, employs equipment ranging from central mixers and calibrated scales to laboratory resilient‑modulus testing machines, and follows detailed procedural steps that encompass material batching, mixing time control, equipment calibration, administrative approvals, and acceptance criteria to ensure durable, sustainable pavements [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<p><small>[1] — Ch. 11 (pp. 110–111); [2] — App. B (p. 291)</small></p>
+<p>Valid construction‑quality results depend on tightly controlled batching and mixing. The batch scales and weigh hoppers must be calibrated and accurate, aggregate moisture must be measured frequently and the mix proportions adjusted, and each plant‑mix combination must undergo mixer‑uniformity testing per ASTM C94 to confirm the minimum mixing time needed for uniform concrete. Maintaining these controls ensures the fresh‑ and hardened‑property consistency required for durable pavements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–111)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>The acceptability of a concrete pavement is first judged by the properties of the fresh mix, which must exhibit a slump between half an inch and one‑and‑a‑half inches and contain air in the range of five to seven‑and‑a‑half percent. Once cured, the hardened mix is required to achieve a third‑point flexural strength of six hundred to eight hundred pounds per square inch at twenty‑eight days, as measured by the standard test method. Production control demands that each batch be mixed for at least one minute plus fifteen seconds for every cubic yard, unless performance testing demonstrates uniformity, and that the drum not exceed three hundred revolutions after water is added. Uniformity is further verified by mixer‑uniformity testing in accordance with the applicable ASTM procedure, and any deviation from these limits triggers corrective actions such as adjusting proportions, mixing time, or equipment maintenance before full‑scale production proceeds. For longitudinal joints, the density must be within two percent of the surrounding mat density and must not fall below ninety percent of the theoretical maximum density, although some jurisdictions will accept as low as eighty‑eight percent. When the lift thickness lies between one‑and‑a‑half inches and three inches, a notched‑wedge joint is the recommended form, and the joint should be sealed with an appropriate adhesive or tack coat to prevent segregation and loss of adhesion. Acceptance of the constructed pavement also relies on statistical evaluation of key characteristics. Agencies commonly apply the percent‑within‑limits method to determine what proportion of the in‑place density or air‑void measurements and the initial smoothness data fall within the specified limits. Profile testing is used to verify smoothness, and any failure to meet the prescribed limits initiates corrective actions and may result in price adjustments or pay factor modifications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–197)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>A comprehensive construction quality‑control and assurance program must keep a continuous watch on a suite of material and performance characteristics throughout both production and field placement. For concrete pavements the program tracks fresh‑mix properties, maintaining slump within the 0.5‑to‑1.5 inch range, air content between 5 and 7.5 percent, and flexural strength at 28 days in the 600‑to‑800 lb/in² window to confirm that laboratory‑derived mix designs are being realized on site. Plant‑operating parameters are equally scrutinized: batch size is limited to the mixer’s rated capacity, the sequence of adding water, aggregates, cement and admixtures is kept identical for every batch, and mixing time follows the prescribed minimum of one minute plus 15 seconds per cubic yard unless uniformity testing demonstrates a shorter period; the 300‑revolution limit after water addition is observed, and aggregate moisture is measured, batch scales and weigh hoppers are calibrated, and routine mixer‑uniformity tests are performed to preserve batch‑to‑batch consistency. For asphalt pavements the quality program monitors the density of longitudinal joints, ensuring each measurement is no more than two percent below the mat density and never falls below ninety percent of the theoretical maximum (with some jurisdictions allowing a minimum of eighty‑eight percent). Inspectors also watch for material segregation and verify that adequate adhesion exists between adjacent lanes, applying joint adhesives, sealants or tacking as required, and they intervene with recompaction or repair when joint criteria are not met. In addition, the program records subgrade density, ambient and mix temperatures, and the thickness of each asphalt layer, while checking in‑place density (air‑void content) and the smoothness of the finished surface. Real‑time profiling devices mounted on the paver or a work bridge provide continuous measurements of pavement profile, generating ride‑quality indices such as IRI and profile‑index values, confirming string‑line alignment and the shape of the subgrade/subbase before the concrete hardens, and allowing immediate correction of any deviations. All of these characteristics are verified through systematic placement and compaction inspections, sampling, testing, and statistical evaluation—often using percent‑within‑limits methods—to trigger corrective actions whenever a parameter falls outside its specified range, thereby ensuring durable, sustainable pavements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–209)</small></p>
+<p>Any indication that the fresh‑mix properties deviate from the prescribed ranges—such as slump measurements falling outside 0.5 to 1.5 in, air content beyond 5.0 to 7.5 %, or flexural strength at 28 days not reaching 600 to 800 lb/in²—must trigger a review of batch proportions and additional field testing. Likewise, if the mixing time does not satisfy the minimum of one minute plus 15 seconds per cubic yard, or if drum revolutions exceed the 300‑revolution limit after water is added, the mixing sequence must be adjusted and uniformity testing (AASHTO M 157) repeated. Trends in density measurements on longitudinal joints that are more than 2 % below the mat density, or that fall below 90 % of the theoretical maximum (with some agencies permitting as low as 88 %), require corrective action and further testing. When lift thickness is not within the 1.5‑ to 3‑inch window, the notched‑wedge joint may be unsuitable and alternative joint treatments should be considered. In addition, any systematic drift of key construction quality characteristics—subgrade density, ambient or mix temperature, layer thickness, joint construction, segregation, in‑place density (air voids), or smoothness as measured by profile testing—outside their specified limits, or a decline in the percent‑within‑limits statistic below acceptable levels, mandates process adjustments, additional sampling, and possibly further testing. Failure to meet smoothness or density specifications can also lead to corrective actions and price adjustments. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–197)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>If inspection or testing shows that a pavement layer or material does not satisfy the specified limits—such as density, temperature, thickness, segregation, or smoothness—the QA plan requires corrective action and may invoke price adjustments. Acceptance of the work depends on the contractor’s fulfillment of inspection, sampling, testing, resident‑engineer review, and statistical evaluation (for example, using the percent‑within‑limits method), and any non‑conforming result triggers the corrective‑action process and associated payment incentives or disincentives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 196–197)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>Quality records are compiled from the contractor’s inspection, sampling, and testing data together with the resident engineer’s observations, then subjected to a statistical evaluation—often the percent‑within‑limits (PWL) method—to determine the proportion of each quality characteristic that falls within the specification limits. This statistical result, along with documented values for key characteristics such as subgrade density, mixture temperature, layer thickness, joint construction, segregation, in‑place density and smoothness, forms the basis for acceptance decisions, payment adjustments, and any required corrective actions. Because the records link measured construction quality to expected long‑term performance, they are retained for future performance monitoring and to inform pay‑factor incentives or penalties tied to pavement durability and serviceability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 196–197)</small></p>
+<h2 id="relationship-to-long-term-performance">Relationship to long-term performance</h2>
+<p>The on‑site measurements of fresh‑mix properties—slump, air content, and early flexural strength—are compared with the laboratory mix design and verified by uniformity tests. When slump stays between 0.5 and 1.5 in, air content between 5 % and 7.5 %, and 28‑day flexural strength between 600 and 800 lb/in², and when mixing time meets the minimum of one minute plus fifteen seconds per cubic yard, the intended air‑void system and strength are achieved. Consistent batch‑to‑batch results prevent non‑uniform concrete, which would otherwise create variable quality and jeopardize durability, especially resistance to freeze‑thaw damage, thereby extending service life. Similarly, inspection of the subgrade, structural and functional characteristics, and the working platform confirms that the load‑bearing capacity and performance specifications are satisfied. Meeting these criteria signals that the pavement will retain structural integrity longer, resist cracking and other distress, and thus achieve a longer service life, whereas poor construction or inadequate QA would undermine performance expectations. At longitudinal joints, measured in‑place density must not fall more than 2 % below the mat density and must remain at least 90 % of the theoretical maximum. Densities that meet these limits preserve adhesion and prevent segregation, which helps maintain service life and ride quality. Densities below the thresholds are linked to joint failures that accelerate cracking, rutting, and loss of ride quality, shortening the pavement’s lifespan. During placement, inspectors also record subgrade density, mixture temperature, layer thickness, joint quality, segregation, in‑place density (air voids), and initial smoothness. When these values fall within the specified limits, the pavement is expected to reach its design service life, resist distress, and incur lower maintenance costs and environmental impacts. Deviations trigger corrective actions and pay adjustments to bring the as‑built pavement back into compliance. Finally, real‑time profiling behind the paver provides IRI or profile index values that allow immediate correction of texture and joint effects. Achieving a smoother initial surface improves vehicle mileage, postpones ride‑related maintenance, and extends overall pavement service life, reflecting greater resistance to distress. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–209)</small></p>
+<p>After the pavement is placed, Construction Quality Control and Assurance may require post‑construction resilient‑modulus testing of the unbound layers. This testing can only begin once the FHWA Contracting Officer’s Technical Representative authorizes it, the Form L04 has been approved by the FHWA‑LTPP Region, all required material‑classification tests are finished, and the final layer assignments are confirmed. The testing laboratory must first have its QC/QA plan for the resilient‑modulus program approved, prove that its equipment satisfies or exceeds the protocol specifications, and complete the start‑up and quality‑control procedures outlined in the LTPP P46 resilient‑modulus procedure. Only after these prerequisites are met is the follow‑up testing performed to verify that the constructed layers meet the design performance criteria. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p>The following figure illustrates a typical resilient modulus test.</p>
+<!-- concept-compliance:begin fig=a35271fe n=2 -->
+<figure class="cmp-figure" id="cmp-construction-quality-control-and-assurance-2">
+<img src="assets/construction-quality-control-and-assurance/a35271fe7636111d0df8146867c1ccaeb37d18d0c8fdbf0bde5e47639dc452c4.jpg" alt="Load and deformation plots showing four load pulses with durations of 0.9, 0.1, and 1.0 seconds." aria-describedby="cmp-construction-quality-control-and-assurance-2-ld">
+<figcaption>Typical resilient modulus test [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</figcaption>
+</figure>
+<div id="cmp-construction-quality-control-and-assurance-2-ld" hidden>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays two synchronized plots of Load and Deformation versus Time (sec.), showing four distinct loading cycles. The Deformation plot mirrors the load cycles with rapid increases followed by a gradual decay, characteristic of the material&rsquo;s response during resilient modulus testing.</p>
+<p><small>[2] — App. B (p. 291)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li><li id="ref-2">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

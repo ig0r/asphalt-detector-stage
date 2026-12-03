@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recycled Materials</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html" class="active" aria-current="page">Recycled Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><span class="crumb-sep">›</span><span class="crumb-current">Recycled Materials</span></nav>
+<article><h1>Recycled Materials</h1>
+<div class="meta"><div class="part-of">Part of: <a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a> <span class="edge edge-taxonomic" title="Recycled Materials is a topic under Recycling and Reuse of Pavement.">is-subtopic-of</span></div><div class="edge-reading">Recycled Materials is a topic under Recycling and Reuse of Pavement.</div><div>Created 2026-11-25 · Updated 2026-11-30</div></div>
+<p>The Recycled Materials concept is a decision‑support framework that determines whether and to what extent reclaimed asphalt pavement, reclaimed asphalt shingles, crumb‑rubber‑modified binders, and other recycled, co‑product or waste materials should be incorporated into an asphalt binder or mixture for a given project or region, including choices about source distance and the use of rejuvenators or softening agents [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. It balances the need to reduce reliance on virgin, non‑renewable aggregates and petroleum‑based binders—thereby lowering embodied energy, greenhouse‑gas emissions, and landfill waste—against the requirement that the resulting mix meet technical performance criteria such as stiffness, fatigue resistance, and thermal‑cracking resistance [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The process integrates mechanistic‑empirical mix design, life‑cycle cost analysis, life‑cycle assessment, functional‑performance metrics, and rating‑system scores to quantify trade‑offs among performance, cost, environmental impact, and transportation logistics, while prescribing calibrated rejuvenator dosages to offset aged binder brittleness and extend service life [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Recycled Materials”</strong> also include the following subtopics: <a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 210" width="242" height="210" role="group" aria-label="Concept map: Recycled Materials and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="40">Recycled Materials</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="recycled-asphalt-pavement-rap" data-desc="Recycled Asphalt Pavement (RAP) consists of reclaimed aggregate and the oxidized binder that remain on milled or ripped pavement, and it is intended to serve as a direct substitute for virgin…"><title>Recycled Asphalt Pavement (RAP) consists of reclaimed aggregate and the oxidized binder that remain on milled or ripped pavement, and it is intended to serve as a direct substitute for virgin…</title><a href="recycled-asphalt-pavement-rap.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Recycled Asphalt</tspan> <tspan x="121" y="160">Pavement (RAP)</tspan></text></a></g>
+    <path class="hd-stub" d="M121 176 V 194"/>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement</a> (RAP) serves as the primary input material, providing reclaimed aggregate and oxidized binder that substitute for virgin resources in new asphalt concrete mixes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#timing-and-implementation">Timing and implementation</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a></div></details>
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>The Recycled Materials concept is intended to support the decision of whether and to what extent recycled, co‑product, or waste materials should be incorporated into an asphalt binder or mixture for a given project or region, including the selection of source distance and the use of rejuvenators or softening agents. The decision process begins with a project‑ or regional‑level determination of the highest‑use application for materials such as reclaimed asphalt pavement (RAP), reclaimed asphalt shingle (RAS), crumb‑rubber‑modified (CRM) binders, or other RCWMs. Once the appropriate proportion and type are identified, engineers must verify that the chosen mix meets technical performance standards, ensuring that stiffness, fatigue, and thermal‑cracking resistance are not compromised. The next step integrates life‑cycle cost analysis, life‑cycle assessment, functional performance criteria, and rating‑system metrics to quantitatively balance performance, cost, and environmental impact, while also evaluating transportation distances of locally available RCWMs. When recycled asphalt concrete is used, the concept guides the calibrated addition of rejuvenators, specifying the type and dosage needed to offset aged binder brittleness, improve fatigue and thermal‑cracking resistance, extend service life, and lower overall life‑cycle costs. Throughout, the analysis must consider the amount of RAP or RAS that can be placed, the potential reduction of virgin binder and aggregate, constraints on future recyclability, and the environmental implications of the chosen proportion and transport distance, with the ultimate aim of achieving the greatest reduction in virgin material use and associated impacts without compromising pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 57–360)</small></p>
+<p>Recycled materials are used to address the dual problem of an over‑reliance on virgin, non‑renewable aggregates and petroleum‑based binders and the resulting high embodied energy, greenhouse‑gas emissions, and landfill waste, while also confronting the dwindling supply of high‑quality natural aggregate in many regions. The need is to keep pavement‑derived waste out of landfills, conserve scarce natural resources, lower transportation and production impacts, and achieve cost savings, all without sacrificing the structural, durability, rutting, cracking, and moisture‑damage performance required for long‑term serviceability. The performance goal is to substitute reclaimed asphalt pavement, reclaimed concrete, reclaimed asphalt shingle, tire‑derived modifiers, sulfur and other co‑products for a defined portion of the virgin binder and aggregate—typically 15–30 % replacement in structural layers and 40–60 % binder replacement in high‑use applications—while maintaining or improving functional performance, life‑cycle cost, and environmental sustainability. Meeting this goal requires mechanistic‑empirical mix design, careful fractionation and control of RAP content, temperature management, and, when the aged binder imparts excessive stiffness, the optimized use of rejuvenators to restore flexibility and mitigate fatigue and thermal cracking. It also calls for evaluating transportation distances, applying life‑cycle assessment and cost analysis, and employing in‑place recycling techniques that reduce haulage and virgin‑material demand. When these strategies are correctly implemented, pavements can meet required performance criteria, extend service life, and deliver lower life‑cycle costs and reduced environmental impacts. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 57–360)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Recycled materials find their most appropriate use on large‑scale reconstruction and capacity‑expansion projects, such as the Illinois Tollway Congestion Relief and Move Illinois programs, where the scope of pavement replacement enables the reuse of essentially all existing concrete and asphalt. In these contexts the lower, non‑exposed lift of two‑lift concrete slabs and thick asphalt base or structural courses are especially suited to high levels of recycled‑content, including recycled concrete and waste material (RCWM), because the added stiffness contributes positively to structural performance. Warm‑mix stone matrix asphalt and high‑volume overlay applications can also incorporate recycled asphalt pavement (RAP) through fractionation, the addition of recycled asphalt shingles (RAS), and fine RAP, provided the mix design is guided by mechanistic‑empirical analysis. While typical asphalt binder replacement (ABR) rates range from 40 to 60 percent, excessive RAP in thin surface overlays can produce a mixture that is too stiff and brittle, so the same RAP percentage that is acceptable in a thick structural layer must be reduced for a surface layer.</p>
+<p>Beyond structural layers, RAP is appropriate wherever new asphalt‑concrete is placed, and it can be further utilized in recycled cold‑mix applications or as aggregate in base or concrete layers when performance requirements are less stringent. The decision to employ RAP is made on a project‑by‑project basis, with the mix design adjusted to meet technical performance and accompanied by life‑cycle cost, environmental, and rating‑system analyses during the design stage. Agencies commonly limit RAP percentages in the most performance‑critical surface layers, while allowing higher replacements—up to about 15 percent, which is considered to have minimal effects on properties—in less critical layers.</p>
+<p>Recycled materials are also well suited to gap‑graded or open‑graded asphalt concrete and rubberized chip seals when the asphalt contains at least 15 percent recycled tire rubber, a proportion that improves cracking resistance. In‑place recycling strategies such as cold‑in‑place recycling (CIR), which mills the top three inches (76 mm) of the existing pavement, mixes the reclaimed material with asphalt emulsion or cutback and asphalt cement, and then places and compacts the blend before applying a thin overlay, are appropriate for lightly worn surfaces. Full‑depth reclamation (FDR) targets severely cracked decks where conventional overlays would provide limited additional life, and it can also improve cross‑sectional geometry while reducing traffic disruption. Hot‑in‑place recycling (HIR) is applicable to moderately distressed surfaces. Recycled asphalt shingles are typically limited to about five percent of the total mixture mass and are used in overlays and high‑profile projects seeking cost and environmental benefits.</p>
+<p>Finally, rehabilitation projects that employ partial‑depth recycling or full‑depth reclamation are appropriate when the goal is to reduce virgin‑material consumption and haulage. Such approaches are suitable when the existing pavement condition and the anticipated service life support a design that can be properly selected, engineered, and constructed, and when they can deliver additional benefits such as improved cross‑sectional geometry or reduced traffic disruption compared with alternative rehabilitation techniques. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–90)</small></p>
+<p>When the proportion of reclaimed asphalt pavement or other recycled, co‑product or waste materials drives the mixture beyond the stiffness or brittleness that a given pavement layer can tolerate, the use of those materials is not appropriate. This situation commonly occurs in thin surface overlays or other surface layers where flexibility is required; the same RAP percentage that may be acceptable in a thick structural layer below the surface can render the overlay too stiff and prone to cracking. In such cases a lower RAP content, fresh aggregate, or a more durable aggregate that meets soundness, freeze‑thaw resistance and alkali‑silica reactivity limits should be selected. Agency guidelines typically limit RAP to about 15 % for minimal impact applications and up to 30 % for structural layers, and exceeding those limits in high‑performance layers is discouraged. When the quality of the RAP—such as excess moisture, contaminants, or insufficient blending—cannot be reliably controlled, the mix design may fail to meet specifications, again favoring a virgin‑material approach. Specific recycled materials also have intrinsic limits. Recycled‑asphalt shingles are generally restricted to roughly five percent of the total mix because their higher stiffness and variability can degrade blend quality. Rubberized asphalt, while improving crack resistance, requires substantially higher binder contents and mixing temperatures—approximately 18 to 36 °F (10 to 20 °C) above conventional mixes—raising the life‑cycle environmental impact. Modifiers such as polyphosphoric acid should be kept below about one to one‑and‑half percent of the binder to avoid moisture‑damage risks, and any inclusion that would impede future recycling of the pavement should be avoided. Performance considerations dominate the decision. If the inclusion of recycled content lowers strength, durability, or expected service life to a degree that outweighs any environmental benefit, a conventional or alternative binder‑mix design is preferable. A full life‑cycle analysis that incorporates production, construction, and in‑service performance must demonstrate that reduced durability does not cancel the intended environmental gains. Likewise, when the required recycled content is not locally available, long‑haul transportation can erode the energy and emissions advantages; in such cases locally sourced virgin aggregates or on‑site recycling within a short radius become the more sustainable choice. An LCA can quantify the optimal transport distance, and when the cost and environmental impact of handling and moving the recycled material exceed those of a nearby primary source, a different approach should be taken. Finally, the selected recycling technology must be appropriate for the project. If the appropriate partial‑depth or full‑depth recycling method cannot be reliably designed, constructed, or maintained, the anticipated service life may be compromised, making conventional new‑material rehabilitation the preferable alternative. Proper mechanistic‑empirical design, laboratory testing, and specification of premium aggregates where needed are essential to avoid increased risk while still achieving sustainability goals. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–351)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>Effective use of recycled materials in asphalt pavement begins with a clear definition of the intended pavement layer function—whether it serves as a surface drainage layer, a structural layer, a fatigue‑resistant bottom layer, or another role—and the selection of an appropriate mixture type. The designer must then choose the asphalt binder grade that matches the mixture type, which may be conventional, polymer‑modified, rubberized, or a terminal‑blend rubberized binder, and identify aggregate sources that meet the specified property and gradation requirements. Quantifying the proportion of reclaimed asphalt pavement (RAP) or reclaimed asphalt shingle (RAS) to be incorporated is essential because these percentages directly influence the blended binder, aggregate gradation, and volumetric targets.</p>
+<p>A thorough inventory of the available recycled stockpile follows, with particular attention to the amount of rubberized material present in the RAP, as this content will affect the performance of the new mix. The quality, aging state, moisture content, and blending behavior of the RAP must be characterized, and any necessary mix‑design adjustments should be documented. Before any recycled‑content material—such as other reclaimed‑construction waste materials (RCWMs)—is used, a life‑cycle inventory is prepared to capture greenhouse‑gas emissions, energy consumption, leachate and volatilization potential, and worker health and safety impacts. The inventory also checks whether the inclusion of the recycled component imposes constraints on future recyclability of the pavement.</p>
+<p>Project‑specific sustainability analysis is then performed using life‑cycle cost analysis (LCCA), life‑cycle assessment (LCA), and applicable rating‑system metrics, with clearly defined system boundaries to capture trade‑offs. Cost data must include material handling, preparation, and especially transportation distances, because long‑haul trucking of RAP or other RCWMs can erode both economic and environmental benefits. The proximity of recycling facilities, local virgin aggregate sources, and the availability of primary or sub‑prime aggregates are also recorded to set realistic transport limits. Environmental data must reflect the credit or burden assigned to the recycled content and the allocation rules for each life‑cycle stage.</p>
+<p>Traffic considerations are incorporated by evaluating site‑specific traffic volumes, climate conditions, and existing pavement condition to determine whether modifiers such as polymers, rubber, or lime are justified, and to assess the degree of traffic disruption that recycling methods—such as full‑depth reclamation—may cause relative to alternative rehabilitation techniques. The expected service life of the reclaimed material is compared with that of new inputs, and the cost savings from reduced virgin material use and haulage are weighed against any potential reductions in pavement life.</p>
+<p>Stakeholder input is solicited regarding responsibilities for future recovery, incentives for recycling, and the broader environmental, economic, and societal impacts of bio‑based or alternative feedstocks. When selecting rejuvenators or softening agents, life‑cycle cost estimates and upstream environmental impacts guide the optimization of dosage to extend pavement life while minimizing overall costs and environmental burdens. All of these condition, site, cost, traffic, environmental, and stakeholder data are integrated to support the selection, design, and construction of recycled‑material mixes that meet performance requirements and sustainability goals. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 75–360)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>When evaluating recycled‑material strategies for asphalt pavements, the analyst must compare a suite of feasible alternatives that span material types, percentages of inclusion, implementation configurations, logistics, allocation approaches, and binder‑modifying additives. The primary reclaimed sources are reclaimed asphalt pavement (RAP) and reclaimed asphalt shingles (RAS), each of which can be introduced at varying replacement levels to displace virgin binder and aggregate. Waste tire rubber in the form of crumb rubber and recycled concrete material (CRM) may be employed as binder modifiers, while sulfur and other construction debris can serve as additional recycled‑content inputs. These materials may be placed directly into new hot‑mix asphalt concrete, incorporated into recycled cold‑mix products, or used as aggregate for base layers or concrete structures. Secondary pathways such as using the waste as fuel, as feedstock to replace a portion of the binder, or as a material resource also constitute comparison points. Implementation strategies include partial‑depth recycling, where only the surface portion of an existing pavement is milled and blended with fresh mix, and full‑depth reclamation that reprocesses the entire pavement structure; for semi‑rigid pavements the choice between a plant‑mixed cementitious base using recycled aggregates and a full‑depth reclamation combined with cement stabilization provides another axis of comparison. Logistical alternatives require weighing on‑site or short‑radius recycling against the import of recycled material over longer distances, with life‑cycle assessment used to define an optimal transport distance beyond which local virgin or subprime aggregates become preferable. The source of aggregate can be compared by contrasting locally sourced virgin or subprime material with distant recycled sources. The recycling loop itself may be evaluated as a closed‑loop versus an open‑loop configuration, and the allocation methodology should be examined by applying either the cut‑off or substitution approach. Finally, when recycled‑asphalt is used, different rejuvenators or softening agents must be compared on the basis of their ability to reduce aged binder stiffness, improve fatigue and thermal‑cracking resistance, and the optimal dosage that maximizes pavement life, while integrating life‑cycle cost and upstream environmental impact considerations. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 75–360)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>When deciding whether to incorporate recycled, co‑product, or waste materials into asphalt mixtures, the decision must be governed first and foremost by the ability of the resulting pavement to achieve the required functional performance and durability targets. Adequate laboratory and field testing of both the aggregate and the blended binder is essential to confirm that the material will not introduce premature distress, such as fatigue or thermal cracking, especially when the aged binder in reclaimed pavement is stiff and a suitable rejuvenator is required. Once performance and durability are assured, sustainability considerations become the next controlling factor. The FHWA guidance requires that recycled content be used only when it does not compromise service‑life objectives, with the aim of lowering the environmental footprint by reducing virgin binder and aggregate consumption, extending the interval between maintenance actions, and meeting life‑cycle assessment criteria. After performance and sustainability have been verified, cost is evaluated through life‑cycle cost analysis that incorporates not only the purchase price of the recycled material but also handling, preparation, and transportation expenses, recognizing that long haul distances can erode both economic and environmental benefits. Accessibility of suitable recycled material, particularly from local sources that limit haul distances, is also examined to ensure that anticipated sustainability gains are not offset. Consequently, the hierarchy of criteria places pavement performance and durability at the top, followed by sustainability (including life‑cycle cost, life‑cycle assessment, and rating‑system outcomes), then cost, and finally material accessibility; safety, schedule, and public impact are not identified as primary controls for this choice. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–360)</small></p>
+<p>Any recycled‑asphalt, co‑product or waste material must first satisfy the technical performance requirements of the pavement layer in which it will be placed. Durability, stiffness and serviceability are evaluated through mechanistic‑empirical design and laboratory testing, and the allowable recycled‑content is adjusted to the structural role; for example, a high proportion of reclaimed asphalt pavement can be used in thick structural courses where added stiffness is beneficial, whereas the same proportion would be limited in a thin surface overlay to avoid brittleness. Once performance is confirmed, the next tier of weighting addresses sustainability. Life‑cycle cost analysis, life‑cycle assessment and rating‑system scores are applied to quantify cost savings and environmental benefits from reducing virgin binder and aggregate, from energy and greenhouse‑gas savings associated with reclaimed asphalt shingles, crumb‑rubber modifiers, or other recycled‑content waste materials (RCWMs). The reduction of virgin petroleum‑based binder receives particular emphasis because its extraction is a major source of environmental impact, but this reduction is pursued only within the performance envelope. Local availability and transport distance form the subsequent constraint; materials that must be hauled long distances erode both cost and environmental advantages, so on‑site recycling or short‑radius delivery is preferred. The overall decision is then examined through a full life‑cycle perspective that balances functional performance, LCCA, LCA and rating‑system criteria to define the highest‑use application on a project‑ or regional basis. When a rejuvenator or softening agent is required, its primary weighting is the ability to restore mixture flexibility and to mitigate fatigue and thermal cracking, because these gains directly extend pavement service life, lower life‑cycle costs and reduce environmental impacts. This durability and economic efficiency weighting is conditioned by a mandatory floor on the upstream environmental burden of the rejuvenator; the agent must meet a baseline environmental performance threshold before approval. Trade‑offs among performance, cost, and environmental outcomes are resolved by selecting the combination that yields the most advantageous balance, with the understanding that any reduction in pavement performance can negate environmental benefits and that transportation impacts must be kept minimal to preserve the sustainability gains. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–360)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>The evaluation of recycled, co‑product and waste materials in asphalt pavement design is anchored in a mechanistic‑empirical framework that integrates extensive laboratory durability testing with established practice guidance. Practitioners first apply a suite of standard tests—such as aggregate soundness (AASHTO T 104), freeze‑thaw resistance (T 161), alkali‑silica reactivity (T 303 and ASTM C1293), steel‑slag expansion (ASTM D4792), and moisture susceptibility (T 283)—to verify that the recycled aggregates meet the required performance thresholds. These test results feed into specifications and risk‑based design decisions, while documents like AASHTP PP 65‑11 provide a structured approach for selecting aggregates that avoid deleterious expansion. Beyond these technical assessments, the framework relies heavily on sustainability‑focused tools rather than traditional condition‑rating or decision‑tree methods. Life‑cycle cost analysis (LCCA) quantifies the economic implications of using recycled materials across the project horizon, while life‑cycle assessment (LCA) captures the environmental trade‑offs, including greenhouse‑gas emissions, energy consumption, and the impacts of material transport. A life‑cycle inventory (LCI) further screens specific recycled components for potential leachate, volatilization, and health effects, ensuring that environmental considerations are fully accounted for. Rating‑system approaches and functional‑performance metrics are applied to translate these quantitative results into optimized use decisions, allowing practitioners to compare alternatives such as conventional asphalt concrete, recycled cold‑mix, or aggregate‑base applications and to select the highest‑use application that balances cost, performance, and sustainability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–351)</small></p>
+<p>The analysis of recycled, co‑product and waste materials in asphalt pavements rests on a series of interrelated assumptions that shape projected environmental and performance outcomes, each accompanied by its own uncertainties. It is first assumed that the environmental burden of the original material can be allocated to the recycled product based on the processing required to make the reclaimed asphalt or concrete suitable for reuse, while demolition and transport are assigned to the old pavement; for co‑products the allocation is typically tied to economic value, and a material is treated as waste only when it has no value beyond disposal. The proportion of reclaimed asphalt pavement (RAP), reclaimed asphalt shingles (RAS) or other recycled content incorporated into a mix is assumed to dictate the characteristics of the blended binder, aggregate gradation and volumetric design, yet the long‑term behavior of these blended properties, especially under moisture exposure, remains uncertain. Designers further assume that mechanistic‑empirical design methods combined with appropriate laboratory testing can reliably predict performance, but high RAP fractions introduce stiffness that can be beneficial in deep structural layers while potentially making thin overlays too brittle; the exact upper limits of replacement are still being refined, with typical caps of about five percent by mass for rubberized asphalt due to concerns about variability and stiffness. The quality of the recycled aggregate and binder is presumed to depend on the original pavement, any maintenance patches recovered during milling, and subsequent processing, but variability in these sources creates uncertainty in mix consistency, particle‑size control and segregation during mixing. Additives such as lime or liquid anti‑strip agents are assumed to mitigate moisture susceptibility, yet each additive carries its own economic and environmental impacts that must be weighed. The decision on the “highest use” of a recycled material is taken at the project or regional level, with the expectation that any necessary mix‑design adjustments are incorporated and that system boundaries are fully defined to capture trade‑offs among life‑cycle cost, life‑cycle assessment and rating‑system outcomes; omitting phases can obscure important benefits or drawbacks. Transportation distance and local availability are also assumed to influence net energy and emissions savings, because long hauls can erode anticipated advantages, and on‑site or short‑radius recycling is presumed feasible. For rubberized asphalt and other recycled construction waste materials (RCWMs), analysts assume that performance gains will offset higher binder content and elevated mixing temperatures, allowing for thickness reductions in life‑cycle assessments, yet the amount of rubberized material present in RAP stockpiles, its variability, and its effect on new mix properties are not yet quantified. The use of rejuvenators is assumed to soften the aged binder sufficiently to improve fatigue and thermal‑cracking resistance, thereby extending pavement life and reducing life‑cycle costs, but uncertainty remains regarding the actual degree of softening achieved, the optimal dosage, and the upstream environmental impacts of producing the rejuvenator. Finally, it is presumed that a properly engineered recycling or reclamation technique—whether partial‑depth or full‑depth—will deliver at least parity with virgin material in quality and service life, but predicting long‑term durability, accounting for construction quality, and understanding how the inclusion of recycled content may affect future recyclability remain sources of uncertainty that can negate environmental and cost benefits if performance deteriorates. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 57–360)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>The selection of recycled materials for asphalt pavement is tightly governed by a hierarchy of permits, standards, policies, funding rules, and design requirements. At the agency level, the Illinois Tollway mandates that all reclaimed concrete and asphalt be fully recycled into new pavement, which drives the use of high asphalt‑binder‑replacement levels of forty to sixty percent and obliges contractors to employ RAP fractionation, reclaimed‑asphalt‑shingle (RAS) inclusion, and fine RAP fractions. Because such high recycled content can increase mixture stiffness, the Tollway requires a mechanistic‑empirical design approach supported by laboratory testing that follows AASHTO and ASTM durability methods and the AASHTP PP 65‑11 practice for assessing aggregate reactivity. Across the nation, FHWA‑HIF‑15‑002 sets the fundamental mixture‑design framework: designers must first identify the functional role of each pavement layer, which determines the allowable mixture type, and then select a binder that satisfies the required Performance Grade for workability, high‑temperature rutting resistance, and low‑temperature cracking resistance. The proportion of RAP or RAS that may be incorporated is limited because it alters the blended binder properties, aggregate gradation, and volumetric targets, and any increase must still meet the performance‑related criteria for the project. Moisture‑damage considerations further constrain material choices, requiring the use of lime or liquid anti‑strip additives at prescribed dosages—typically about one percent of the mixture by weight—to mitigate stripping potential. State and local agencies commonly impose quantitative caps on RAP content, generally allowing up to fifteen percent replacement for minimal impact and permitting fifteen to thirty percent in structural layers, with some jurisdictions extending those limits to surface layers. These caps are reinforced by operational specifications that demand dry, properly sized RAP to avoid segregation and excessive heating, and they dictate additional mix‑design adjustments, temperature controls, and handling practices. Specialized recycled products are subject to their own thresholds: rubberized asphalt must contain at least fifteen percent tire rubber, while RAS is typically limited to roughly five percent of the total mix mass because of variability and stiffness concerns. The use of modifiers such as polyphosphoric acid may be restricted by individual agency policies, and any reclaimed‑content waste material must undergo a life‑cycle inventory and performance assessment to evaluate its environmental impacts and future recyclability. Finally, the overarching sustainability framework is anchored in ISO 14044, which prescribes allocation procedures for input and output flows; pavement design must adopt the cut‑off (or substitution) allocation method to quantify the environmental burdens of recycled‑aggregate pavement, and the design decision must incorporate the four pillars of sustainability assessment—functional performance, life‑cycle cost analysis, life‑cycle assessment, and rating‑system criteria—to satisfy the mandated quantitative framework for optimizing recycled‑material use. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–351)</small></p>
+<h2 id="timing-and-implementation">Timing and implementation</h2>
+<p>The decision on whether and how much recycled asphalt pavement (RAP), reclaimed asphalt shingle (RAS) or other recycled, co‑product or waste materials will be used must be taken early in the project life cycle, essentially at the project‑level (or at most regional) planning stage, before detailed mix‑design work is locked in. At that point the planner conducts a project‑specific analysis that includes a life‑cycle perspective, functional performance requirements, and a life‑cycle cost and environmental assessment. The analysis verifies that suitable RCWMs are locally available, that transportation distances will not erode the energy and environmental benefits, and that the intended use can meet technical performance criteria. Once the pavement function, appropriate mixture type, selected binder grade, aggregate sources, and the target final binder content have been identified, the mixture‑design phase proceeds and the designer explicitly incorporates the chosen RAP/RAS percentage, recognizing its effect on blended binder properties, aggregate gradation and volumetric performance. Making the decision at this early stage also allows the initial producer—contractor or agency—to assume responsibility for future recovery and ensures that the recycled‑material choice is integrated into the overall mix design rather than being deferred to later stages. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 75–351)</small></p>
+<p>Action for recycled materials is set in motion whenever a policy, project schedule, or material proportion reaches a defined trigger. The Illinois Tollway, for example, obliges 100 percent reclamation of any removed concrete or asphalt, so the moment removal is planned the requirement to recycle the material into new pavement becomes active. A reconstruction program that began in 2014 and is slated to run for the next four years automatically initiates high‑volume use of recycled concrete waste material in the non‑exposed lower lift of the two‑lift composite pavement, while the routine mandate to replace 40‑60 percent of the asphalt binder compels contractors to fractionate reclaimed asphalt pavement, incorporate reclaimed asphalt shingles, and employ fine RAP to satisfy the specified replacement levels.</p>
+<p>Beyond policy, the proportion of reclaimed asphalt pavement in a mix serves as a practical trigger. Up to 15 percent RAP is regarded as having minimal effect on mixture properties, and most state highway agencies permit up to 15 or 30 percent RAP in structural layers and, in some cases, surface layers. When RAP content climbs toward 35 percent, the virgin aggregate must be heated to higher temperatures—typically between 420 °F and 500 °F—to achieve proper coating, and mixes approaching 50 percent RAP demand tighter control of particle size, moisture, and blending. Exceeding these thresholds prompts a review of the mix design, specification adjustments, and the application of additional energy or handling measures to meet technical and sustainability criteria.</p>
+<p>Specific recycled components also have their own thresholds that trigger further action. A mixture is classified as rubberized asphalt only when it contains at least 15 percent recycled tire rubber, which then requires performance verification and a life‑cycle assessment. The inclusion of reclaimed asphalt shingles is generally capped at about 5 percent of the total mixture mass; surpassing that level triggers a review of variability, stiffness, and blending issues. Polymer modifiers are typically limited to 3 percent by weight of the asphalt cement, and the use of polyphosphoric acid above 1 to 1.5 percent of binder mass necessitates evaluation of potential moisture damage and environmental impacts. Finally, the introduction of any new recycled‑content waste material (RCWM) mandates a thorough information review and a life‑cycle inventory before approval. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–84)</small></p>
+<p>To implement the high‑percentage recycled‑material option the Tollway relies on technical resources such as mechanistic‑empirical design expertise, comprehensive laboratory testing, and detailed specifications, together with construction practices that include RAP fractionation, the use of reclaimed asphalt shingle (RAS) material and the fine fraction of RAP, and warm‑mix asphalt (WMA) technology. The program schedules the deployment of large volumes of two‑lift concrete, up to three million square yards, on the I‑90 reconstruction over a four‑year period beginning in 2014, providing the time frame needed to achieve the targeted RCWM incorporation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–68)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Success for recycled‑material pavements is achieved when the project incorporates the maximum feasible proportion of reclaimed asphalt pavement, reclaimed asphalt shingles, crumb‑rubber modifier or other reclaimed construction and waste materials in the highest‑use application—typically as a substantial portion of new asphalt concrete—while the resulting mix satisfies or exceeds all structural, durability and ride‑quality criteria established for conventional designs.  In practice this means meeting agency mandates such as the Illinois Tollway requirement to recycle 100 percent of reclaimed concrete and asphalt, attaining asphalt‑binder replacement levels consistently within the 40‑to‑60 percent range, and respecting the 15‑to‑30 percent RAP limits for structural layers yet allowing the use of up to 90 percent of the RAP that is available for a given project.  When rubberized asphalt is specified, at least 15 percent recycled tire rubber must be present and performance testing must confirm delayed crack propagation, superior raveling resistance and reduced noise.  The mix design must balance blended binder composition, aggregate gradation and volumetric proportions so that functional‑performance tests—complex‑modulus, moisture‑susceptibility, mechanistic‑empirical evaluations, accelerated pavement testing for crack growth, raveling and noise, and field performance monitoring—demonstrate durability equal to or better than virgin‑material mixes.  Simultaneously, a full life‑cycle assessment and life‑cycle cost analysis must show net reductions in greenhouse‑gas emissions, energy consumption, material‑mass transport and overall environmental footprint, confirming that the life‑cycle cost of the pavement is lower and that the service life is extended.  The sustainability of the project is further quantified through a combined assessment that integrates functional‑performance results, LCCA, LCA—including optimization of transport distance for recycled versus local virgin materials—and rating‑system scores.  Continuous pavement‑life monitoring, environmental‑impact assessments and tracking of the number of recycling phases provide ongoing verification that the closed‑loop system delivers the intended benefits.  Success also requires that the selected recycled materials be locally available so that haul distances do not offset the anticipated energy and emissions savings, and that plant‑recycling practices reduce the share of virgin binder and aggregate.  When all these criteria are met, the pavement delivers a net environmental and economic advantage without compromising functional quality, thereby representing the highest‑use, most sustainable application of recycled materials. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–360)</small></p>
+<p>Monitoring of recycled‑material results begins with advanced materials characterization and performance‑related testing of the draft mixture, capturing key indicators such as complex modulus and documenting the proportion of RAP or RAS incorporated. These data are entered into the mixture‑design record together with observations on binder blending, aggregate gradation, and any performance implications. In parallel, the sustainability performance of the pavement is tracked through the four lenses of functional performance, life‑cycle cost analysis, life‑cycle assessment, and rating‑system scores. The monitoring program records the environmental credit or burden associated with the recycled content, the transportation distance and mode, and allocates impacts to the appropriate life‑cycle stage in a consistent database that assigns responsibility to the original producer. The compiled results are then fed back into mechanistic‑empirical pavement design models and the sustainability thresholds established in the LCA and LCCA. This feedback loop enables refinement of RAP/RAS percentages, selection of binders and additives, adjustment of facility siting, and revision of allocation rules for future projects, thereby continuously improving decision‑making while balancing durability, material‑reduction goals, and overall sustainability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 75–351)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

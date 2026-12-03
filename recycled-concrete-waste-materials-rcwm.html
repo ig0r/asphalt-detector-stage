@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recycled Concrete Waste Materials (RCWM)</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html" class="active" aria-current="page">Recycled Concrete Waste Materials (RCWM)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><span class="crumb-sep">›</span><span class="crumb-current">Recycled Concrete Waste Materials (RCWM)</span></nav>
+<article><h1>Recycled Concrete Waste Materials (RCWM)</h1>
+<div class="meta"><div class="part-of">Part of: <a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a> <span class="edge edge-taxonomic" title="Recycled Concrete Waste Materials (RCWM) is a topic under Recycling and Reuse of Pavement.">is-subtopic-of</span></div><div class="edge-reading">Recycled Concrete Waste Materials (RCWM) is a topic under Recycling and Reuse of Pavement.</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>Recycled Concrete Waste Materials (RCWM) are reclaimed construction products—including recycled concrete aggregate, reclaimed asphalt pavement, and other non‑conventional recycled aggregates—produced by crushing demolished concrete and processing the resulting material while preserving the original cement paste and aggregate fragments [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. In new pavement systems RCWM functions as the coarse‑aggregate component of concrete mixes, as part of asphalt concrete mixtures, and as structural fill, providing the bulk volume and load‑bearing skeleton that would otherwise require virgin rock, thereby reducing mining demand, material costs, and advancing sustainability goals [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Because the coarse fraction is highly absorptive and may contain elevated chlorides, it must be kept wet during stockpiling and handled with care to preserve workability and avoid early cracking, and it must satisfy AASHTO M6/M80 specifications and durability requirements such as freeze‑thaw resistance and low alkali‑silica reactivity [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Recycled Concrete Waste Materials (RCWM)”</strong> also include the following subtopics: <a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 210" width="242" height="210" role="group" aria-label="Concept map: Recycled Concrete Waste Materials (RCWM) and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="32">Recycled Concrete Waste</tspan> <tspan x="121" y="48">Materials (RCWM)</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="recycled-concrete-aggregate-rca-utilization" data-desc="Recycled concrete aggregate (RCA) utilization refers to the process of converting demolished concrete—often containing asphalt patches—into a granular material by breaking, crushing, and screening it…"><title>Recycled concrete aggregate (RCA) utilization refers to the process of converting demolished concrete—often containing asphalt patches—into a granular material by breaking, crushing, and screening it…</title><a href="recycled-concrete-aggregate-rca-utilization.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Recycled concrete</tspan> <tspan x="121" y="160">aggregate (RCA)…</tspan></text></a></g>
+    <path class="hd-stub" d="M121 176 V 194"/>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>Recycled Concrete Waste Materials (RCWM) incorporates <a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a> as a primary method for converting demolished concrete into angular, rough-textured particles that serve as the aggregate component in unbound base layers or new mixes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a></div></details>
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Recycled Concrete Waste Materials (RCWM) are reclaimed construction products that include recycled concrete aggregate (RCA), reclaimed asphalt pavement (RAP), aggregate from construction and demolition (ACBFS), and other non‑conventional recycled aggregates such as steel slag or glass. These materials are obtained by crushing concrete from demolished or milled pavements, processing the resulting fines, and handling them in a manner that preserves their properties. In new pavement systems RCWM is used as the coarse‑aggregate component of concrete mixes, as part of asphalt concrete mixtures, and as fill in base, subbase, riprap, ballast, or other structural layers. By substituting RCWM for virgin rock it supplies the bulk volume and load‑bearing skeleton required for the pavement, thereby reducing the demand for newly mined aggregate, lowering material costs, and advancing the sustainability goals of the highway program. Specific applications cited include placement of RCWM in the lower, non‑exposed lift of two‑lift concrete pavements on the Illinois Tollway, where up to 3,000,000 yd² of two‑lift concrete are expected and the agency requires 100 percent recycling of concrete and asphalt pavements. The material also serves as structural fill in bases and subbases and can be incorporated into asphalt concrete mixes, providing comparable structural support when the mix design accounts for its higher water absorptivity and potential differences in chloride content. Because RCWM can absorb a significant amount of mixing water, it must be kept wet during stockpiling and handled with care during proportioning to avoid loss of workability and early cracking. When these processing and design considerations are observed, RCWM delivers the same bulk and load‑bearing function as natural aggregate while conserving natural resources and minimizing waste. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the recycling and reuse statistics for asphalt and concrete materials.</p>
+<!-- concept-compliance:begin fig=4a26b595 n=1 -->
+<figure class="cmp-figure" id="cmp-recycled-concrete-waste-materials-rcwm-1">
+<img src="assets/recycled-concrete-waste-materials-rcwm/4a26b59574d44f85d9232a2eb72d38cfa9b93c40b497e423444efc70fa8ef873.jpg" alt="Pie chart illustrating the distribution of Recycled Concrete Aggregate (RCA) uses in the U.S." aria-describedby="cmp-recycled-concrete-waste-materials-rcwm-1-ld">
+<figcaption>Pie chart illustrating the distribution of Recycled Concrete Aggregate (RCA) uses in the U.S. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-recycled-concrete-waste-materials-rcwm-1-ld" hidden>
+<p>A pie chart titled &quot;RCA Use in the U.S.&quot; displays the distribution of Recycled Concrete Aggregate applications. The largest segment, representing 65.5%, is labeled &quot;Used as Aggregate (Base)&quot; and is shaded solid gray. The next largest segment, at 9.7%, is labeled &quot;Used in Asphalt Concrete&quot; and is shaded solid black. A 6.5% segment labeled &quot;Used in New Concrete Mixtures&quot; is shaded light gray. Two segments are each 7.6%: &quot;Used as Fill&quot; (shaded with horizontal lines) and &quot;Others&quot; (shaded with a checkerboard pattern). The smallest segment, at 3.2%, is labeled &quot;Used as High-Value Rip Rap&quot; and is shaded with diagonal lines.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A pie chart titled &quot;RCA Use in the U.S.&quot; displays the distribution of Recycled Concrete Aggregate applications. The largest segment, representing 65.5%, is labeled &quot;Used as Aggregate (Base)&quot; and is shaded solid gray. The next largest segment, at 9.7%, is labeled &quot;Used in Asphalt Concrete&quot; and is shaded solid black. A 6.5% segment labeled &quot;Used in New Concrete Mixtures&quot; is shaded light gray. Two segments are each 7.6%: &quot;Used as Fill&quot; (shaded with horizontal lines) and &quot;Others&quot; (shaded with a checkerboard pattern). The smallest segment, at 3.2%, is labeled &quot;Used as High-Value Rip Rap&quot; and is shaded with diagonal lines.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a pie chart titled &ldquo;RCA Use in the U.S.&rdquo; that categorizes the applications of recycled concrete aggregate. The largest portion of the material is used as aggregate base, while smaller fractions are utilized in asphalt concrete, new concrete mixtures, fill, rip rap, and other applications.</p>
+<p><small>[1] — Ch. 11 (pp. 64–346)</small></p>
+<p>Recycled Concrete Waste Materials are most suitable for lower, non‑exposed concrete lifts and other thick structural layers where the added stiffness helps reduce bottom‑up tensile stresses, especially in high‑volume traffic corridors such as the Illinois Tollway. They should be avoided in thin surface overlay mixes because excessive stiffness can make the mixture brittle, and alternative aggregates should be selected when the pavement layer is exposed to the environment or when a more flexible surface is required. The decision to use RCWM therefore hinges on the layer’s position (structural, below the surface) and exposure rather than on specific climate, soil classification, or traffic level details provided in the source. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates a cross section of two-lift concrete pavement to demonstrate the typical application of RCWM in lower structural layers.</p>
+<!-- concept-compliance:begin fig=f4717037 n=2 -->
+<figure class="cmp-figure" id="cmp-recycled-concrete-waste-materials-rcwm-2">
+<img src="assets/recycled-concrete-waste-materials-rcwm/f47170372f518f15cca1a9b8af501f878ea672704a3f5a93419c4012ae7815fe.jpg" alt="Cross section of two-lift concrete pavement" aria-describedby="cmp-recycled-concrete-waste-materials-rcwm-2-ld">
+<figcaption>Cross section of two-lift concrete pavement [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-recycled-concrete-waste-materials-rcwm-2-ld" hidden>
+<p>The image displays a vertical cross-section of a two-lift concrete pavement structure consisting of four distinct layers stacked from top to bottom. The top layer is the Concrete Surface Layer, depicted in dark grey, with a specified thickness of 2 to 4 inches (51 to 102 mm). Below this is the Concrete Lower Layer, shown in light grey. The third layer is the Base and Subbase Layers, colored pink. The bottom-most layer is the Compacted Subgrade, colored tan.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The image displays a vertical cross-section of a two-lift concrete pavement structure consisting of four distinct layers stacked from top to bottom. The top layer is the Concrete Surface Layer, depicted in dark grey, with a specified thickness of 2 to 4 inches (51 to 102 mm). Below this is the Concrete Lower Layer, shown in light grey. The third layer is the Base and Subbase Layers, colored pink. The bottom-most layer is the Compacted Subgrade, colored tan.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a vertical cross-section of a pavement structure consisting of four distinct layers: a concrete surface layer, a concrete lower layer, base and subbase layers, and a compacted subgrade. The upper concrete layer is shown with a thickness of 2 to 4 inches, while the lower concrete layer is depicted as a thicker structural component. In this two-lift composite pavement system, the lower lift utilizes recycled materials or aggregates of lesser quality, whereas the upper lift consists of abrasion resistant and more durable materials optimized for surface characteristics.</p>
+<p><small>[1] — Ch. 11 (pp. 66–68)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Recycled concrete waste materials are defined by their origin as reclaimed concrete that has been crushed into coarse‑aggregate particles, preserving the original cement paste and aggregate fragments. In practice the material is used primarily in its coarse fraction because the fine fraction exhibits a high water demand that impairs workability and can contain elevated chloride levels when deicing agents have been applied. The coarse fraction may be supplemented with other reclaimed coarse materials such as reclaimed asphalt pavement retained on larger sieves and air‑cooled blast‑furnace slag, both of which are employed as coarse aggregates in new paving concrete. All recycled concrete waste materials must conform to the AASHTO M6/M80 aggregate specifications and satisfy durability requirements, including resistance to freeze‑thaw cycling and low alkali‑silica reactivity. A distinctive physical characteristic of these aggregates is their markedly higher water absorption compared with virgin stone, which necessitates that the stockpile be pre‑wet before batching. If introduced dry, the aggregates absorb a substantial portion of the mixing water, degrading workability and promoting early cracking in the hardened concrete, which consequently displays performance attributes that differ from concrete made with virgin aggregates. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–116)</small></p>
+<p>Variations in the composition, source, processing, and proportioning of recycled concrete waste materials (RCWM) have a direct and often pronounced effect on both fresh‑mix workability and the long‑term performance of pavement and concrete structures. When the material originates from different demolition sites or includes ancillary constituents such as steel slag, glass, or air‑cooled blast‑furnace slag, its physical and chemical characteristics can differ markedly from those of virgin aggregates, influencing stiffness, brittleness, freeze‑thaw durability, alkali‑silica reactivity, and thermal expansion. The fine fraction of recycled concrete aggregate (RCA) typically exhibits high water demand and may contain chlorides from de‑icing salts; consequently, most specifications call for the use of only the coarse fraction and for pre‑wetting the stockpile before batching to offset the aggregate’s high absorptivity. Similar precautions apply to reclaimed asphalt pavement (RAP), which is often fractionated and screened into size‑graded stockpiles to control variability and to prevent adverse effects on fresh‑mix workability and hardened‑mix strength. The proportion of RCWM incorporated into a mix also governs performance. High replacement levels tend to increase mixture stiffness and can render a thin overlay excessively brittle, whereas the same level of replacement can be advantageous in deeper structural layers where added stiffness helps reduce tensile stresses. Because these effects are highly dependent on the specific source and processing history of the RCWM, mechanistic‑empirical design supported by laboratory verification is essential to avoid risk. When marginal or lower‑quality aggregates are introduced without adequate research or design adjustments, pavement durability may be compromised, leading to premature failures. Conversely, with appropriate mitigation—such as washing, size reduction, the use of supplementary cementitious materials to control ASR, or placing RCWM in the lower lift of a two‑lift slab—environmental benefits can be realized without sacrificing performance. Ultimately, the successful use of RCWM hinges on respecting the limits established by validated mix designs, maintaining wet handling of highly absorptive aggregates, and applying source‑specific durability controls in accordance with AASHTO specifications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 64–116)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>The performance of recycled concrete waste materials (RCWM) in new pavement structures is governed by an interrelated set of physical, mechanical, chemical, and thermal attributes. Physically, the material must exhibit soundness and resistance to the stresses imposed by wet‑dry and freeze‑thaw cycling; these durability aspects reflect the aggregate’s capacity to retain its integrity under service conditions. Cleanliness and wear resistance further influence how the recycled aggregate endures traffic loading and environmental exposure. Because the fine fractions of RCWM tend to absorb large quantities of water, they demand careful moisture conditioning before batching; if introduced dry they can draw excessive mixing water, reducing workability and promoting early cracking. A well‑graded particle‑size distribution, encompassing appropriate shape, texture and specific gravity, is essential for achieving the desired workability, cement demand, and volumetric stability in the fresh mix. Mechanically, the inclusion of high percentages of reclaimed asphalt pavement (RAP) or recycled concrete can increase mixture stiffness and brittleness, which must be balanced to avoid overly stiff, brittle layers—particularly in thin overlay applications. The hardened concrete properties imparted by RCWM, such as compressive strength and durability, often differ from those of virgin aggregates and must be evaluated accordingly. Chemically, the aggregates must be assessed for susceptibility to alkali‑silica reaction (ASR) and moisture damage, as these reactions can compromise long‑term integrity; the presence of chlorides, especially when de‑icing salts have been used, further affects both fresh‑mix workability and durability, often necessitating the use of supplementary cementitious materials to mitigate expansion. Thermally, the coefficient of thermal expansion (CTE) of the recycled aggregate—defined as the change in unit length per degree of temperature change—governs the development of thermal stresses and the potential for cracking under temperature fluctuations. Moreover, the ability of the material to withstand repeated freezing and thawing cycles is a critical indicator of its thermal durability. Standard laboratory evaluations, such as the AASHTO T 161/ASTM C666 rapid freezing‑thawing test, provide quantitative measures of these properties and inform specifications that ensure reliable, sustainable pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–116)</small></p>
+<p>The properties of recycled concrete waste materials are quantified using the same standardized laboratory procedures applied to virgin aggregates. Soundness is evaluated with the sodium‑ or magnesium‑sulfate test prescribed in AASHTO T 104/ASTM C88, which serves as a surrogate for overall aggregate durability. Resistance to cyclic freezing and thawing is determined by the rapid freeze‑thaw method of AASHTO T 161/ASTM C666 (or equivalently ASTM C666), providing a measure of the material’s ability to withstand temperature swings. Potential alkali‑silica reaction is screened through the mortar‑bar method of AASHTO T 303/ASTM C1260, supplemented by the length‑change test ASTM C1293, and the provisional AASHTO PP‑65‑11 protocol is referenced to select appropriate mitigation measures. For asphalt‑paving applications, moisture susceptibility of mixtures containing RCWM is assessed with AASHTO T 283/ASTM D4867. Thermal expansion of the aggregate is characterized by the coefficient of thermal expansion (CTE) test outlined in AASHTO T 336, which quantifies the change in unit length per degree temperature change. In addition to these durability tests, the aggregate grading is analyzed to confirm compliance with AASHTO M 6 and M 80 specifications, ensuring that the particle‑size distribution meets the performance requirements for concrete pavements. The suite of test results, together with guidance from practice documents such as AASHTP PP 65‑11, is used to classify recycled concrete waste materials for suitable use in either concrete or asphalt pavement structures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–105)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>Recycled concrete waste materials (RCWM) used as coarse aggregate tend to raise the stiffness of the concrete mix, a characteristic that can be beneficial in deep structural layers where additional rigidity helps to mitigate bottom‑up tensile stresses. However, when the same proportion of RCWM is placed in thin surface layers the increased stiffness can render the pavement overly brittle, raising the risk of cracking under traffic loading. The aggregate’s high absorptivity also influences moisture behavior; the fine fraction of reclaimed concrete absorbs water rapidly, reducing workability and, if introduced dry, draws mixing water away from the cement paste, which can lead to early cracking. Consequently, stockpiles are typically pre‑wetted before batching to control the water demand and to limit the ingress of chlorides that may be present from de‑icing salts. Temperature variations affect RCWM in several ways. Aggregates with a high coefficient of thermal expansion can generate curling and tensile stresses when subjected to diurnal or seasonal temperature gradients, increasing the likelihood of cracking. Freeze‑thaw cycling poses a durability challenge, especially for larger aggregate particles that are more susceptible to damage when saturated; reducing particle size through additional crushing or blending with more durable stone can mitigate this effect. Chemical exposure, particularly alkali‑silica reaction (ASR), remains a concern for certain recycled aggregates, but the risk can be managed by incorporating appropriate supplementary cementitious materials. Overall, the durability of RCWM‑based concrete depends on the aggregate’s ability to retain its integrity under the combined actions of mechanical loading, moisture fluctuations, temperature changes, and chemical reactions, and these factors must be accounted for in mix design and structural specifications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–116)</small></p>
+<p>The behavior of recycled concrete waste materials in new pavement mixes is dictated by an interrelated set of physical, chemical, and mechanical mechanisms. Physically, the aggregate grading, particle shape, texture, specific gravity, and especially the coefficient of thermal expansion govern workability, volume stability, and the propensity for thermal‑induced cracking. High absorptivity and water demand, particularly in the fine recycled fraction, draw mixing water away from the cement paste, reducing workability and creating internal moisture gradients that can precipitate early cracking. Wetting‑drying cycles and freeze‑thaw actions further degrade the aggregates, especially when they are saturated, and the coefficient of thermal expansion amplifies tensile stresses during temperature fluctuations. Because the fine fraction often contains elevated chloride levels from de‑icing salts, practitioners typically limit the use of recycled concrete waste to the coarse fraction and may pre‑wet stockpiles to preserve mix consistency. Chemically, the presence of reactive silica in the recycled aggregate can trigger alkali‑silica reaction (ASR), leading to deleterious expansion unless mitigated with supplementary cementitious materials or other mitigation strategies. Chloride content in the fine fraction also poses a risk of corrosion and contributes to ASR susceptibility. Mechanically, increasing the proportion of recycled content stiffens the mixture, which can be advantageous for certain structural requirements but may also render the mix overly brittle, especially in thin overlay surface mixes where excessive stiffness leads to premature failure. High water absorption introduces variability that complicates mix design and can cause early cracking, while the inherent wear resistance of the recycled aggregate determines its durability under traffic loads. To accommodate weaker recycled material, design approaches such as two‑lift construction place the less robust aggregate in lower lifts, thereby protecting the surface layer. Overall, a balanced consideration of these physical, chemical, and mechanical mechanisms—through careful proportioning, moisture control, cleaning, sizing, and appropriate admixture selection—is essential to achieve performance comparable to that of virgin‑aggregate pavements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–116)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>Durability of recycled concrete waste materials (RCWM) is governed by the same physical and chemical mechanisms that affect conventional aggregates, but it is amplified by handling, proportioning, and the intrinsic properties of the recycled fractions. When RCA is used as a replacement for natural coarse aggregate, the stockpile must be kept wet before batching; failure to do so allows the highly absorptive recycled aggregate to draw mixing water, reducing workability and promoting early cracking in the hardened concrete. The fine fraction of RCA is often avoided because it has a high water demand and may contain elevated chloride levels from deicing salts, which can further compromise durability. Physical actions such as wetting‑drying cycles and freeze‑thaw exposure, especially when the aggregate is saturated, can cause internal cracking and loss of strength. Chemical reactions, most notably alkali‑silica reaction, can induce expansion and premature loss of service life. The high coefficient of thermal expansion of concrete can generate tensile stresses under temperature gradients, leading to curling and cracking. In asphalt mixes, moisture susceptibility and poor interaction between the binder and recycled aggregates can also degrade performance. High percentages of recycled content tend to stiffen the mixture, which may be advantageous in deep structural layers but can render thin surface overlays excessively brittle, especially when RAP volumes exceed a threshold beyond which long‑term pavement performance declines. Moreover, the marginal wear resistance, freeze‑thaw durability, and ASR susceptibility of recycled aggregates can lead to progressive deterioration if not accounted for in design. Consequently, the primary durability concern is the risk of early distress and premature pavement failure when large volumes of RCWM are incorporated without appropriate accommodation in the mechanistic‑empirical design, thorough laboratory testing, and specification of mix proportions. Proper design, careful handling, and verification that the recycled fractions do not impair fresh‑mix workability, hardened‑mix strength, or long‑term durability are essential to avoid premature failures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 64–116)</small></p>
+<p>The susceptibility of recycled concrete waste materials to deterioration is governed primarily by the durability of the recycled aggregate and the service conditions it encounters. Aggregates that are less durable lose integrity when exposed to physical cycles such as wetting‑drying and freeze‑thaw, or to chemical reactions like alkali‑silica reaction (ASR). A high coefficient of thermal expansion, high absorptivity, and the presence of fine particles that demand more water and may contain elevated chloride levels further increase the risk of degradation. Larger aggregate particles amplify freeze‑thaw damage, while the fine fraction of reclaimed concrete has a high water demand that can impair workability and may carry de‑icing salts. Susceptibility is reduced by selecting aggregates that meet the durability level required for the specific exposure—low‑CTE, freeze‑thaw‑resistant coarse aggregates that satisfy AASHTO durability specifications—and by using only the coarse fraction of reclaimed concrete. Keeping the material wet during stockpiling, pre‑wetting the stockpile before batching, and washing or blending the recycled aggregate with more durable stone address high absorptivity and cleanliness issues. Incorporating supplementary cementitious materials mitigates ASR potential. Locating RCWM in non‑exposed layers, such as the lower lift of a two‑lift concrete pavement, further limits exposure; the Illinois Tollway project anticipates up to 3,000,000 yd² of two‑lift concrete, allowing extensive use of RCWM in the protected lower lift. Finally, proper specification, testing, and mechanistic‑empirical design that control mixture stiffness and brittleness ensure the recycled material performs appropriately for the intended structural layer. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–116)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>Recycled concrete waste materials (RCWM) interact with cementitious and asphalt binders in ways that differ markedly from virgin aggregates. The coarse fraction of RCWM is highly absorptive, so the stockpile must be kept wet before batching; otherwise the aggregate draws a substantial portion of the mixing water, reducing workability, increasing paste demand, and promoting early-age cracking. The fine fraction, when present, exhibits an even greater water demand and may contain residual chlorides from de‑icing salts, which can alter cement chemistry and durability. For these reasons practitioners typically limit the use of RCWM to the coarse fraction and pre‑moisten the material to control its water absorption.</p>
+<p>When the proportion of RCWM in a mix is increased, the mixture becomes stiffer. In asphalt overlays a high percentage can render the surface layer overly stiff and brittle, jeopardizing performance of thin surfacing courses. Conversely, the added stiffness can be advantageous in deeper structural layers where it helps to reduce bottom‑up tensile stresses. However, beyond a certain threshold the elevated RCWM content can impair long‑term pavement performance, necessitating careful proportioning and performance‑based design. Chemically, RCWM inherits the same susceptibilities as conventional concrete aggregate; it can participate in alkali‑silica reaction and is prone to moisture‑induced damage, especially in asphalt mixes where moisture susceptibility can weaken the binder‑aggregate bond. Consequently, durability testing, mechanistic‑empirical design, and appropriate specifications are required to ensure that the interaction between RCWM and the surrounding binder, whether cement paste or asphalt, does not lead to premature failure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 64–116)</small></p>
+<p>Recycled concrete waste materials (RCWM) can be susceptible to several compatibility problems that must be evaluated before they are placed in concrete or asphalt mixtures. Sulfate exposure is a recognized risk; the soundness of RCWM aggregates is commonly screened with the sodium‑ or magnesium‑sulfate test (AASHTO T 104/ASTM C88), which serves as a surrogate for general aggregate durability. When the test indicates degradation, the RCWM particles may lose integrity under field sulfate conditions. A second chemical mechanism is alkali‑silica reaction (ASR). If the reclaimed aggregate contains reactive silica, expansion and loss of strength can occur unless the mix incorporates an appropriate supplementary cementitious material, as prescribed by the mortar‑bar and length‑change tests (AASHTO T 303/ASTM C1260 and ASTM C1293). The fine fraction of recycled concrete aggregate intensifies these concerns because it has a high water demand, can raise the mixture’s chloride content when de‑icing salts have been used, and may reduce workability. High water absorptivity of coarse reclaimed aggregate also threatens workability and can promote early cracking if the aggregate is not pre‑wetted before batching. When reclaimed asphalt pavement (RAP) is introduced as a coarse component, the mix design must verify that the RAP does not adversely affect fresh or hardened concrete performance. The sources do not identify additional incompatibilities related to organics, clays, other contaminants, dissimilar materials beyond RAP, corrosion of reinforcement, shrinkage restraint, or chemical attack beyond sulfates and ASR; those issues were not covered in the cited literature. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–116)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>When recycled concrete aggregate (RCA) is incorporated into a mix, the entire construction sequence—from mixing through curing—must be handled with greater diligence than when natural aggregate is used. The most critical first step is to keep the RCA stockpile wet before batching; the material’s high absorptivity means that a dry stockpile will draw down mixing water, reducing workability and creating conditions that can lead to early cracking. Maintaining moisture in the stockpile therefore preserves the intended water‑cement ratio and supports consistent workability throughout mixing. In addition, the variability that often exists within a bulk RCA stockpile should be reduced by processing the material, such as screening it into well‑graded or “fractionated” fractions. This screening not only improves gradation but also helps to control the moisture content of each fraction, further stabilizing workability and durability during placement. Because the hardened properties of concrete made with RCWM can differ from those of virgin‑aggregate concrete, mixture proportioning and production control must be carefully calibrated to reflect these differences and to avoid compromising pavement performance. While the source does not prescribe distinct procedures for placement, compaction, finishing, or curing, the same level of attention applied during mixing—maintaining adequate moisture, using screened, uniformly graded aggregates, and closely monitoring proportioning—should be extended through placement and compaction to ensure the fresh mix retains its workability and that the finished pavement achieves the expected durability and structural behavior. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 64–116)</small></p>
+<p>The most consequential construction‑related variations that govern the long‑term behavior of pavements containing recycled concrete waste materials stem from how the reclaimed aggregates are handled, proportioned, and incorporated into the mix. Because recycled concrete aggregates are highly absorptive, any failure to keep the stockpile moist before batching draws a large portion of the mixing water, reducing workability, promoting segregation, and often initiating early cracking that propagates throughout service life. The fine fraction of reclaimed concrete, which typically carries a high water demand and may contain elevated chloride levels from de‑icing salts, further aggravates workability and durability if not properly managed. In addition, excessive variability in reclaimed asphalt pavement stockpiles, or the use of recycled content beyond the mixture’s capacity to accommodate it, introduces stiffness and brittleness, especially in thin surface layers, creating a source of variability that is difficult to control and leading to premature cracking. Improper grading of reclaimed aggregates, whether concrete or asphalt, alters the fresh‑mix proportions and the amount of cementitious material required, thereby affecting both fresh and hardened properties. Aggregates that possess a high coefficient of thermal expansion can cause curling and tensile cracking under thermal gradients, while marginal aggregates that suffer from poor cleanliness, limited freeze‑thaw durability, low wear resistance, or susceptibility to alkali‑silica reaction degrade over time. When the hardened properties of the recycled‑aggregate concrete differ from those of virgin‑aggregate concrete and these differences are not reflected in the structural design, the pavement is further predisposed to long‑term distress. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 64–116)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>When specifying recycled concrete waste material, the first consideration is whether the material can be obtained locally without incurring excessive transport costs or environmental burdens; local availability is compared with the natural aggregate it would replace. Equally important is the capability of the regional contractor base, because crews must have experience handling recycled aggregates that can behave differently during mixing and placement. The proportion of recycled material that will be incorporated is then evaluated against the expected performance of the pavement. Higher replacement levels can increase stiffness and reduce tensile stresses in deep structural layers, but the same amount may render a thin surface overlay overly stiff and brittle, jeopardizing durability. A mechanistic‑empirical design framework, supported by targeted laboratory testing, is used to quantify how the recycled aggregate will affect mix stiffness, brittleness, workability, and long‑term behavior. The mix designer must verify that the aggregate meets the AASHTO M 6 and M 80 specifications for fine and coarse concrete aggregates, and that it passes durability screens such as the ASTM C666 freeze‑thaw cycle test and the AASHTO PP65‑11 protocol for alkali‑silica reactivity. Because the fine fraction of reclaimed concrete often exhibits high water demand and may contain chlorides from deicing, specifications generally limit use to the coarse fraction and require pre‑moistening of the stockpile before batching. Other aggregate properties that drive selection include absorptivity, cleanliness, wear resistance, and susceptibility to freeze‑thaw damage or ASR. When any of these attributes fall short of the desired thresholds, the design can incorporate mitigation measures such as washing, additional crushing, supplemental cementitious materials, or construction techniques like a two‑lift slab to preserve workability and durability. In some projects, specialty recycled aggregates are chosen to meet sustainability or functional goals, for example using highly durable aggregates for exposed‑aggregate surfaces or light‑colored aggregates to increase solar reflectivity and reduce lighting loads. Ultimately, the selection process balances local availability, contractor expertise, and the performance implications of the intended replacement level, while ensuring compliance with established specifications and durability tests. By matching the measured properties of the recycled material to the functional requirements of the pavement and applying appropriate mitigation strategies, engineers can incorporate recycled concrete waste material without compromising pavement life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 64–116)</small></p>
+<p>Improving the performance of recycled concrete waste materials (RCWMs) requires a combination of moisture management, aggregate processing, mix‑design adjustments, and rigorous quality‑control testing. The first step is to keep the reclaimed concrete aggregate (RCA) stockpile wet before batching; pre‑wetting prevents the highly absorptive particles from drawing mixing water, which would otherwise reduce workability and promote early cracking. Processing the stockpile to reduce variability—by crushing to a finer size, washing to remove contaminants, and screening into well‑graded, fractionated portions—provides more uniform coarse and fine fractions. Because the fine fraction of RCA often has a high water demand and may contain elevated chloride levels from de‑icing salts, most specifications limit the use of RCA to its coarse fraction, while any fine material that is employed is typically blended with other durable stone or used in conjunction with supplementary cementitious materials (SCMs).</p>
+<p>Fractionation of reclaimed asphalt pavement (RAP) and the inclusion of recycled‑asphalt‑shingle (RAS) in the fine portion further improve workability, especially when warm‑mix asphalt (WMA) technologies such as warm‑mix stone matrix asphalt are applied to reduce stiffness. In concrete pavements, placing the RCWM‑rich layer in the non‑exposed lower lift of a two‑lift slab—sometimes over an area as large as 3,000,000 yd²—protects the surface from wear and limits brittle failure.</p>
+<p>Mix designs that incorporate SCMs such as Class F fly ash or slag cement are effective for mitigating alkali‑silica reaction (ASR) and enhancing durability. When susceptible aggregates are used, the mix should be tested for freeze‑thaw resistance (ASTM C666) and ASR susceptibility in accordance with AASHTO PP 65‑11, and the results used to adjust proportions. Mechanistic‑empirical design procedures, coupled with a suite of durability tests—including soundness, freeze‑thaw, ASR, and moisture susceptibility—provide a systematic framework for ensuring that the inclusion of RCWMs does not increase risk.</p>
+<p>Alternative coarse aggregates can be introduced when traditional sources are limited. Air‑cooled blast‑furnace slag, coarse reclaimed asphalt pavement, steel‑slag aggregate, and recycled glass have all been shown to function as viable substitutes, provided that their impact on fresh and hardened concrete properties is verified through testing. Specialty aggregates may also be selected to meet specific performance or sustainability goals, such as highly durable particles for exposed‑aggregate surfaces, light‑colored aggregates to increase reflectivity, or saturated lightweight fine aggregates that improve curing in cementitious mixes.</p>
+<p>Finally, effective implementation depends on clear guidance and training for designers, contractors, and construction crews. Providing detailed information on mixture proportioning, construction practices, and quality‑control procedures helps to mitigate the variability inherent in recycled materials and supports the successful use of higher percentages of RCWMs. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 64–116)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation of recycled concrete waste materials is anchored in a comprehensive suite of standardized laboratory durability tests that address the principal performance concerns of soundness, freeze‑thaw resistance, alkali‑silica reactivity, moisture susceptibility, and thermal expansion. Soundness is quantified using a sodium‑sulfate or magnesium‑sulfate based method, while freeze‑thaw durability is assessed through rapid cycling procedures that simulate the stresses of seasonal temperature fluctuations. Potential alkali‑silica reaction is screened with both mortar‑bar and concrete‑length‑change protocols, and a provisional practice is applied to identify aggregates that could cause deleterious expansion in new concrete. Moisture damage potential in asphalt mixtures is evaluated with a test that measures the effect of water on mixture integrity, and the coefficient of thermal expansion of the concrete mixture is measured to ensure dimensional stability under temperature changes. These laboratory screenings are performed on the coarse recycled aggregates—whether derived from reclaimed concrete, reclaimed asphalt pavement, or air‑cooled blast‑furnace slag—prior to batching to confirm that the fresh and hardened pavement will satisfy the required performance criteria. Field evidence is drawn from the Illinois Tollway’s large‑scale two‑lift concrete and high‑percentage asphalt binder replacement projects, where mechanistic‑empirical design procedures and specified testing provide practical performance checks under real‑world exposure. However, the documentation does not include long‑term monitoring data, indicating that while laboratory and short‑term field evaluations are well established, definitive long‑term performance evidence for recycled concrete waste materials remains limited. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–105)</small></p>
+<p>Recycled concrete waste materials differ fundamentally from natural aggregates in both physical form and moisture behavior, which in turn shapes every stage of pavement design, construction, and upkeep. The coarse fraction of reclaimed concrete is typically favored because the fine fraction absorbs large amounts of water and may contain chlorides from de‑icing salts, both of which can impair workability and durability. Consequently, the aggregate stockpile must be pre‑wet before batching; if the material is stored dry it will draw mixing water, reducing workability, lowering strength, increasing shrinkage, and promoting early cracking. These moisture‑related traits compel designers to adjust mix proportions, incorporate moisture‑controlled handling, and, where appropriate, employ strategies such as two‑lift construction to accommodate higher recycled‑aggregate content without compromising structural performance.</p>
+<p>When RCWM replaces virgin aggregate, the resulting mixes tend to be stiffer. In deep structural layers this added rigidity can be advantageous, helping to lower bottom‑up tensile stresses that drive cracking. However, the same stiffness becomes a liability in thin surface overlays, where the mix may become overly brittle and crack prematurely. Because the recycled material also introduces greater variability, designers must rely on mechanistic‑empirical analysis and rigorous laboratory testing—including soundness, freeze‑thaw, and alkali‑silica reaction assessments—to define specifications that keep the risk of excessive stiffness or durability loss in check. Limiting the proportion of RCWM, tailoring the gradation, and verifying aggregate durability are essential steps to ensure that the pavement’s long‑term performance matches that of conventional mixes.</p>
+<p>The variable quality of RCWM means that construction practices must be carefully managed. Specialized screening, stockpile management, and compaction controls are required to maintain consistent gradation and moisture content. When these precautions are observed, pavements built with recycled concrete can achieve durability comparable to those using natural aggregates. Conversely, neglecting the distinct behavior of RCWM—such as using excessive volumes without design accommodation or failing to keep the material wet—can lead to reduced long‑term performance, manifested as premature cracking, rutting, or other failures, and consequently increase maintenance demands. Properly accounted for, the inclusion of recycled concrete waste materials offers a viable path to sustainable pavement construction without sacrificing service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 64–116)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

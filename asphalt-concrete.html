@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asphalt Concrete</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html" class="active" aria-current="page">Asphalt Concrete</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-materials.html">Pavement Materials</a><span class="crumb-sep">›</span><span class="crumb-current">Asphalt Concrete</span></nav>
+<article><h1>Asphalt Concrete</h1>
+<div class="meta"><div class="part-of">Part of: <a href="pavement-materials.html">Pavement Materials</a> <span class="edge edge-taxonomic" title="Asphalt Concrete is a topic under Pavement Materials.">is-subtopic-of</span></div><div class="edge-reading">Asphalt Concrete is a topic under Pavement Materials.</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>Asphalt concrete is a composite pavement material formed by mixing a petroleum‑derived asphalt cement binder with heated dense‑graded mineral aggregates, typically at 275 °F to 329 °F for hot‑mix or at lower temperatures using warm‑mix technologies[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. In the pavement system it serves as the primary structural and surface layer, providing the load‑bearing capacity and riding surface for flexible, composite, and semi‑rigid pavements, while the binder film gives the fresh mix a very low solar reflectivity of about 5 % albedo, causing the upper few inches to absorb and store heat that influences rutting risk[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Performance depends on maintaining a uniform temperature and aggregate distribution, because segregation or temperature differentials can create weak zones, and the thermal and mechanical behavior is governed by the aggregate mineralogy, permeability, and the binder’s viscosity, which together determine stiffness, rut resistance, and durability[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Asphalt Concrete”</strong> also include the following subtopics: <a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a>, <a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a>, <a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a>, <a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a>, <a href="binder-modifiers.html">Binder Modifiers</a>, <a href="mixture-design.html">Mixture Design</a>, and <a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 1238 210" width="1238" height="210" role="group" aria-label="Concept map: Asphalt Concrete and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="514" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="619" y="40">Asphalt Concrete</tspan></text></g>
+    <path class="hd-edge" d="M619 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M619 64 V 96 H 267 V 128"/>
+    <path class="hd-edge" d="M619 64 V 96 H 443 V 128"/>
+    <path class="hd-edge" d="M619 64 V 96 H 619 V 128"/>
+    <path class="hd-edge" d="M619 64 V 96 H 795 V 128"/>
+    <path class="hd-edge" d="M619 64 V 96 H 971 V 128"/>
+    <path class="hd-edge" d="M619 64 V 96 H 1147 V 128"/>
+    <g class="hd-child" data-slug="asphalt-concrete-layer-properties" data-desc="Asphalt concrete layer properties describe the in‑place density and the temperature‑ and speed‑dependent viscoelastic stiffness of the hot‑mix composite that forms the structural surface of a…"><title>Asphalt concrete layer properties describe the in‑place density and the temperature‑ and speed‑dependent viscoelastic stiffness of the hot‑mix composite that forms the structural surface of a…</title><a href="asphalt-concrete-layer-properties.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="144">Asphalt Concrete</tspan> <tspan x="91" y="160">Layer Properties</tspan></text></a></g>
+    <g class="hd-child" data-slug="asphalt-material-sources-and-production" data-desc="Asphalt material sources and production encompass the extraction of heavy‑fraction petroleum binders (asphalt cement) from refineries or limited natural deposits and the mining of mineral aggregates…"><title>Asphalt material sources and production encompass the extraction of heavy‑fraction petroleum binders (asphalt cement) from refineries or limited natural deposits and the mining of mineral aggregates…</title><a href="asphalt-material-sources-and-production.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">Asphalt material</tspan> <tspan x="267" y="160">sources and…</tspan></text></a></g>
+    <g class="hd-child" data-slug="asphalt-pavement-surface-types" data-desc="Asphalt pavement surface types are specialized thin‑layer mixes—such as open‑graded, high‑friction, stone‑matrix asphalt, slurry‑seal, and composite overlays—engineered to address functional…"><title>Asphalt pavement surface types are specialized thin‑layer mixes—such as open‑graded, high‑friction, stone‑matrix asphalt, slurry‑seal, and composite overlays—engineered to address functional…</title><a href="asphalt-pavement-surface-types.html"><rect x="368" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="443" y="144">Asphalt Pavement</tspan> <tspan x="443" y="160">Surface Types</tspan></text></a></g>
+    <g class="hd-child" data-slug="binder-asphalt-cement" data-desc="Binder, also called asphalt cement, is a viscous petroleum‑derived (or bio‑derived) material obtained by refining crude oil that becomes flowable when heated and solidifies on cooling, forming a…"><title>Binder, also called asphalt cement, is a viscous petroleum‑derived (or bio‑derived) material obtained by refining crude oil that becomes flowable when heated and solidifies on cooling, forming a…</title><a href="binder-asphalt-cement.html"><rect x="544" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="619" y="144">Binder (Asphalt</tspan> <tspan x="619" y="160">Cement)</tspan></text></a></g>
+    <g class="hd-child" data-slug="binder-modifiers" data-desc="Binder modifiers are supplemental additive materials blended into hot‑mix asphalt binders—such as crumb or ground‑tire rubber, shredded roofing shingles, polymer additives (e.g., SBS), polyphosphoric…"><title>Binder modifiers are supplemental additive materials blended into hot‑mix asphalt binders—such as crumb or ground‑tire rubber, shredded roofing shingles, polymer additives (e.g., SBS), polyphosphoric…</title><a href="binder-modifiers.html"><rect x="720" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="795" y="152">Binder Modifiers</tspan></text></a></g>
+    <g class="hd-child" data-slug="mixture-design" data-desc="Mixture design is a systematic engineering process that selects the appropriate asphalt mixture type, binder grade, and precise proportions of binder, aggregate, and additives to satisfy the…"><title>Mixture design is a systematic engineering process that selects the appropriate asphalt mixture type, binder grade, and precise proportions of binder, aggregate, and additives to satisfy the…</title><a href="mixture-design.html"><rect x="896" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="971" y="152">Mixture Design</tspan></text></a></g>
+    <g class="hd-child" data-slug="warm-mix-asphalt-technologies" data-desc="Warm‑Mix Asphalt Technologies (WMA) are a set of processes that enable the production of asphalt concrete at mixing and compaction temperatures 25 °F to 80 °F (14 °C to 25 °C) lower than conventional…"><title>Warm‑Mix Asphalt Technologies (WMA) are a set of processes that enable the production of asphalt concrete at mixing and compaction temperatures 25 °F to 80 °F (14 °C to 25 °C) lower than conventional…</title><a href="warm-mix-asphalt-technologies.html"><rect x="1072" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="1147" y="144">Warm-Mix Asphalt</tspan> <tspan x="1147" y="160">Technologies</tspan></text></a></g>
+    <path class="hd-stub" d="M267 176 V 194"/>
+    <path class="hd-stub" d="M443 176 V 194"/>
+    <path class="hd-stub" d="M619 176 V 194"/>
+    <path class="hd-stub" d="M795 176 V 194"/>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a> define the structural responsiveness of the composite through density and viscoelastic stiffness, which are established by the <a href="mixture-design.html">Mixture Design</a> of binder, aggregate, and additives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-3" aria-label="Reference 3">3</a></sup>] The production of this material relies on <a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a> to supply the raw components, while <a href="binder-modifiers.html">Binder Modifiers</a> adjust the rheology of the Binder (<a href="binder-asphalt-cement.html">Asphalt Cement</a>) to enhance performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-3" aria-label="Reference 3">3</a></sup>] <a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a> utilize these engineered mixes for specialized functional roles, and <a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a> enable their placement at reduced temperatures to lower energy consumption. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-3" aria-label="Reference 3">3</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (3)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a>, <a href="#ref-2">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a>, <a href="#ref-3">Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR How to use them in Asphalt Pavement Mixtures (2021)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (7)</summary><div class="subconcepts-body"><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a> · <a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a> · <a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a> · <a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a> · <a href="binder-modifiers.html">Binder Modifiers</a> · <a href="mixture-design.html">Mixture Design</a> · <a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></div></details>
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Asphalt concrete is a composite material formed by mixing heated asphalt cement, which acts as the binder, with heated dense‑graded aggregates. It is commonly produced as hot‑mix asphalt, where the mixture is manufactured at temperatures of roughly 275 °F to 329 °F (135 °C to 165 °C), or as warm‑mix asphalt, which employs technologies that keep the mix workable at lower temperatures. In the pavement system, asphalt concrete functions as the primary structural and surface layer for flexible, composite, and semi‑rigid pavements, delivering the load‑bearing capacity and the riding surface that vehicles travel on. Its low solar reflectivity, with an albedo of about 5 % (meaning roughly 95 % of incident solar radiation is absorbed), causes the upper portion of the layer—particularly the top four inches (102 mm)—to become warm. Because the temperature of this upper section directly influences performance, cooler temperatures help reduce the risk of rutting, especially under heavy, slow‑moving trucks in hot climates, thereby enhancing durability and safety. Treatments are available that can increase the reflectivity of asphalt concrete, further influencing its thermal behavior. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates how different pavement types, including asphalt concrete, vary in surface temperature and albedo.</p>
+<!-- concept-compliance:begin fig=c0ac1afa n=1 -->
+<figure class="cmp-figure" id="cmp-asphalt-concrete-1">
+<img src="assets/asphalt-concrete/c0ac1afa2eb4b314e34e98413285cf974382092f173e951a22fd07d4f557e55b.jpg" alt="Scatter plot showing the inverse relationship between pavement albedo and surface temperature for various materials." aria-describedby="cmp-asphalt-concrete-1-ld">
+<figcaption>Surface temperature and albedo for selected types of pavements in Phoenix, Arizona [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-asphalt-concrete-1-ld" hidden>
+<p>A scatter plot displays Surface Temperature in degrees Celsius on the vertical axis, ranging from 40 to 70, against Albedo on the horizontal axis, ranging from 0.00 to 0.50. The data points demonstrate a negative correlation, where higher albedo values correspond to lower surface temperatures.</p>
+<p>Asphalt Rubber Thick with White Paint is at an albedo of 0.25 and temperature of 50 degrees Celsius. 12-inch Concrete has the highest albedo at approximately 0.45 and the lowest temperature at 50 degrees Celsius.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A scatter plot displays Surface Temperature in degrees Celsius on the vertical axis, ranging from 40 to 70, against Albedo on the horizontal axis, ranging from 0.00 to 0.50. The data points demonstrate a negative correlation, where higher albedo values correspond to lower surface temperatures.</p>
+<p>Asphalt Rubber Thick with White Paint is at an albedo of 0.25 and temperature of 50 degrees Celsius. 12-inch Concrete has the highest albedo at approximately 0.45 and the lowest temperature at 50 degrees Celsius.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots surface temperature against albedo for various pavement types, including asphalt rubber, chip seal, HMA, and concrete. The data demonstrates that treatments like white paint can increase albedo and reduce surface temperature, addressing the thermal behavior of the pavement surface.</p>
+<p><small>[1] — Ch. 11 (pp. 72–86)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Asphalt concrete is a composite pavement consisting of a petroleum‑derived asphalt binder (asphalt cement) that coats and binds mineral aggregates. In hot‑mix production the binder and dense‑graded aggregates are heated and mixed at about 275 °F to 329 °F, producing a fluid mixture that solidifies into a dense, semi‑solid load‑bearing layer upon cooling. Variations such as warm‑mix technologies permit the same binder‑aggregate matrix to remain workable at lower temperatures, while open‑graded mixes are produced by omitting portions of the fine aggregate fraction, altering the gradation. The resulting material exhibits a dense surface film of binder that gives new pavement a low solar reflectivity, roughly 5 % albedo, which gradually increases as the binder oxidizes and is worn away by traffic, exposing the underlying aggregate. The mineralogy of the aggregates together with the pavement’s permeability govern the heat capacity and thermal conductivity, key thermal characteristics. Performance depends on maintaining a uniform mixture and temperature; segregation of aggregates or temperature differentials can arise at any stage from production to placement if mixing or handling is improper. To mitigate segregation, practices such as careful monitoring of stockpiles and the use of a material transfer vehicle that remixes the mix and equalizes temperature are employed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–191)</small></p>
+<p>The performance of asphalt concrete is highly sensitive to the materials selected and the way they are processed and proportioned. When a neat asphalt binder is combined with heated, dense‑graded aggregates in a hot‑mix plant at temperatures between 275 °F and 329 °F, the resulting dense‑graded mix exhibits high stiffness. By contrast, warm‑mix technologies allow the same binder‑aggregate blend to be compacted at temperatures up to 80 °F lower, which improves workability, reduces fuel consumption, and permits longer haul distances. The gradation of the aggregate also governs the mechanical response: gap‑graded blends produce stone mastic asphalt that is especially resistant to rutting and top‑down cracking, whereas an open‑graded surface layer placed over a conventional base enhances tire‑pavement friction and lowers noise. Modifying the binder with polymers, rubber, or cut‑back additives changes its viscosity and curing behavior, influencing durability and emissions.</p>
+<p>Thermal and optical characteristics are likewise dictated by composition. Freshly placed pavement absorbs roughly 95 % of incident solar radiation, reflecting only about 5 % albedo, because the dark binder film dominates the surface. As traffic abrades the film and the binder oxidizes, the underlying aggregate color becomes exposed, increasing reflectivity. Since aggregate mineralogy and pavement permeability affect heat capacity and thermal conductivity, substituting different rock types or adjusting permeability can shift temperature response, while the addition of light‑colored chips or reflective treatments can deliberately raise albedo and mitigate high‑temperature rutting.</p>
+<p>If the aggregate blend, source material, or proportioning is not tightly controlled, segregation of aggregate or temperature can develop during stockpiling, silo storage, truck loading, bin transfers, or mixing. Such segregation creates zones of uneven stiffness and durability, compromising surface performance. Adjusting the mixture design, monitoring the paver hopper and auger, and employing a material transfer vehicle to remix the mix and equalize temperature are effective measures to counteract these adverse effects. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–191)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>The performance of asphalt concrete depends on an integrated set of physical, mechanical, chemical and thermal characteristics that together control its structural behavior and durability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The AC03 protocol determines the maximum specific gravity, a fundamental physical property that governs the mix’s density and void content, by heating a core sample until it softens and measuring its mass with a balance capable of four‑significant‑figure precision. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The binder’s viscosity must be lowered by heating so that it can coat the aggregates, defining a thermal placement window that for hot‑mix production typically lies between about 275 °F and 329 °F, while warm‑mix technologies operate at lower temperatures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Maintaining a uniform temperature throughout the mix and preventing aggregate or temperature segregation are essential to avoid weak or overly stiff zones that would compromise structural integrity. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Asphalt concrete exhibits low solar reflectivity, roughly 5 % albedo, high heat capacity, thermal conductivity and permeability that are largely dictated by aggregate mineralogy, causing the top few inches to absorb and store heat rapidly; reducing the temperature in the upper 4 inches (102 mm) directly lowers the risk of rutting. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Resistance to permanent deformation (rutting) and to cracking are the primary mechanical performance indicators, with mixes such as stone mastic asphalt providing enhanced rut resistance and top‑down cracking resistance, while surface friction contributes to skid resistance and noise control. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The binder may incorporate solvents, emulsifying agents, polymers, rubber or photocatalytic titanium‑dioxide, which modify setting behavior, durability and can react with pollutants, yet the overall mix remains stable enough to meet regulatory limits on contaminant leaching. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the experimental setup used to measure these mechanical properties, showing an asphalt specimen with extensometers mounted.</p>
+<!-- concept-compliance:begin fig=b78b054b n=2 -->
+<figure class="cmp-figure" id="cmp-asphalt-concrete-2">
+<img src="assets/asphalt-concrete/b78b054bc71fc7dec68203f89aad774e31b7c84a56fdc471c6d2c58fb0debb9e.jpg" alt="Cylindrical asphalt concrete specimen with two mechanical extensometers mounted on opposite sides for measuring deformation.">
+<figcaption>Asphalt concrete specimen prepared for mechanical testing with mounted extensometers [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image displays a cylindrical asphalt concrete specimen mounted between two mechanical testing fixtures. The specimen features a dark binder matrix containing distinct, angular mineral aggregates. Thin wires, identified as extensometers, are attached to the specimen surface to measure deformation.</p>
+<p><small>[1] — Ch. 11 (pp. 72–191); [2] — App. B (p. 92)</small></p>
+<p>Asphalt concrete is first classified according to the physical state of the binder and the temperature at which the aggregates are mixed, with mixes produced at 275 °F to 329 °F identified as hot‑mix asphalt, while mixes that remain workable at substantially lower temperatures are grouped under the warm‑mix label. The aggregate gradation further refines the classification: mixes lacking the finer particles are described as open‑graded, and those employing a gap‑graded skeleton combined with binder are termed stone‑mastic asphalt. These categorical descriptors are complemented by quantitative measurements of thermal and hydraulic properties that govern pavement performance. The solar reflectivity (albedo) of a freshly placed mix is typically about five percent, indicating that the majority of incident solar energy is absorbed; as the binder oxidizes and traffic abrasion removes the film covering the aggregate, the reflectivity increases. The mineralogy of the aggregates and the mix’s permeability directly affect its heat capacity and thermal conductivity, which together determine the temperature distribution within the upper four inches (approximately 102 mm) of the pavement. Lower temperatures in this surface layer are associated with a reduced risk of rutting, and surface treatments that raise reflectivity can be used to moderate the thermal response. In addition to these thermal assessments, the density of the mixture is characterized by the maximum specific gravity determined through the AC03 protocol. The procedure begins with a nondestructive core taken from the pavement, which is then heated in an oven until the cut aggregate softens enough to be removed without disturbing the remaining material. The cleaned, suspended sample is weighed on a balance of sufficient capacity and sensitivity to allow the specific gravity to be calculated to at least four significant figures. The resulting maximum specific gravity value provides a precise measure of the mix’s density and is reported together with detailed sample and test identification. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–86); [2] — App. B (p. 92)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>Asphalt concrete initially absorbs most solar energy because its albedo is only about five percent, causing high pavement temperatures that can promote rutting, especially in the top few inches; over time oxidation and surface wear increase reflectivity, which can modestly lower temperatures and thus rutting risk. Surface treatments that raise reflectivity, such as light‑colored chip seals, further reduce temperature and associated deformation. Photocatalytic titanium‑dioxide coatings have been applied to react with airborne chemicals, while studies show that even rubberized or polymer‑modified mixes do not leach pollutants beyond regulatory limits after aging, indicating good chemical durability. Open‑graded versions can also capture vehicle‑derived pollutants, helping to limit runoff contamination. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The figure below illustrates how the solar reflectance of conventional asphalt and concrete pavements changes over time.</p>
+<!-- concept-compliance:begin fig=33ec03e6 n=3 -->
+<figure class="cmp-figure" id="cmp-asphalt-concrete-3">
+<img src="assets/asphalt-concrete/33ec03e6f896cd310f8bf4b84cf57b885414da19a46bfe032b3dba3e5723651f.jpg" alt="Chart showing solar reflectance of asphalt and concrete pavements over 6 years." aria-describedby="cmp-asphalt-concrete-3-ld">
+<figcaption>Typical pavement solar reflectance of conventional asphalt and concrete pavements over time (EPA 2008). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-asphalt-concrete-3-ld" hidden>
+<p>Line chart plotting Solar Reflectance (percent) on the y-axis against Pavement Age (Years) on the x-axis, ranging from 1 to 6 years. The y-axis ranges from 0 to 45 percent.</p>
+<p>The chart displays two shaded bands representing the typical range of reflectance for different pavement types.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>Line chart plotting Solar Reflectance (percent) on the y-axis against Pavement Age (Years) on the x-axis, ranging from 1 to 6 years. The y-axis ranges from 0 to 45 percent.</p>
+<p>The chart displays two shaded bands representing the typical range of reflectance for different pavement types.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots solar reflectance against pavement age, showing that asphalt pavements begin with a very low reflectance that increases over time, while concrete pavements start with a higher reflectance that decreases. This visualizes the claim that dense-graded asphalt pavement initially has a very low albedo, but over time the surface oxidizes and becomes lighter, increasing the albedo.</p>
+<p><small>[1] — Ch. 11 (pp. 85–86)</small></p>
+<p>The behavior of asphalt concrete is governed by intertwined physical, chemical, and mechanical processes. Physically, the binder is rendered flowable either by heating or by the addition of solvents, which lowers its viscosity enough to coat the aggregate particles or to be sprayed onto the surface; upon cooling the binder regains a semisolid consistency that determines workability and the ability to support traffic. The low albedo of the pavement, roughly five percent, causes most solar energy to be absorbed, raising the temperature of the mix; the mineral composition of the aggregates and the permeability of the pavement control the heat capacity and thermal conductivity, thereby influencing how quickly heat is stored and released and affecting temperature‑dependent rutting. Warm‑mix technologies exploit the same physical principle by allowing compaction at temperatures 25 to 80 °F (14 to 25 °C) lower than conventional hot‑mix, which reduces the temperature of the upper few inches of the layer and consequently lowers rutting risk. Chemically, the binder undergoes reconstitution when the volatile components of cut‑back mixes evaporate or when the emulsifying agents in asphalt emulsions are neutralized, a process often described as “break.” This neutralization permits dispersed asphalt droplets to coalesce into a continuous semisolid mass, while concurrent water evaporation completes the transition. Oxidation of the binder and mechanical abrasion from traffic progressively wear away the asphalt film, exposing the underlying aggregate and altering the surface’s reflective properties. Mechanically, the mixture’s response is shaped by shear forces applied during production, the gradation of aggregates, and the handling actions that can induce segregation. Improper mixing or temperature gradients give rise to aggregate or temperature segregation, which can be amplified during transfer between stockpiles, bins, mixers, and the paver’s hopper and auger. Monitoring these zones and employing a material‑transfer vehicle to remix the material helps maintain a uniform temperature and composition. The resulting density, stability, and resistance to deformation such as rutting are therefore a function of the combined effects of these physical, chemical, and mechanical mechanisms. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–191)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>Asphalt concrete ages primarily through chemical oxidation of the binder and through mechanical abrasion that removes the thin asphalt film coating the aggregate. Oxidation darkens the surface and, together with the loss of film by traffic wear, gradually raises the pavement’s solar reflectivity, although the material initially possesses a very low albedo of about five percent, meaning roughly ninety‑five percent of incident solar radiation is absorbed. The absorbed energy elevates the temperature of the upper four inches of the layer, and this temperature rise accelerates rutting, particularly under the repeated loading of heavy, slow‑moving trucks in hot climates. While leaching of pollutants from even polymer‑modified mixes generally satisfies regulatory limits, the durability of the surface can be further jeopardized when surface treatments that modify reflectivity or thermal characteristics are applied without a clear understanding of their long‑term behavior. A second, equally critical durability issue is segregation, either of aggregate particles or of temperature, which can arise at any stage from production through placement when mixing or handling is inadequate. Uneven aggregate distribution or temperature gradients generate localized weak zones that diminish structural performance and hasten distress. Effective control of segregation demands vigilant monitoring of stockpiles, silos, loading operations, and the paver’s hopper and auger, as well as adjustments to mixture design and material‑transfer practices. The use of a material‑transfer vehicle positioned between the haul truck and the paver is especially beneficial because it remixes the mix and equalizes temperature, thereby reducing the potential for segregation‑related damage. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 85–191)</small></p>
+<p>The susceptibility of asphalt concrete to deterioration is governed by both intrinsic material characteristics and the conditions to which the pavement is exposed. A mix such as stone mastic asphalt, which incorporates gap‑graded aggregates together with asphalt cement, provides a dense, interlocked structure that markedly improves resistance to deformation in wheel paths and to top‑down cracking, thereby lowering the likelihood of rutting and cracking compared with conventional mixes. Conversely, the thermal behavior of the surface plays a critical role: fresh asphalt concrete typically exhibits an albedo of roughly five percent, meaning the vast majority of solar energy is absorbed and surface temperatures rise. Elevated temperatures, especially in the upper four inches (about 102 mm) of the layer, increase the propensity for temperature‑related distress such as rutting, a problem that is amplified when heavy trucks travel slowly in hot climates. Over time, oxidation and abrasive wear strip the asphalt film from the aggregate, exposing the aggregate color and raising the pavement’s reflectivity; this natural increase in reflectivity reduces absorbed heat and consequently diminishes the risk of further deterioration. The mineralogy of the aggregate and the permeability of the mix also influence heat capacity and thermal conductivity, but their effect on temperature is secondary to that of surface reflectivity. Applying light‑colored chip seals or other reflective surface treatments can deliberately raise reflectivity, cool the top few inches of the slab, and thus mitigate rutting. In addition to thermal factors, the uniformity of the mix is essential. Segregation of aggregate or temperature, which can arise from improper mixing, handling, or transfer, creates zones of weakness and uneven aging that accelerate premature failure. Maintaining homogeneity requires vigilant control at every stage of production and placement: checking aggregate stockpiles, monitoring storage silos, ensuring proper truck loading, adhering to the designed mixture proportions, and using material‑transfer vehicles to remix and equalize temperature before the mix reaches the paver. During paving, careful attention to the paver hopper and auger further limits segregation. By preventing these non‑uniformities, the pavement’s long‑term performance is enhanced and its susceptibility to deterioration is reduced. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–191)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>In asphalt concrete the asphalt cement functions as an adhesive matrix that coats and bonds the mineral aggregates, creating a continuous film that holds the aggregate skeleton together. During construction the same binder is applied as a tack coat—sprayed onto a prepared surface—to promote inter‑layer adhesion, and as a prime coat that both waterproofs and binds the underlying aggregate base. When a chip seal is placed, the binder is sprayed onto a granular base and then the aggregate chips are embedded, demonstrating the binder’s ability to adhere to loose aggregate particles. The interaction between binder and aggregate is therefore primarily adhesive and protective. The mineralogy of the aggregates further influences the pavement’s thermal response: fresh mixes exhibit a very low solar albedo of about five percent, meaning roughly ninety‑five percent of incident solar radiation is absorbed. As the binder oxidizes and traffic abrades the surface film, the exposed aggregate color becomes dominant and the surface becomes more reflective. Because aggregate mineralogy, together with pavement permeability, governs heat capacity and thermal conductivity, these properties affect pavement temperature evolution, although reflectivity has the larger impact. Pre‑coated aggregate chips display reflectivity similar to that of the surrounding asphalt concrete and follow the same aging‑induced increase in reflectivity. The source material does not address any chemical or mechanical reactions with Portland cement, soil mineralogy, fiber reinforcement, or the specific effects of aggregate absorption and paste demand. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–86)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Mixing asphalt cement at the high temperatures prescribed for hot‑mix—approximately 275 °F to 329 °F (135 °C to 165 °C)—keeps the binder fluid enough to fully coat dense‑graded aggregates. As the mixture cools, the cement reverts to a semisolid state that provides the structural bond of the pavement. Warm‑mix technologies allow the same coating and workability to be achieved at substantially lower temperatures, typically reducing the required compaction temperature by 25 °F to 80 °F (14 °C to 25 °C). Lower mixing and compaction temperatures extend haul distances, enable placement in cooler weather, and still permit the mix to be compacted to the target density. Throughout production, careful monitoring of aggregate stockpiles, silo storage, and truck loading, as well as control of the paver hopper and auger, prevents aggregate or temperature segregation that would otherwise compromise uniformity and performance. The use of a material‑transfer vehicle between the haul truck and the paver further remixes the material and equalizes temperature, helping to preserve the intended properties. After placement, the curing stage—particularly when emulsified or cut‑back binders are used—determines when the binder regains strength, influencing the final stiffness of the pavement. Finally, finishing treatments that apply a fresh layer of asphalt or a light‑colored chip seal modify the surface albedo; new asphalt concrete typically has an albedo of about 5 %, absorbing 95 % of solar radiation, whereas reflective chip seals can raise surface reflectivity and lower the temperature of the upper few inches, reducing the risk of rutting under heavy traffic in hot climates. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–191)</small></p>
+<p>The most critical construction‑related defects that dictate the long‑term performance of asphalt concrete are aggregate segregation and temperature segregation. These can arise at any point—from stockpile handling and silo loading at the plant, through material transfer to the mixer, to the paver’s hopper and auger—when the mix is not uniformly blended or when temperature gradients develop. If left unchecked, uneven aggregate distribution or cold spots create weak zones that accelerate rutting, cracking, and loss of structural integrity. Mitigation requires careful monitoring of stockpiles, correcting transfer procedures, and using a material‑transfer vehicle to remix the mix and equalize its temperature. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (p. 191)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>When engineers specify an asphalt concrete mix they first compare the functional demands of the project with the performance characteristics of the available mix families. A dense‑graded hot‑mix produced at elevated temperature is selected when the pavement must serve as a primary structural or surface layer because it delivers the highest compressive strength and durability. When the site conditions favor reduced mixing temperatures, cooler ambient weather, or long haul distances, a warm‑mix technology is preferred because it lowers the required temperature and extends the workable window. For applications that require high surface friction and a reduction in tire‑pavement noise, an open‑graded asphalt is specified, while stone‑mastic asphalt is chosen where resistance to rutting in wheel paths and protection against top‑down cracking are critical. Thermal and reflective properties also influence the decision, especially in regions affected by urban heat islands. New mixes typically exhibit a low solar albedo of about five percent, meaning most solar energy is absorbed; as the binder ages and the aggregate color becomes dominant, the surface becomes more reflective, which can affect pavement temperature and rutting potential. To mitigate high temperatures, designers may require light‑colored chip seals or other reflective surface treatments that lower the temperature of the upper four inches (approximately 102 mm) of the slab, thereby decreasing the likelihood of rutting. Permeability and the ability of open‑graded mixes to capture contaminants are considered when pollutant‑leaching limits must be met, adding an environmental compliance dimension to the selection criteria. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–86)</small></p>
+<p>Performance of asphalt concrete can be enhanced through a combination of binder modifications, aggregate structuring, mix temperature management, surface treatments, and rigorous segregation control. Incorporating polymer‑modified binders or crumb‑rubber modifiers creates rubberized asphalt that adds elasticity and improves resistance to cracking, while the gap‑graded aggregate configuration of stone‑mastic asphalt supplies superior rutting resistance. Warm‑mix technologies allow the mixture to remain workable and compactable at reduced mixing and compaction temperatures, which extends haul distances, lowers emissions, and helps maintain uniform temperature during placement. Open‑graded mixes, when used as a thin surface course, increase surface friction, reduce tire‑pavement noise, and can capture vehicle‑derived contaminants before they enter storm‑water, providing both functional and environmental benefits. Surface reflectivity can be raised by applying light‑colored chip seals or other reflective coatings, which lower the temperature of the upper pavement layers and thereby diminish rutting risk in hot climates; photocatalytic titanium‑dioxide coatings can be added to provide an air‑cleaning function without compromising pavement performance. For cold‑mix applications, emulsions or cutbacks mitigate temperature‑related construction constraints. To prevent segregation, production must be closely monitored by inspecting aggregate stockpiles, storage silos, and truck loading; mixture design may be adjusted and material transfers between stockpiles, bins, and mixers corrected to ensure uniform blending. During paving, careful observation of the paver hopper and auger, together with the use of a material transfer vehicle positioned between the truck and the paver, provides a secondary remix that equalizes temperature and further reduces segregation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–191)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>The performance and longevity of asphalt concrete are tightly linked to the temperature‑sensitive behavior of its binder and the resulting mix characteristics. Heating renders the binder flowable, allowing it to coat aggregates during production, and as the mixture cools it regains a semisolid state that is essential for achieving proper compaction and early‑age strength. Warm‑mix technologies exploit this property by lowering mixing and compaction temperatures, typically by 25 to 80 °F (14 to 25 °C), which extends haul distances, permits placement in cooler weather, and reduces thermal stresses that could otherwise cause premature cracking. Designers therefore must consider binder viscosity, temperature thresholds, and the intended functional performance when selecting mix type, thickness, and construction procedures. Open‑graded asphalt, with its higher surface friction and lower tire‑noise, and stone‑mastic asphalt, whose gap‑graded structure provides superior resistance to rutting and top‑down cracking, illustrate how specific mix selections can enhance service life and lower maintenance needs. However, the low albedo of new asphalt concrete—about 5 % reflectivity—means that most solar energy is absorbed, raising the temperature of the upper 102 mm of the pavement and increasing the risk of rutting, especially under heavy, slow‑moving trucks in hot climates. Over time, oxidation and traffic abrasion wear away the binder film, allowing the aggregate color to dominate reflectivity and modestly reduce surface temperatures. Surface treatments that increase reflectivity, such as light‑colored chip seals, reflective coatings, or photocatalytic TiO₂ layers, can further lower pavement temperatures and also provide ancillary benefits like pollutant degradation. Open‑graded mixes also have the added advantage of trapping pollutants rather than leaching them into stormwater. Because segregation of aggregates or temperature can occur at any stage—from production and stockpiling to transportation and placement—construction practices must vigilantly monitor stockpiles, silos, loading equipment, and the paver hopper and auger. The use of a material‑transfer vehicle to remix the mix and equalize temperature is a common strategy to maintain uniformity and prevent the quality loss associated with segregation. In sum, the intrinsic material properties, thermal behavior, and handling sensitivities of asphalt concrete dictate design choices, construction controls, and maintenance strategies that together determine pavement performance and durability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 72–191)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li>
+<li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a></li>
+<li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a></li>
+<li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a></li>
+<li><a href="binder-modifiers.html">Binder Modifiers</a></li>
+<li><a href="mixture-design.html">Mixture Design</a></li>
+<li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li><li id="ref-2">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li><li id="ref-3">G. Baumgardner, A. J. T. Hand, and T. B. Aschenbrener, &quot;Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR How to use them in Asphalt Pavement Mixtures,&quot; Department of Civil and Environmental Engineering, University of Nevada, Rep. FHWA-HIF-22-011; FHWA-HICP-40, 2021.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

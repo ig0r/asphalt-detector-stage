@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portland Cement</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html" class="active" aria-current="page">Portland Cement</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-materials.html">Pavement Materials</a><span class="crumb-sep">›</span><a href="portland-cement-concrete.html">Portland Cement Concrete</a><span class="crumb-sep">›</span><span class="crumb-current">Portland Cement</span></nav>
+<article><h1>Portland Cement</h1>
+<div class="meta"><div class="part-of">Part of: <a href="portland-cement-concrete.html">Portland Cement Concrete</a> <span class="edge edge-taxonomic" title="Portland Cement is a topic under Portland Cement Concrete.">is-subtopic-of</span></div><div class="edge-reading">Portland Cement is a topic under Portland Cement Concrete.</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>Portland cement is a fine grey powder that serves as the primary hydraulic binder in pavement concrete, produced by grinding clinker—formed from calcined limestone, silica, alumina, and iron—together with gypsum and, in most U.S. products, modest additions of limestone, slag, or other inorganic materials [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. When mixed with water it undergoes a chemical reaction that hardens and develops the compressive strength needed to lock aggregate particles together, and the same chemical binding can be used to stabilize fine‑grained soils, converting them into a solid mass when the dosage is appropriate [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The cement’s defining characteristics include its composition‑controlled color and solar reflectance (albedo), which are dominated by iron‑oxide content and any supplementary cementitious materials, influencing both the thermal behavior of the resulting concrete and the overall environmental footprint of the pavement system [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Portland Cement”</strong> also include the following subtopics: <a href="blended-cements.html">Blended Cements</a> and <a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 358 192" width="358" height="192" role="group" aria-label="Concept map: Portland Cement and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="74" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="179" y="40">Portland Cement</tspan></text></g>
+    <path class="hd-edge" d="M179 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M179 64 V 96 H 267 V 128"/>
+    <g class="hd-child" data-slug="blended-cements" data-desc="Blended cements are hydraulic binders in which ordinary Portland cement is inter‑ground or blended with one or more supplementary cementitious materials—such as fly ash, natural pozzolans, granulated…"><title>Blended cements are hydraulic binders in which ordinary Portland cement is inter‑ground or blended with one or more supplementary cementitious materials—such as fly ash, natural pozzolans, granulated…</title><a href="blended-cements.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="152">Blended Cements</tspan></text></a></g>
+    <g class="hd-child" data-slug="photocatalytic-cement-for-pavements" data-desc="Photocatalytic cement for pavements is a cementitious material in which titanium‑dioxide (TiO₂) nanoparticles are uniformly dispersed throughout a light‑colored, high‑albedo binder, often achieved by…"><title>Photocatalytic cement for pavements is a cementitious material in which titanium‑dioxide (TiO₂) nanoparticles are uniformly dispersed throughout a light‑colored, high‑albedo binder, often achieved by…</title><a href="photocatalytic-cement-for-pavements.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">Photocatalytic</tspan> <tspan x="267" y="160">cement for…</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="blended-cements.html">Blended Cements</a> modify the base binder by inter-grinding ordinary Portland cement with supplementary materials like fly ash or slag to enhance durability and reduce heat of hydration. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] <a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a> incorporates titanium-dioxide nanoparticles into the binder to create a self-cleaning surface that oxidizes pollutants and maintains high solar reflectance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (2)</summary><div class="subconcepts-body"><a href="blended-cements.html">Blended Cements</a> · <a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></div></details>
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Portland cement is the fine grey powder that serves as the primary hydraulic binder in pavement concrete. It is produced by grinding clinker—derived from calcined limestone, silica, alumina, and iron—together with gypsum and, in most U.S. products, modest additions of limestone, slag, or other inorganic materials. When mixed with water, the cement undergoes a chemical reaction that hardens and develops the compressive strength needed to lock aggregate particles together, forming the structural concrete layer that carries traffic loads. Although only about five percent of the nation’s cement consumption is allocated to road paving, concrete surfaces constitute roughly eight percent of all paved highways. In addition to its role in concrete, Portland cement can be incorporated into fine‑grained plastic, non‑plastic, or granular soils to improve their mechanical properties; at low dosages it stabilizes problematic soils, while at higher dosages it binds aggregate particles to create a solid base, enhancing the strength and durability of the subgrade. Because cement production is energy‑intensive and generates significant greenhouse‑gas emissions, pavement sustainability strategies focus on reducing the amount of Portland cement in mixes and substituting it with blended cements, supplementary cementitious materials, or limestone additions to lower the overall energy and emission footprint. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (p. 24), Ch. 11 (pp. 93–122)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Portland cement originates from the high‑temperature pyroprocessing of raw minerals that are dominated by limestone and supplemented with silica, alumina and iron. In a rotary kiln operating between 2 460 °F and 2 640 °F (1 348 °C to 1 448 °C), the limestone (CaCO₃) decomposes to lime (CaO) and carbon dioxide, while the other oxides combine to form a series of reactive cementitious phases. The result of this calcination is a mass of small, dark, grey‑black clinker nodules whose granular appearance reflects the newly formed mineralogy. After cooling, the clinker is mixed with calcium sulfate (gypsum) to regulate the setting time and then finely ground in a mill, producing the characteristic fine grey powder known as Portland cement. Under the AASHTO M 85 specification, the ground clinker‑gypsum matrix may incorporate up to about five percent interground limestone, up to about five percent inorganic processing additions—most commonly slag cement—and roughly one percent organic processing addition. These constituents together define the composition, structure and physical characteristics of Portland cement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the steps in the modern dry-process manufacture of portland cement.</p>
+<!-- concept-compliance:begin fig=ca24fe53 n=1 -->
+<figure class="cmp-figure" id="cmp-portland-cement-1">
+<img src="assets/portland-cement/ca24fe535011bac6796e6f3911b3381b2684fb38a116f98038fe24e6aeb99bd5.jpg" alt="Schematic diagram of the four steps in the modern dry-process manufacture of portland cement." aria-describedby="cmp-portland-cement-1-ld">
+<figcaption>Schematic diagram of the modern dry-process manufacture of portland cement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-portland-cement-1-ld" hidden>
+<p>The diagram illustrates the four main stages of modern dry-process portland cement manufacturing. Step 1 shows the extraction of raw materials like limestone and shale, which are crushed to 125 mm and then 20 mm sizes and stored. Step 2 depicts the proportioning of raw materials (limestone, sand, clay, iron ore) and grinding them into a powder using roller mills, dry mixing silos, and vertical roller mills. Step 3 details the burning process where the raw mix enters a four-stage preheater and a rotating kiln to become cement clinker, which is then cooled and stored with gypsum. Step 4 shows the final grinding of clinker and gypsum into portland cement using a grinding mill and separator, followed by bulk storage and shipping via truck, car, or box car.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The diagram illustrates the four main stages of modern dry-process portland cement manufacturing. Step 1 shows the extraction of raw materials like limestone and shale, which are crushed to 125 mm and then 20 mm sizes and stored. Step 2 depicts the proportioning of raw materials (limestone, sand, clay, iron ore) and grinding them into a powder using roller mills, dry mixing silos, and vertical roller mills. Step 3 details the burning process where the raw mix enters a four-stage preheater and a rotating kiln to become cement clinker, which is then cooled and stored with gypsum. Step 4 shows the final grinding of clinker and gypsum into portland cement using a grinding mill and separator, followed by bulk storage and shipping via truck, car, or box car.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure illustrates the sequential stages of cement production, beginning with the extraction and crushing of raw materials such as limestone, shale, and clay. The process continues with the grinding of raw materials into a powder, which is then heated in a rotary kiln to form cement clinker. Finally, the clinker is ground with gypsum and other inorganic materials to produce the finished portland cement powder.</p>
+<p><small>[1] — Ch. 11 (pp. 92–96)</small></p>
+<p>Portland cement sold in the United States may incorporate limestone up to about five percent of the total mass, but practical formulations keep it near three and a half percent to satisfy other specification requirements. Inorganic supplementary cementitious materials such as slag can also be added up to roughly five percent, while organic processing aids are limited to about one percent. Gypsum is routinely introduced to regulate setting time. These compositional adjustments replace a portion of the clinker, thereby reducing the embodied energy and greenhouse‑gas emissions of the binder, but they also modify key physical properties; reducing clinker content by limestone or slag changes the rate of strength development and the final compressive strength, while gypsum influences early‑age setting behavior. The chemical makeup of the cement further governs its optical and thermal characteristics. Iron‑oxide content is a primary driver of color and albedo: a cement containing three and a half percent iron oxide exhibits an albedo near 0.32, whereas a low‑iron white cement with only 0.2 percent iron oxide can reach an albedo of about 0.87. Incorporating supplementary cementitious materials alters reflectance as well; fly ash may raise or lower albedo depending on its own brightness, whereas slag cement consistently provides a higher solar reflectance than ordinary Portland cement. Because the cement’s albedo dominates that of the resulting concrete, these compositional variations directly affect pavement surface temperature and the material’s contribution to urban heat islands. Thus, variations in source materials, the proportion of limestone, slag, fly ash, organic additives, and gypsum, as well as the iron‑oxide level, collectively influence the mechanical performance, setting behavior, embodied emissions, and thermal response of Portland cement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 93–268)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>The most performance‑critical properties of Portland cement in pavement applications are its color‑related albedo (solar reflectance) and the chemical composition that controls that color. Because the iron‑oxide content of the cement determines its hue, low‑iron cements are lighter and exhibit higher albedo, which directly reduces pavement heating. Supplementary cementitious materials further modify the albedo: fly ash may raise or lower it, while slag cement provides a markedly higher solar reflectance than ordinary Portland cement. Consequently, the thermal behavior of the cement—how much solar energy it reflects versus absorbs—is a primary factor governing pavement temperature and related performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The impact of these thermal properties on pavement surface energy is illustrated in the following figure.</p>
+<!-- concept-compliance:begin fig=dc5f76a1 n=2 -->
+<figure class="cmp-figure" id="cmp-portland-cement-2">
+<img src="assets/portland-cement/dc5f76a1b8f444768cf665e9d20f84c940051942b192351781fbbbc9852d2196.jpg" alt="Heat flux from pavement surfaces for 1 full day during July 2012 (Li et al. 2013)." aria-describedby="cmp-portland-cement-2-ld">
+<figcaption>Heat flux from pavement surfaces for 1 full day during July 2012 (Li et al. 2013). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-portland-cement-2-ld" hidden>
+<p>Line chart plotting Heat Flux in W/m² on the y-axis (ranging from -200 to 1000) against time on the x-axis (from 00:00 on 07/11 to 00:00 on 07/12). The chart is labeled C1.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>Line chart plotting Heat Flux in W/m² on the y-axis (ranging from -200 to 1000) against time on the x-axis (from 00:00 on 07/11 to 00:00 on 07/12). The chart is labeled C1.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays the diurnal variation of heat flux components for a conventional concrete pavement, including emitted long-wave radiation, reflected short-wave solar radiation, and convective heat transfer. The reflected short-wave solar radiation is the dominant heat flux component, peaking significantly higher than the emitted long-wave radiation or convective heat transfer.</p>
+<p><small>[1] — Ch. 11 (pp. 262–268)</small></p>
+<p>Portland cement’s optical property is quantified by its solar reflectance (albedo), which is measured directly on the cement material; the measured albedo varies with the cement’s iron oxide content because iron darkens the cement, so low‑iron cements exhibit much higher albedo values. Consequently, cement is commonly classified by color or iron content—ordinary gray cement versus low‑iron or white cement—since the cement albedo has a disproportionately strong influence on the albedo of the concrete made from it. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The impact of these albedo differences on surface temperature is illustrated in the following figure.</p>
+<!-- concept-compliance:begin fig=c0ac1afa n=3 -->
+<figure class="cmp-figure" id="cmp-portland-cement-3">
+<img src="assets/portland-cement/c0ac1afa2eb4b314e34e98413285cf974382092f173e951a22fd07d4f557e55b.jpg" alt="Scatter plot showing the inverse relationship between pavement albedo and surface temperature for various materials." aria-describedby="cmp-portland-cement-3-ld">
+<figcaption>Surface temperature and albedo for selected types of pavements in Phoenix, Arizona [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-portland-cement-3-ld" hidden>
+<p>A scatter plot displays Surface Temperature in degrees Celsius on the vertical axis, ranging from 40 to 70, against Albedo on the horizontal axis, ranging from 0.00 to 0.50. The data points demonstrate a negative correlation, where higher albedo values correspond to lower surface temperatures.</p>
+<p>Asphalt Rubber Thick with White Paint is at an albedo of 0.25 and temperature of 50 degrees Celsius. 12-inch Concrete has the highest albedo at approximately 0.45 and the lowest temperature at 50 degrees Celsius.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A scatter plot displays Surface Temperature in degrees Celsius on the vertical axis, ranging from 40 to 70, against Albedo on the horizontal axis, ranging from 0.00 to 0.50. The data points demonstrate a negative correlation, where higher albedo values correspond to lower surface temperatures.</p>
+<p>Asphalt Rubber Thick with White Paint is at an albedo of 0.25 and temperature of 50 degrees Celsius. 12-inch Concrete has the highest albedo at approximately 0.45 and the lowest temperature at 50 degrees Celsius.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots surface temperature against albedo for various pavement types, including asphalt, chip seal, and concrete. The data demonstrates that materials with higher albedo, such as concrete, exhibit lower surface temperatures compared to low-albedo asphalt pavements.</p>
+<p><small>[1] — Ch. 11 (pp. 262–268)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>The performance of Portland cement as a soil stabilizer is controlled by how much cement is mixed into the soil (the physical dosage), by the chemical reactions it initiates with soil minerals that generate cementitious bonds and strength, and by the resulting mechanical binding of particles into a solid mass; however, if the soil contains reactive sulfates, those same chemical reactions can cause undesirable expansion, so the soil’s chemistry sets limits on effective use. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–122)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>When Portland cement is used to chemically stabilize soils, its durability can be compromised if the cement reacts unfavorably with the soil chemistry. Excessive expansion caused by sulfate‑driven reactions may develop, reducing the intended strength gain and leading to cracking or loss of stiffness. Therefore, a thorough laboratory evaluation of the specific soil‑cement combination is required to confirm that the expected strength is achieved and that no deleterious expansion occurs. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–122)</small></p>
+<p>Portland cement’s durability in soil stabilization is most vulnerable when the treated soil contains sulfates, because the cement can react to produce expansive compounds that compromise strength; conversely, when the cement dose is matched to the soil and compatibility is verified through laboratory testing, the risk of such unwanted expansion is minimized and the expected strength is achieved. Proper selection of soils lacking reactive sulfates and careful control of the amount of cement therefore reduce susceptibility to deterioration, while neglecting these checks increases it. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–122)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>Portland cement functions as a chemical binder that engages directly with the mineral constituents of the surrounding material. In soil applications it reacts with the fine‑grained, non‑plastic or granular fractions, converting them into a cemented mass. When only a modest amount is added the primary effect is an improvement in the mechanical response of a problematic soil, whereas a larger proportion causes the aggregates themselves to become bound into a solid base. Because the stabilization relies on chemical reactions, the presence of reactive minerals such as sulfates can provoke expansion or other deleterious changes, so laboratory verification with the specific soil is essential before field use. In concrete the cement’s intrinsic solar reflectance dominates the overall albedo of the mix, exerting a disproportionately strong influence compared with the sand or other aggregates. The choice of cement type and any supplementary cementitious materials therefore directly shapes the visual and thermal behavior of the matrix. Adding fly ash can either raise or lower the albedo depending on its own reflectance, while slag cement consistently increases albedo relative to ordinary Portland cement, and white cement provides the highest reflectance. Consequently, the interaction between cement and aggregates—whether soil particles or sand—determines not only strength development but also the thermal performance of the finished pavement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates how these variations in cement composition and albedo directly influence pavement surface temperatures.</p>
+<!-- concept-compliance:begin fig=ca2d332c n=4 -->
+<figure class="cmp-figure" id="cmp-portland-cement-4">
+<img src="assets/portland-cement/ca2d332c383f8f561d47f4fc77a39a48922bac9b925422c3ba93bb5cce4dde8b.jpg" alt="Scatter plot showing pavement surface temperature decreases as albedo increases." aria-describedby="cmp-portland-cement-4-ld">
+<figcaption>Effect of albedo on pavement surface temperature in Davis, California (16:00 9 July 2012) (Li et al. 2013). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-portland-cement-4-ld" hidden>
+<p>A scatter plot displays the relationship between pavement surface temperature and albedo. The vertical axis represents Pavement Surface Temperature in degrees Celsius, ranging from 30 to 70. The horizontal axis represents Albedo, ranging from 0 to 0.35. Blue diamond markers indicate the data points. The plot shows a negative correlation: as albedo increases, surface temperature decreases.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A scatter plot displays the relationship between pavement surface temperature and albedo. The vertical axis represents Pavement Surface Temperature in degrees Celsius, ranging from 30 to 70. The horizontal axis represents Albedo, ranging from 0 to 0.35. Blue diamond markers indicate the data points. The plot shows a negative correlation: as albedo increases, surface temperature decreases.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots pavement surface temperature against albedo, showing a distinct negative correlation where higher albedo values correspond to lower surface temperatures.</p>
+<p><small>[1] — Ch. 11 (pp. 121–268)</small></p>
+<p>Portland cement can react adversely with soils that contain sulfates, potentially causing expansive swelling that undermines the intended strength gain; consequently a thorough laboratory investigation with the actual soil is required before field use. The excerpt does not mention other compatibility concerns such as organics, clays, reactive aggregates, contaminants, dissimilar materials, corrosion, shrinkage restraint, or chemical attack, so those risks are not addressed here. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–122)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>The long‑term performance of Portland‑cement‑based materials is most sensitive to the conditions imposed at the time of mixing and placement. When the cement is introduced to soils that contain sulfates, or when the cement‑soil blend has not been verified through laboratory compatibility testing, deleterious chemical reactions can occur, producing expansive products that compromise strength and durability. Likewise, the intrinsic composition of the cement and any supplementary cementitious materials added on site directly alter the color and solar reflectance of the hardened concrete. A higher iron content darkens the matrix, lowering albedo, while fly ash or slag may either raise or lower reflectance depending on their proportion. The use of pigments, dark aggregates, or low‑albedo admixtures further reduces the surface reflectance, increasing heat‑induced stresses that accelerate thermal cracking and rutting. Post‑placement surface treatments such as fog seals, chip seals, diamond grinding, or overlays modify the exposed color and texture, thereby influencing the thermal regime and the rate of aging. Consequently, careful control of chemical compatibility, cement composition, SCM selection, and surface finishing is essential to avoid expansion‑driven defects and thermal‑stress‑related deterioration that dominate the long‑term behavior of Portland cement structures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–268)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>The selection of Portland cement for a particular project is first anchored in compliance with the AASHTO M 85 specification, which caps the proportion of supplementary materials that may be blended with the clinker. Up to about five percent limestone may be interground, although practical experience shows that staying near three and a half percent is necessary to satisfy strength, setting‑time and durability requirements. Inorganic additions such as slag cement may also be incorporated at levels up to five percent, while organic processing additives are limited to roughly one percent. Beyond these numeric limits, designers evaluate the cement’s ability to meet performance goals while reducing the embodied energy and greenhouse‑gas emissions associated with the primary binder. Life‑cycle sustainability considerations drive the effort to limit the overall cement content, favor the use of supplementary cementitious materials, and integrate recycled or waste co‑products where feasible. The chosen cement must be compatible with locally available aggregates, support constructability, and not impose excessive transportation impacts. For soil‑stabilization applications the criteria expand to include the type of soil and the intended dosage of cement, ranging from modest amounts to improve the mechanical behavior of problematic soils to larger quantities that bind aggregates into a solid base. Because cement reacts chemically with the soil, the presence of sulfates or other reactive constituents must be screened through laboratory testing of the actual project soil to avoid expansion or other deleterious reactions. Throughout, the environmental impact is directly tied to the quantity of cement specified, reinforcing the need to balance performance with the reduction of high‑energy, high‑GHG binder use. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (p. 24), Ch. 11 (pp. 93–122)</small></p>
+<p>Performance and durability of Portland cement can be advanced through a combination of mix design adjustments, supplementary cementitious additions, and tighter quality controls. Reducing the proportion of cement in the mix and substituting part of the clinker with up to about three to five percent interground limestone, up to five percent inorganic additions such as slag cement, and roughly one percent organic processing aids is permitted under AASHTO M 85 and yields lower embodied energy and CO₂ emissions while preserving strength. Supplementary cementitious materials—including Class F fly ash, slag, lime, cement kiln dust, and lime kiln dust—provide additional reactive calcium, improve pozzolanic reactions, lower the total cement dosage, and mitigate swelling in sulfate‑sensitive soils, provided that a thorough laboratory evaluation of the cement‑soil blend is performed before field deployment. Optimising aggregate gradation, cutting water demand, and incorporating recycled or marginal aggregates further enhance durability and reduce the carbon intensity of the concrete. Alternative fuel sources for the kiln and the installation of mercury‑capture equipment on the calciner address mercury emissions associated with coal combustion and limestone calcination. Controlling the iron‑oxide content of the cement, for example by using low‑iron white cement (≈0.2 % Fe₂O₃) instead of conventional cement (≈3.5 % Fe₂O₃), raises solar reflectance and albedo, and the use of high‑albedo SCMs such as slag can reinforce this effect. Finally, avoiding dark pigments and selecting light‑colored aggregates, together with systematic monitoring of iron content and SCM composition, ensures that the intended thermal and durability benefits are realized. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (p. 24), Ch. 11 (pp. 93–268)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Portland cement stabilization is evaluated first through a thorough laboratory investigation that mixes the cement with representative project soils to confirm that the expected strength gain is achieved and that no adverse reactions (such as expansion) occur; successful lab results then justify proceeding to a full‑scale field application where the performance can be observed under real conditions. Long‑term performance is inferred from the field trial, but the source does not detail specific long‑term monitoring methods. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 121–122)</small></p>
+<p>Portland cement, when introduced into subgrade soils, acts as a chemical stabilizer that can increase the mechanical strength of fine‑grained, non‑plastic, or granular materials. By selecting an appropriate dose—ranging from a relatively small amount intended merely to improve the properties of a problematic soil to a relatively high amount that binds aggregates into a solid base—designers can achieve a firmer working platform that accelerates construction and reduces later maintenance. The strength gain depends on a proper reaction with the specific soil, so laboratory testing is required to confirm that the cement will develop the expected strength without causing excessive expansion or other adverse reactions. When the reaction proceeds as intended, the stabilized layer can be thinner than a conventional unbound base, allowing a reduction in overall pavement thickness and extending service life, which also lowers the environmental impact associated with material use. In concrete pavements, the intrinsic albedo of the cement, governed largely by its iron oxide content, dominates the solar reflectance of the finished surface. Ordinary Portland cement with an iron oxide content of about 3.5 % exhibits an albedo near 0.32, whereas a low‑iron white cement containing roughly 0.2 % iron oxide can reach an albedo of 0.87. Low‑iron or slag cements therefore produce higher‑albedo concrete that remains cooler under sunlight, reducing peak surface temperatures, mitigating the risk of rutting and thermal cracking, and slowing binder aging. These thermal benefits translate into improved durability and longer service life, influencing design decisions such as the selection of cement type and the need for surface treatments or overlays. Conversely, cements with higher iron content or the use of darker supplementary cementitious materials lower albedo, raise pavement temperatures, and increase susceptibility to distress, prompting more intensive maintenance strategies. Overall, the mechanical and thermal characteristics imparted by Portland cement dictate key aspects of pavement performance, from the ability to thin structural layers and speed construction to the long‑term resistance to temperature‑induced damage, thereby shaping design, construction, and maintenance practices while also affecting the environmental footprint of the pavement system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates how the solar reflectance of conventional asphalt and concrete pavements changes over time.</p>
+<!-- concept-compliance:begin fig=33ec03e6 n=5 -->
+<figure class="cmp-figure" id="cmp-portland-cement-5">
+<img src="assets/portland-cement/33ec03e6f896cd310f8bf4b84cf57b885414da19a46bfe032b3dba3e5723651f.jpg" alt="Chart showing solar reflectance of asphalt and concrete pavements over 6 years." aria-describedby="cmp-portland-cement-5-ld">
+<figcaption>Typical pavement solar reflectance of conventional asphalt and concrete pavements over time [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-portland-cement-5-ld" hidden>
+<p>Line chart plotting Solar Reflectance (percent) on the y-axis against Pavement Age (Years) on the x-axis, ranging from 1 to 6 years. The y-axis ranges from 0 to 45 percent.</p>
+<p>The chart displays two shaded bands representing the typical range of reflectance for different pavement types.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>Line chart plotting Solar Reflectance (percent) on the y-axis against Pavement Age (Years) on the x-axis, ranging from 1 to 6 years. The y-axis ranges from 0 to 45 percent.</p>
+<p>The chart displays two shaded bands representing the typical range of reflectance for different pavement types.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots the solar reflectance of asphalt and concrete pavements as a function of pavement age, showing that concrete pavements maintain a significantly higher reflectance than asphalt pavements throughout the observed period. The solar reflectance of both asphalt and concrete pavements changes over time, with asphalt increasing as the surface oxidizes and concrete decreasing as it is abraded.</p>
+<p><small>[1] — Ch. 11 (pp. 121–268)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="blended-cements.html">Blended Cements</a></li>
+<li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

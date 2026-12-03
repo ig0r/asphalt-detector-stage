@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recycled concrete aggregate (RCA) utilization</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html" class="active" aria-current="page">Recycled concrete aggregate (RCA) utilization</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><span class="crumb-sep">›</span><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><span class="crumb-sep">›</span><span class="crumb-current">Recycled concrete aggregate (RCA) utilization</span></nav>
+<article><h1>Recycled concrete aggregate (RCA) utilization</h1>
+<div class="meta"><div class="part-of">Part of: <a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a> <span class="edge edge-taxonomic" title="Recycled concrete aggregate (RCA) utilization is a topic under Recycled Concrete Waste Materials (RCWM).">is-subtopic-of</span></div><div class="edge-reading">Recycled concrete aggregate (RCA) utilization is a topic under Recycled Concrete Waste Materials (RCWM).</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>Recycled concrete aggregate (RCA) utilization refers to the process of converting demolished concrete—often containing asphalt patches—into a granular material by breaking, crushing, and screening it into suitably sized, highly angular and rough‑textured particles that retain reclaimed virgin aggregate and adhered mortar. This reclaimed aggregate is most commonly employed as the aggregate component of unbound base or sub‑base layers, where the residual unhydrated cement in the mortar contributes additional stiffness during compaction, and it may also serve as coarse aggregate in new Portland‑cement concrete or asphalt mixes when the fine, chloride‑laden fraction is excluded. By substituting natural aggregate, RCA reduces material costs, conserves resources, and acts as a chemical sink that sequesters atmospheric CO₂ through carbonation of calcium hydroxide in the reclaimed mortar [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Recycled concrete aggregate (RCA) utilization”</strong> also include the following subtopics: <a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a> and <a href="rca-production-operations.html">RCA Production Operations</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 358 192" width="358" height="192" role="group" aria-label="Concept map: Recycled concrete aggregate (RCA) utilization and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="74" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="179" y="32">Recycled concrete aggregate</tspan> <tspan x="179" y="48">(RCA) utilization</tspan></text></g>
+    <path class="hd-edge" d="M179 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M179 64 V 96 H 267 V 128"/>
+    <g class="hd-child" data-slug="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction" data-desc="The impact of recycled concrete aggregate (RCA) on pavement design and construction refers to how the distinct physical, mechanical, and chemical characteristics of reclaimed concrete—being a…"><title>The impact of recycled concrete aggregate (RCA) on pavement design and construction refers to how the distinct physical, mechanical, and chemical characteristics of reclaimed concrete—being a…</title><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="144">Impact of Recycled</tspan> <tspan x="91" y="160">Concrete Aggregate…</tspan></text></a></g>
+    <g class="hd-child" data-slug="rca-production-operations" data-desc="RCA Production Operations is a contaminant‑sensitive, size‑controlled crushing methodology that produces recycled concrete aggregate capable of meeting the performance specifications of its intended…"><title>RCA Production Operations is a contaminant‑sensitive, size‑controlled crushing methodology that produces recycled concrete aggregate capable of meeting the performance specifications of its intended…</title><a href="rca-production-operations.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">RCA Production</tspan> <tspan x="267" y="160">Operations</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="rca-production-operations.html">RCA Production Operations</a> supplies the size-controlled, contaminant-free granular material required for the process, while the <a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a> dictates the necessary adjustments to mix proportions, layer thicknesses, and joint detailing to accommodate the material&rsquo;s distinct mechanical and chemical characteristics. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (2)</summary><div class="subconcepts-body"><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a> · <a href="rca-production-operations.html">RCA Production Operations</a></div></details>
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Recycled concrete aggregate (RCA) is the granular material produced when demolished concrete—often containing asphalt patches or overlays—is broken, crushed, and screened into suitably sized particles. The resulting aggregate consists of reclaimed virgin aggregate together with adhered mortar, giving the particles a highly angular and rough texture and a mixture of coarse and fine fractions. In the pavement system RCA is most commonly employed as the aggregate component of unbound base or sub‑base layers, where it supplies the stability and load‑bearing capacity required of these structural layers and, when placed in drained configurations, permits water to flow toward edge‑drainage structures. The presence of residual, unhydrated cement in the reclaimed mortar contributes additional stiffness during compaction, and as the exposed cement hydrates it can impart characteristics comparable to a stabilized material, sometimes allowing modest reductions in the thickness of the overlying surface layer. RCA may also be incorporated as the coarse aggregate in new Portland‑cement concrete or asphalt mixes; in these applications the fine fraction is typically excluded because it raises water demand and often contains elevated chloride levels from prior de‑icing, so the stockpile is usually wetted before batching to preserve workability and durability. The material’s lower specific gravity, higher absorption, and reduced abrasion resistance relative to natural aggregate influence the stiffness, shear strength, frost susceptibility, and overall durability of the supporting layer, making the quality of the source concrete and the crushing process critical. Production of RCA in the United States averages about 140 million tons per year, with roughly fifteen percent used in new concrete or asphalt mixtures and about seventy‑eight percent serving in base, sub‑base, or landfill applications. By substituting natural aggregate, RCA reduces material costs, conserves resources, and acts as a chemical sink, as calcium hydroxide in the reclaimed mortar reacts with atmospheric carbon dioxide to form calcium carbonate, thereby scrubbing CO₂ from the local environment. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–376)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Recycled concrete aggregate (RCA) is generated by deliberately breaking, removing and crushing hardened concrete from a suitable source, then screening and back‑hauling the resulting granular material. The product is a composite of the original virgin aggregate particles that were embedded in the demolished concrete and the attached cementitious mortar, which includes hydrated phases such as calcium hydroxide. This mortar adheres to the aggregate fragments, giving each particle an angular, rough‑textured and relatively porous surface. The crushing process typically reduces source slabs that are roughly 18–24 inches (457–610 mm) in size, and the resulting size distribution is controlled to avoid excessive fines because very fine fragments are difficult to salvage and can impair downstream handling. In many production streams the aggregate may also contain up to about 30 % coarse reclaimed asphalt pavement.</p>
+<p>The presence of residual mortar, especially in the finer fractions, lowers the specific gravity of RCA relative to natural aggregate and raises its water absorption capacity. Consequently, a given mass of RCA occupies between five and twenty percent more volume than the same mass of virgin aggregate and exhibits a higher water demand, which can reduce workability in concrete mixes. The fine fraction, which can constitute up to fifty percent of the material that accumulates as dust and insoluble residue in drainage structures, is typically washed before placement in drained layers to limit the contribution of crusher dust. Because the fines also tend to contain elevated chloride levels when the source concrete has been exposed to de‑icing chemicals, only the coarse fraction is generally used in new concrete to avoid excessive water demand and chloride-related durability concerns.</p>
+<p>Chemically, the freshly exposed mortar faces leach calcium hydroxide into mixing water; this dissolved hydroxide can react with atmospheric carbon dioxide, precipitating calcium carbonate. The availability of calcium hydroxide is greatest for finer particles, which provide greater surface area, and diminishes over time as the hydroxide is depleted. This secondary hydration can increase the stiffness of unbound base and sub‑base layers, giving RCA a performance advantage over natural aggregates. However, the retained mortar also imparts higher permeability, a higher coefficient of thermal expansion, reduced compressive strength and elastic modulus, and increased drying shrinkage and creep potential compared with virgin aggregate. The angularity of the particles further contributes to initial stiffness in unbound layers.</p>
+<p>The suitability of RCA for a particular application depends on the quality of the parent concrete. High‑quality, durable concrete can yield RCA appropriate for structural concrete or surface pavement layers, whereas lower‑quality material is best limited to sub‑base, fill, or other non‑structural uses. To mitigate potential deleterious reactions such as alkali‑silica reaction or D‑cracking, specifications often limit the top size of coarse RCA to 0.75 inches (19 mm) or less and may call for supplementary cementitious materials. Trace amounts of heavy metals and other naturally occurring contaminants may also be present, reflecting the composition of the original concrete. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–374)</small></p>
+<p>The performance of recycled concrete aggregate (RCA) is highly sensitive to the makeup of the material, the origin of the parent concrete, the way it is processed, and the proportioning decisions made for a given application. Because RCA is a composite of reclaimed natural aggregate and adhered hardened mortar, the amount of mortar retained—particularly in the fine fraction—directly governs its specific gravity, water absorption, and strength. A higher mortar content reduces density, raises absorption, and diminishes abrasion resistance, while the angular particles produced by crushing can increase stiffness in unbound base and sub‑base layers but also raise susceptibility to frost damage and shear failure. The quality of the source concrete is equally decisive. Durable, well‑controlled concrete yields RCA suitable for structural concrete or surface pavement, whereas concrete that has suffered freeze‑thaw cracking, alkali‑aggregate reactivity, alkali‑silica reaction, or D‑cracking generally restricts the recycled product to sub‑base or backfill uses unless mitigation measures such as lithium‑based admixtures, Class F fly ash, slag cement, reduced alkali content, or limiting the coarse RCA top size to 0.75 inches (19 mm) are employed. The presence of asphalt patches in the demolished concrete also alters composition; up to about thirty percent coarse reclaimed asphalt pavement can be incorporated without compromising performance, offering a cost‑effective and sustainable option. Processing methods exert a strong influence on the resulting gradation and fines content. Techniques that generate excessive fines—such as drop‑ball, vibrating‑beam, or resonant breakers—produce a surplus of very small fragments that are difficult to recover and disturb the intended particle‑size distribution. In contrast, impact crushers accept larger pieces, create a broader crack pattern, and typically achieve a more favorable size distribution and higher production rates. The fine fraction, with its larger surface area, elevates water demand, amplifies the risk of chloride‑induced corrosion when the original concrete was exposed to de‑icing salts, and accelerates calcium hydroxide dissolution that can later precipitate as calcium carbonate, potentially clogging drainage structures. Consequently, stockpiles are usually pre‑wet before batching, and mix designs often call for lower water‑to‑cement ratios, reduced RCA replacement levels, or the use of admixtures to offset the higher water demand and to recover strength, elastic modulus, and durability. When RCA is used in fresh concrete, the inclusion of fines can lead to higher water demand, poorer workability, and reduced strength and modulus if no compensating adjustments are made; however, these effects can be mitigated by proportioning changes such as lower w/c ratios, limiting fine RCA, or employing impact crushing processes that remove most mortar from the reclaimed aggregate. In unbound sub‑base applications, the angular, rough‑textured particles may provide modest increases in layer stiffness, but the inherent variability of each batch necessitates laboratory characterization and proportioning adjustments to meet performance criteria. Finally, dust and insoluble residues generated during crushing can constitute as much as fifty percent of the material deposited in drainage structures; washing the RCA prior to placement markedly reduces this residue and helps prevent excessive calcium carbonate precipitation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–373)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>The performance of recycled concrete aggregate (RCA) is dictated by a combination of its physical, mechanical, chemical, and thermal attributes. Physically, RCA particles are highly angular and rough‑textured, consisting of reclaimed virgin rock bound with mortar. This composition yields a lower specific gravity and higher water absorption than virgin aggregate, which in turn raises the water demand of mixes and contributes to greater stiffness of compacted layers. The particle‑size distribution is critical; the coarse fraction should be limited to a top size of 0.75 in (19 mm) to prevent recurrent D‑cracking, and the broken‑concrete pieces should be sized between 18 and 24 in (457–610 mm) to allow efficient handling and crushing. Excessive fines are undesirable because they increase water demand, provide a larger surface area for calcium‑hydroxide dissolution, and can carry elevated chloride concentrations when derived from de‑iced pavements. Consequently, the fine fraction is kept to the minimum needed for stability, and any crusher dust is washed from the material before use in drained layers.</p>
+<p>Mechanically, RCA generally exhibits lower compressive strength and elastic modulus than virgin aggregate, along with higher permeability, drying shrinkage, and creep potential. The angular shape can modestly increase layer stiffness, but the presence of reclaimed mortar reduces abrasion resistance, aggregate toughness, shear strength, and frost susceptibility. Freeze‑thaw durability and resistance to alkali‑aggregate reaction (AAR) are essential; aggregates sourced from concrete that has shown freeze‑thaw cracking or AAR distress are unsuitable for structural concrete but may be acceptable in subbase or backfill applications.</p>
+<p>Chemically, freshly exposed mortar faces impart a high alkalinity, with median pH values around 9.3 for fine material and 9.8 for coarse material. Residual unhydrated cement particles can undergo secondary hydration when mixed with compaction water, producing a stabilized layer with increased stiffness. Dissolution of calcium hydroxide from mortar surfaces and its subsequent precipitation as calcium carbonate are functions of the fine‑particle surface area and diminish as the available hydroxide is depleted. Chloride content, especially from de‑icing salts, must be monitored because it can compromise concrete durability, while trace heavy metals in runoff are typically diluted to non‑hazardous levels.</p>
+<p>Thermally, RCA possesses a higher coefficient of thermal expansion than virgin aggregate, which elevates the risk of slab curling and cracking under temperature gradients. This thermal behavior, together with the other properties, determines the suitability of RCA for various pavement layers and structural applications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–373)</small></p>
+<p>The first step in characterizing recycled concrete aggregate (RCA) is to assess the quality of the source concrete. This assessment draws on construction and mixture records, a condition survey of the existing pavement, and both visual inspection and laboratory testing of retrieved samples. Based on that evaluation the material is classified: high‑quality, durable concrete can be processed into RCA suitable for structural concrete or surface pavement layers, whereas lower‑quality material is limited to subbase, fill, or similar applications. When material‑related distresses such as D‑cracking are identified, the coarse RCA top size is limited to 0.75 inches (19 mm) or less to mitigate the problem.</p>
+<p>During stockpiling the alkalinity of runoff water is measured as a primary property, with median pH values of about 9.3 for fine RCA and 9.8 for coarse RCA indicating calcium hydroxide leaching from exposed mortar faces. The runoff is also analyzed for trace heavy metals and other naturally occurring contaminants, which are generally below hazardous thresholds, and the pH is observed to decline over the first few weeks as the calcium hydroxide is neutralized, providing a time‑dependent environmental profile.</p>
+<p>For unbound, drained pavement layers the amount of fine material and its associated surface area are quantified because they govern the availability of calcium hydroxide that can later precipitate as calcium carbonate. Fine content is kept to the minimum needed for stability and can be reduced by washing the product prior to use. In parallel, filter fabrics are classified by their initial permittivity, which must be at least twice the minimum required to ensure adequate flow even if some clogging occurs.</p>
+<p>Laboratory testing of RCA samples further quantifies specific gravity, water absorption, compressive strength, abrasion resistance, aggregate toughness, frost susceptibility, shear strength, and stiffness. The angular particles and the mixture of reclaimed virgin aggregate with mortar give RCA a lower specific gravity and higher absorption than virgin aggregate, especially in the finer fractions. These measured values are compared against recommendation matrices that link critical test thresholds to expected traffic, moisture, and temperature conditions, ensuring that the selected RCA meets the more stringent criteria required for higher‑type applications such as base, sub‑base, concrete, or asphalt layers.</p>
+<p>Finally, the breaking process that produces the aggregate is characterized by the size of the broken pieces and the amount of fines generated. Slabs are typically broken into fragments 18 to 24 inches (457 to 610 mm) in diameter to facilitate handling and crushing, and equipment and crack patterns are chosen to avoid excessive fines, which would adversely affect product yield and gradation. The resulting RCA is then classified according to its gradation and yield for the intended pavement layer. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 365–373)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>Recycled concrete aggregate (RCA) exhibits a service behavior that is strongly linked to its mixed composition of reclaimed virgin aggregate and mortar. When placed in base or sub‑base layers, the residual unhydrated cement in the material reacts with the water introduced during compaction, imparting a higher stiffness than that of virgin aggregates and causing the layer to evolve from an initially natural‑aggregate‑like response to a stabilized condition as secondary hydration progresses. The angular, rough‑textured particles also contribute modestly to stiffness, but the overall shear strength and stiffness of RCA subbases remain lower than those of conventional aggregates, making aggregate toughness a critical factor for supporting traffic loads. In concrete applications the coarse fraction of RCA is preferred because the fine fraction raises water demand and, if the source concrete was exposed to deicing salts, introduces a disproportionately high chloride content that can compromise durability. The inclusion of RCA in fresh mixes therefore demands higher water quantities and results in poorer workability; the porous, angular mortar also increases the hardened concrete’s moisture absorption, which in turn elevates drying shrinkage, creep potential, permeability, and the coefficient of thermal expansion. These changes amplify joint movements, slab curling and warping under temperature fluctuations, often requiring adjustments to sealant selection and panel dimensions. Moisture that infiltrates drained pavement layers dissolves calcium hydroxide from the exposed mortar surfaces; the dissolved hydroxide reacts with atmospheric carbon dioxide to precipitate calcium carbonate. Finer RCA particles generate more hydroxide and thus more precipitate, which can accumulate in edge drains and filter fabrics, potentially reducing pipe discharge capacity, although field observations indicate that complete blockage is rare. Washing the RCA or limiting its fine content can mitigate this effect. The material’s performance under moisture‑temperature cycling is further influenced by the condition of the source concrete: if the original concrete exhibited freeze‑thaw durability cracking or alkali‑aggregate reactivity, the RCA may deteriorate under such cycles, increasing frost susceptibility and necessitating compliance with frost‑resistance, shear‑strength and stiffness thresholds appropriate to the climate. Overall, RCA’s lower specific gravity, higher absorption, and reduced strength compared with virgin aggregate dictate that its use be carefully matched to service conditions, with particular attention to loading demands, moisture management, temperature effects, and potential chemical exposure such as chlorides. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–371)</small></p>
+<p>The behavior of recycled concrete aggregate is governed by a set of intertwined physical, chemical, and mechanical mechanisms that arise from its composite nature—natural aggregate coated with adhered hardened mortar and, in many cases, residual unhydrated cement. Physically, the particles are highly angular and rough‑textured, which lowers the specific gravity and raises water absorption, especially in the finer, mortar‑rich fractions. This increased absorption translates into a markedly higher water demand that can impair workability of new concrete mixes and necessitates pre‑wetting of stockpiles before batching. The fine fraction also contributes a substantial amount of dust; up to half of the material that enters drainage structures may be dust and insoluble residue generated during crushing, and washing the product prior to use can minimize this problem. To limit cracking in structural layers, the coarse RCA top size is commonly limited to 0.75 in (19 mm) or less, and the initial size of broken concrete slabs—typically 18 to 24 in (457 to 610 mm) in diameter—sets the lower bound for the particle‑size distribution. Crushing equipment influences the generation of fines, with impact crushers allowing larger input pieces and producing coarser gradations, while methods that create excessive fines, such as drop balls or vibrating beam breakers, are avoided because overly fine fragments are difficult to salvage and adversely affect handling.</p>
+<p>Chemically, freshly exposed mortar faces leach calcium hydroxide, creating an alkaline runoff that diminishes within a few weeks as the hydroxide is neutralized, dissolved, and carbonated to calcium carbonate. The availability of calcium hydroxide increases with finer particle sizes, accelerating the carbonation reaction, which also serves as a sink for atmospheric CO₂. Residual unhydrated cement grains undergo secondary hydration when water is introduced, stiffening base and sub‑base layers and giving RCA a stiffness advantage over virgin aggregates. Chloride ions may be present in elevated concentrations when the source concrete has been exposed to de‑icing salts, and the original mix’s alkali content can predispose the material to alkali‑aggregate reaction; mitigation strategies such as lithium‑based admixtures, Class F fly ash, slag cement, or reduced total alkali loading are employed when necessary.</p>
+<p>Mechanically, the inclusion of reclaimed mortar reduces the intrinsic strength, elastic modulus, abrasion resistance, and frost susceptibility of the aggregate relative to natural aggregate, making aggregate toughness, shear strength, and stiffness critical parameters for sub‑base performance. The angular shape can provide modest increases in layer stiffness, but overall the lower stiffness of the aggregate combined with the stiffening effect of secondary hydration influences slab curling, warping, joint movement, and may require adjustments to pavement thickness and panel dimensions. Variability inherent in demolition‑derived sources, especially those containing material‑related distress such as freeze‑thaw cracking or alkali‑aggregate reaction, generally confines RCA to lower‑grade applications such as base, sub‑base, or backfill unless the parent concrete is of high quality and free of distress. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–374)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>Recycled concrete aggregate (RCA) exhibits several interrelated durability challenges that stem from the properties of the reclaimed mortar, the condition of the source concrete, and the fine‑fraction content. The fine particles in RCA absorb water rapidly, which raises the mixture’s water demand and reduces workability; consequently, stockpiles must be pre‑moistened before batching to achieve consistent moisture content. This elevated water demand also translates into higher permeability of the hardened concrete, promoting greater drying shrinkage, creep, and a loss of strength and elastic modulus. The resulting increase in porosity and reduced stiffness makes slabs more susceptible to curling, warping and excessive joint movement, especially when secondary hydration of residual cement stiffens unbound RCA layers and adds curling stresses. When the parent concrete has been exposed to chemical deicing, the RCA retains a disproportionately high chloride concentration that can accelerate reinforcement corrosion in new concrete. Likewise, if the source material has suffered freeze‑thaw cracking or alkali‑aggregate reactivity (AAR/ASR) distress, those damage mechanisms are inherited by the recycled aggregate, rendering it generally unsuitable for structural concrete but still usable in subbase or backfill where performance requirements are lower. Poorly controlled demolition sources further increase variability and limit the reliability of RCA for high‑performance applications. The reclaimed mortar coating the aggregate particles is more angular, has higher water absorption, lower compressive strength and lower abrasion resistance than virgin aggregate, resulting in lower specific gravity and greater susceptibility to moisture‑related damage, frost action, and loss of stiffness and shear strength in subbase applications. To meet the more demanding traffic, moisture and temperature conditions, RCA must satisfy higher thresholds for toughness, frost susceptibility, shear strength and stiffness. Environmental durability concerns also arise from the leaching of calcium hydroxide from freshly exposed mortar surfaces. The runoff from RCA stockpiles is initially highly alkaline, which can cause short‑term vegetation stress, but the alkalinity declines as the calcium hydroxide reacts with carbon dioxide and is diluted by rainwater. The same dissolution‑precipitation process can generate calcareous tufa, especially when fine RCA provides a large surface area; the precipitated calcium carbonate, together with up to 50 percent dust and insoluble crusher residue, may accumulate in drainage structures and filter fabrics, reducing discharge capacity though rarely blocking flow entirely. Mitigation strategies for the chemical durability issues include limiting the coarse RCA size to 0.75 in (19 mm) or less to reduce D‑cracking, and employing lithium‑based admixtures, Class F fly ash or slag cement, and reduced alkali content to suppress recurrent ASR. Proper moisture management of stockpiles and careful mixture proportioning remain essential to control water demand, permeability and associated deformation risks. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–371)</small></p>
+<p>Recycled concrete aggregate is most vulnerable when it contains a high proportion of fine particles and retained mortar, when it originates from low‑quality or distressed source concrete, or when it is exposed to conditions that promote chloride‑induced corrosion, calcium‑hydroxide leaching, or freeze‑thaw damage. The fine fraction raises the mixture’s water demand, degrades workability, and often carries elevated chloride levels from prior deicing, while the increased surface area of fine particles supplies more calcium hydroxide that can dissolve and later precipitate as calcium carbonate, contributing to clogging and tufa formation in drainage layers. Retained mortar is angular and porous, leading to higher absorption, lower strength, greater permeability, and higher coefficients of thermal expansion, which together amplify drying shrinkage, creep, and cracking. Source concrete that is poorly controlled, highly variable, or already exhibits material‑related distress such as freeze‑thaw cracking, alkali‑aggregate reaction, or D‑cracking imparts these weaknesses to the recycled aggregate, making it more prone to degradation in new concrete or pavement applications. Conversely, limiting RCA to the coarse fraction, reducing the top size of coarse RCA to 0.75 inches (19 mm) or less, washing the material to remove crusher dust, pre‑wetting stockpiles before batching, and employing impact‑crushing or other processes that strip most mortar can markedly lower water demand, chloride content, and the amount of fine material. Additional mitigation includes the use of lithium‑based admixtures, Class F fly ash or slag cement, and reductions in total alkali to curb alkali‑silica reaction, as well as maintaining proper moisture and curing practices to control shrinkage. When the original concrete is high‑quality, durable, and free of distress, the resulting RCA exhibits greater aggregate toughness, lower frost susceptibility, higher shear strength and stiffness, and thus a reduced susceptibility to deterioration under traffic, moisture, and temperature stresses. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–371)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>Recycled concrete aggregate (RCA) is a blend of reclaimed virgin aggregate and mortar, the latter being more angular, porous and absorptive than typical virgin aggregate. Because of this higher absorption and lower specific gravity, mixes that incorporate RCA require additional water or paste to satisfy the aggregate’s moisture demand, which directly influences the cement‑binder bond and the stiffness of the resulting mixture. The fine fraction of RCA is especially water‑demanding; its inclusion raises paste demand, reduces workability, and often introduces elevated chloride levels when the source concrete has been exposed to deicing chemicals. For these reasons designers usually limit RCA in new concrete to the coarse fraction, typically up to about 30 % by volume, and pre‑wet the stockpile before batching to meet the extra water requirement without compromising mix proportions.</p>
+<p>When RCA is placed in unbound base or subbase layers, residual unhydrated cement grains within the crushed mortar react with the water added during compaction, imparting a higher stiffness than virgin aggregate would provide. Over time, secondary hydration of these grains continues, further stiffening the layer and allowing modest reductions in surface‑layer thickness, although the evolving stiffness can also increase the risk of slab curling or warping stresses. In contrast, when RCA is used in cement‑ or asphalt‑stabilized layers, the new binder does not require special treatment, indicating that the interaction between the binder and the recycled aggregate does not adversely affect the cement paste or asphalt binder.</p>
+<p>A distinct chemical interaction occurs when the calcium hydroxide present in the exposed mortar dissolves into water and subsequently carbonates to calcium carbonate upon contact with atmospheric CO₂. This process is amplified by finer RCA particles, which increase the available surface area, and can lead to precipitation that clogs drainage structures or filter fabrics. Consequently, unbound RCA layers that convey water to edge drainage must limit the fine content to the minimum needed for stability, and mitigation measures such as washing the material or designing daylighted drainage are recommended.</p>
+<p>The suitability of RCA for structural concrete also depends on the condition of the source concrete. Aggregates that contain significant freeze‑thaw damage or exhibit alkali‑aggregate reactivity are generally unsuitable for new concrete because they can trigger deleterious reactions with the cement binder. Residual alkalis and other reactive constituents may provoke alkali‑silica reaction or D‑cracking; mitigation strategies include limiting the coarse RCA top size to 19 mm (0.75 in) or smaller, incorporating lithium‑based admixtures, substituting part of the cement with Class F fly ash or slag cement, and reducing the overall alkali loading of the mix.</p>
+<p>Overall, the interaction of RCA with cement, soil, and other binders is governed by its higher absorption, angularity, residual cementitious phases, and potential chemical contaminants such as chlorides and alkalis. Proper grading, control of fines, pre‑wetting, size limitation, and the use of supplementary cementitious materials are the principal approaches to achieve acceptable stiffness, durability, and bond performance across the various pavement layers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–373)</small></p>
+<p>The principal compatibility concerns for using recycled concrete aggregate (RCA) stem from the condition of the parent concrete and from the characteristics of the fine fraction. When the source concrete exhibits material‑related distress such as freeze‑thaw cracking, alkali‑aggregate reactivity, or delayed ettringite cracking, the resulting RCA is generally unsuitable for new concrete mixes, although it may still serve in sub‑base or backfill applications. The fine fraction of RCA absorbs considerably more mixing water and, if the original pavement was treated with chemical de‑icers, can contain elevated chloride levels that raise the risk of reinforcement corrosion. Because of these effects, only the coarse fraction is normally incorporated into structural concrete, while both coarse and fine fractions may be placed in base or sub‑base layers. To mitigate the water‑demand and chloride issues, the RCA stockpile should be pre‑wetted before batching. Additional measures to control reactive‑aggregate related distresses include limiting the maximum size of the coarse RCA to 0.75 inches (19 mm) or less, employing lithium‑based admixtures, substituting a portion of the cement with Class F fly ash or slag cement, and reducing the overall alkali content of the mix. Apart from the chloride‑induced corrosion potential and the reactive‑aggregate distresses, the reviewed material does not identify any compatibility problems associated with sulfates, organic matter, clays, other contaminants, dissimilar materials, shrinkage restraint, or broader chemical attack. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–365)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>When recycled concrete aggregate is incorporated into pavement structures, the practices employed during mixing, placement, compaction, finishing and curing exert a decisive influence on the resulting material properties and long‑term performance.  Because the fine fraction of RCA carries a high water demand and often contains elevated chloride levels, the industry standard is to retain only the coarse fraction for new concrete and base applications.  Prior to batching, the aggregate stockpile is wetted to moderate the moisture condition of the material, thereby preserving workability and limiting the introduction of de‑icing salts.  During mixing, the additional water required by the coarse RCA must be accounted for in the mix design; the presence of residual unhydrated cement in the aggregate means that the water used for mixing and for subsequent compaction can react with this cement, generating additional hydration products that increase the stiffness of base and sub‑base layers, often yielding performance that exceeds that of virgin aggregates.  In unbound RCA layers, placement must be carefully controlled so that only the amount of fine material needed for stability is introduced, and the aggregate should be washed before installation.  These steps reduce the quantity of calcium‑hydroxide dust that could otherwise dissolve, react with carbon dioxide, and precipitate as calcium carbonate in edge‑drainage structures, protecting drainage capacity and overall pavement function.  The higher water demand and the angular, porous nature of reclaimed mortar in RCA‑containing concrete can degrade workability and finishing quality.  These challenges are mitigated by adjusting the mix design with chemical or mineral admixtures, limiting the percentage of RCA substitution, and maintaining appropriate stockpile moisture.  Proper construction and curing practices are essential to control drying shrinkage and permeability, ensuring that the finished pavement attains acceptable strength, stiffness and durability despite the absorptive characteristics of the reclaimed mortar. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–368)</small></p>
+<p>The long‑term behavior of RCA‑based structures is governed primarily by construction‑introduced variations that affect the aggregate’s physical and chemical condition. The most influential defect is the presence of an excessive fine fraction. Fine particles raise the mix water demand, diminish workability, and, when derived from de‑iced pavements, introduce a disproportionately high chloride load that can accelerate corrosion and freeze‑thaw damage. If the fines are not removed or the stockpile is not pre‑moistened, the extra water required leads to excess paste, increased permeability, and greater drying‑shrinkage, which together lower strength, elastic modulus, and raise the coefficient of thermal expansion. Unwashed RCA also contributes calcium hydroxide from freshly exposed mortar surfaces; dissolution of this hydroxide and subsequent carbonation produce calcium carbonate precipitate (calcareous tufa) in edge drains and on filter fabrics, especially when up to 50 % of the material deposited consists of dust and insoluble crusher residue. Residual unhydrated cement in the reclaimed mortar can undergo secondary hydration after placement, stiffening base or sub‑base layers and potentially inducing slab‑curling or warping stresses. Moreover, defects inherited from the source concrete—such as pre‑existing freeze‑thaw cracking, D‑cracking, or alkali‑aggregate reaction—can re‑emerge in new mixes unless mitigation measures (e.g., lithium admixtures, supplementary cementitious materials, or limiting the coarse RCA top size to 0.75 inches/19 mm) are applied. Because premature failures in surface or higher‑type pavement layers are far more consequential than similar problems in underlying layers, any construction variation that compromises RCA quality or compaction in the surface course dominates the durability of the entire pavement system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–376)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>The first step in selecting recycled concrete aggregate is to evaluate the concrete from which the material will be derived.  High‑quality, durable source concrete that shows no signs of freeze‑thaw cracking, alkali‑aggregate reaction or other durability distress can be earmarked for higher‑type uses such as structural concrete, pavement surface layers, or asphalt mixes, whereas concrete that is poorly controlled, highly variable, or known to contain distress is generally limited to lower‑grade applications such as base, subbase, backfill, or fill.  Once the source quality is established, a functional risk assessment is performed: layers whose performance is critical, especially surface courses, are usually excluded from RCA use because premature distress would have severe consequences, while lower‑risk layers—base, sub‑base, and unbound courses—are acceptable targets.  The intended application then dictates the specific technical criteria that must be satisfied.</p>
+<p>For any use, the RCA must meet the standard aggregate specifications.  The coarse fraction must comply with AASHTO M 80 and, when fines are present, the fine material must satisfy AASHTO M 6.  Grading must be verified, with the top size of the coarse RCA limited to 0.75 in (19 mm) or less, and the proportion of fine material kept to the minimum required for stability in unbound, drained layers.  Laboratory testing of the product is required to determine specific gravity, absorption, strength, abrasion resistance, stiffness, and the proportion of reclaimed mortar.  Higher‑type applications impose more stringent thresholds on these test results, while lower‑type uses tolerate broader ranges.</p>
+<p>Because RCA particles are angular, rough‑textured, and often retain residual cement paste, the material typically exhibits higher water demand, reduced workability, greater drying shrinkage, higher permeability, and increased creep compared with virgin aggregate.  These characteristics are managed by pre‑wetting the stockpile before batching, limiting the fine‑RCA content in concrete mixes, and adjusting mixture proportions or incorporating supplementary cementitious materials to control moisture and alkali levels.  In unbound base or subbase layers the presence of unhydrated cement can generate secondary hydration, increasing stiffness and allowing thinner surface courses, but it also raises concerns about slab curling and joint movement that must be addressed in the pavement design.</p>
+<p>Special handling is required for unbound, drained RCA layers.  The aggregate should be washed to remove crusher dust, the minimum amount of fine material needed for stability should be used, and filter fabrics with an initial permittivity at least twice the minimum required should be selected to maintain drainage capacity despite potential clogging.  These precautions are not needed when RCA is incorporated into cement‑ or asphalt‑stabilized layers, where the material can be used more flexibly.  The crushing and breaking methodology must be matched to the desired aggregate size and gradation; equipment and slab‑cracking patterns are chosen to keep the proportion of fines low, because excessive fines impede off‑site processing and degrade the quality of the reclaimed material.</p>
+<p>Finally, practical considerations such as the availability of the material locally, haul distances, and the relative sustainability and cost benefits of processing concrete and asphalt together or separately influence the decision.  When the project references technical guidance—such as the ACPA bulletin, ACI reports, AASHTO M319 for unbound soil‑aggregate base courses, AASHTO MP16 for hydraulic cement concrete, or recent FHWA advisories—the characterization criteria set forth in those documents provide the final framework for specifying RCA for the identified lower‑type applications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–376)</small></p>
+<p>To achieve reliable performance from recycled concrete aggregate (RCA), the first priority is to control the quality of the source concrete. Only concrete that shows no significant freeze‑thaw damage or signs of alkali‑aggregate reactivity should be directed to structural concrete, while material with lower quality can be limited to sub‑base or backfill where its deficiencies are less critical. Screening demolition stockpiles and excluding highly variable or distressed sources further reduces the risk of incorporating problematic aggregates. Prior to crushing, removal of asphalt overlays and patches eliminates contaminants that could impair later use, and up to thirty percent of coarse reclaimed asphalt pavement may be incorporated as a partial coarse‑aggregate replacement without apparent detrimental effects. The crushing process itself influences the final gradation. Impact crushers that accept larger broken pieces are preferred because they produce a broader crack pattern, higher production rates, and a lower proportion of fines. Processes that generate excessive fines, such as drop‑ball, vibrating‑beam, or resonant breakers, should be avoided because the fine fragments are difficult to salvage and raise water demand. After crushing, the coarse fraction of RCA should be used in new concrete, since the fine fraction markedly increases water demand, reduces workability, and often contains elevated chloride levels when the material originates from pavements treated with de‑icing salts. The fine material can still be valuable in unbound base or sub‑base layers where the residual unhydrated cement contributes stiffness. Because the fine particles absorb water rapidly, the aggregate stockpile should be pre‑wet before batching, and the proportion of fine RCA in the mix should be limited to the minimum required for stability. Washing the RCA and applying selective grading further reduces the initial alkalinity of runoff and eliminates crusher‑dust residues that promote calcium carbonate precipitation. In drained pavement layers, daylighted sub‑base designs that provide broad flow paths, together with filter fabrics whose initial permittivity is at least twice the required minimum, help maintain drainage performance. Mix‑design adjustments are essential to counter the higher water demand and shrinkage associated with RCA. Lowering the water‑to‑cement ratio, incorporating chemical or mineral admixtures, and reducing the overall percentage of RCA—especially when the reclaimed mortar is highly porous—improve workability and strength. Supplementary cementitious materials such as Class F fly ash or slag cement are the most common mitigation strategies for durability concerns, including alkali‑silica reaction (ASR). Additional ASR controls include lithium‑based admixtures and a reduction of the total alkali loading in the concrete. For concrete that may be susceptible to delayed ettringite cracking, limiting the maximum size of the coarse RCA to 0.75 in (19 mm) helps control cracking. Impact‑crushing processes that remove most of the adhered mortar from the reclaimed natural aggregate particles, together with good stockpile moisture management, further enhance aggregate quality. Systematic testing and characterization of both the original concrete and the produced RCA—covering absorption, strength, abrasion resistance, toughness, frost susceptibility, shear strength, and stiffness—allows engineers to set appropriate acceptance thresholds for each intended use, with higher‑type applications requiring more stringent results. Adherence to current technical guidance and specifications, such as the ACPA 2009 bulletin, the ACI 2001 report, AASHTO M319, AASHTO MP16, and recent FHWA policies, provides standardized criteria for production, characterization, and use of RCA, thereby increasing confidence in employing RCA for base, sub‑base, concrete, and asphalt layers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–376)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation of recycled concrete aggregate (RCA) relies on a comprehensive set of laboratory, field, and long‑term performance data. The laboratory component begins with a review of the original concrete’s construction and mixture‑design records to establish the source material’s composition, followed by testing of the reclaimed aggregate for specific gravity, absorption, strength, abrasion, aggregate toughness, frost susceptibility, shear strength, and stiffness. Standard 28‑day compressive‑strength tests have shown that RCA concrete can reach 4,600 psi (32 MPa) while maintaining a relatively low elastic modulus of 2.6 million psi (17,900 MPa), indicating high strength without excessive brittleness. Additional laboratory investigations have quantified the alkalinity of fresh RCA stockpiles, reporting median pH values of about 9.3 for fine material and 9.8 for coarse material, and have demonstrated the conversion of calcium hydroxide to calcium carbonate, confirming the material’s capacity to sequester atmospheric CO₂ under controlled moisture conditions.</p>
+<p>Field evaluation starts with a condition survey of any existing pavement slated for recycling, documenting distress types such as D‑cracking or alkali‑aggregate reaction and collecting samples for visual inspection and laboratory analysis. Field case studies, notably the I‑10 reconstruction near Houston that employed 100 % RCA in a continuously reinforced concrete pavement, provide real‑world performance evidence; the section has exhibited good behavior and excellent service over many years. Monitoring of runoff and drainage from RCA layers shows that the initial high pH rapidly declines within a few weeks as calcium hydroxide is neutralized, with only brief, localized vegetation stress observed near drainage outlets. Field observations of drainage systems have recorded occasional precipitate buildup that can modestly reduce pipe capacity, but rarely impedes flow, and mitigation measures such as washing the RCA, using daylighted subbase designs, or selecting high‑permeability filter fabrics have proven effective.</p>
+<p>Long‑term performance is inferred from continued monitoring of drainage infrastructure, which confirms that residual precipitate does not lead to chronic blockage, and from the sustained structural performance of stabilized RCA layers, which do not require the special handling needed for unstabilized material. The combined laboratory results, field case studies, and long‑term monitoring collectively demonstrate that, when properly characterized and applied, RCA can meet or exceed required performance criteria for base, subbase, concrete, and asphalt applications while delivering cost, time, and environmental benefits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 362–374)</small></p>
+<p>Recycled concrete aggregate (RCA) is a composite of natural aggregate and adhered hardened mortar, and this composition imparts physical, mechanical, and chemical characteristics that differ markedly from those of virgin aggregate. The most decisive factor governing its behavior in a pavement is the quality of the source concrete; when the parent concrete is free of durability problems such as alkali‑aggregate reaction or D‑cracking, the resulting RCA can be employed as coarse aggregate in structural concrete, base, subbase, and even asphalt layers, delivering performance comparable to or sometimes superior to that of natural aggregate. Conversely, RCA derived from deteriorated or poorly controlled demolition stockpiles is generally confined to unbound applications such as subbase or backfill, and its use influences material selection and long‑term maintenance planning.</p>
+<p>In unbound RCA subbases the residual cement present in the fine mortar fraction hydrates after placement, producing a layer that stiffens beyond a conventional natural‑aggregate subbase. This additional stiffness can permit modest reductions in surface‑layer thickness, but it also elevates slab‑curling and warping stresses, often necessitating smaller panel dimensions to control cracking. When RCA is incorporated into cement‑ or asphalt‑stabilized layers the stiffening effect is less pronounced, yet the fine particles still demand attention because the calcium hydroxide released from freshly exposed mortar raises the pH of runoff. The resulting alkalinity can cause temporary, localized vegetation loss near drainage outlets, but the pH drops rapidly as the hydroxide reacts with atmospheric carbon dioxide, typically within a few weeks. To mitigate these effects construction practices include washing and selective grading of the RCA to lower the initial pH and to remove dust that could otherwise accumulate in edge drains and filter fabrics, where as much as fifty percent of the material deposited may be dust and insoluble residue.</p>
+<p>The fine fraction of RCA also absorbs a considerable amount of water, increasing the mix water demand and reducing workability in fresh concrete. Moreover, if the recycled material originates from pavements that have been chemically de‑iced, the fines may contain elevated chloride concentrations. Designers therefore usually limit RCA in new concrete to the coarse fraction, adjust water‑cement ratios, employ water‑reducing admixtures, and pre‑wet the RCA stockpile to achieve a consistent moisture condition before batching. Failure to control the extra water demand or the chloride content can compromise concrete strength, accelerate reinforcement corrosion, and diminish pavement durability, thereby influencing both construction sequencing and future maintenance strategies.</p>
+<p>Even when the coarse RCA is used successfully, hardened RCA concrete typically exhibits slightly lower compressive strength and elastic modulus, higher permeability, greater drying shrinkage, increased creep potential, and a higher coefficient of thermal expansion compared with conventional concrete. These properties lead to larger joint movements, necessitate the use of more flexible sealants, and may require thicker pavement sections or modified reinforcement to maintain serviceability. The angular shape of RCA particles and their lower specific gravity further raise water absorption, especially in the finer fractions where mortar dominates, reducing intrinsic strength, abrasion resistance, stiffness, and shear capacity while increasing susceptibility to frost damage. Consequently, subbase layers constructed with RCA tend to be less stiff and more prone to moisture‑related distress, which can jeopardize the performance and durability of the overlying pavement if the design does not explicitly accommodate these characteristics. Designers must therefore rely on comprehensive laboratory testing and may need to adopt stricter acceptance criteria or higher test‑result thresholds for aggregate toughness, shear strength, and frost resistance.</p>
+<p>The method used to break the source concrete strongly influences the quality of the RCA. Breaking processes that generate an excess of fines produce many small fragments that are difficult to recover, reducing usable aggregate yield and compromising the gradation needed for a sound mix. Selecting appropriate crushing equipment—such as impact crushers that can handle larger pieces and produce a coarser, more desirable gradation—helps maintain higher product yields and supports efficient construction. When these production controls are in place, up to thirty percent coarse reclaimed asphalt pavement can be incorporated into new concrete mixes without any apparent adverse effect on pavement performance or durability.</p>
+<p>Overall, when RCA is sourced from high‑quality concrete and the appropriate processing, design, and construction measures are applied—including limiting the coarse size to 0.75 inches (19 mm) to prevent recurrent D‑cracking, controlling fines content, pre‑wetting stockpiles, and using suitable admixtures—it can reduce material costs, shorten construction time, and provide environmental benefits while delivering pavement performance that meets or exceeds that of traditional aggregates. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–373)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li>
+<li><a href="rca-production-operations.html">RCA Production Operations</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

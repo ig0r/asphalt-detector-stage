@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html" class="active" aria-current="page">Sample</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><span class="crumb-sep">›</span><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><span class="crumb-sep">›</span><span class="crumb-current">Sample</span></nav>
+<article><h1>Sample</h1>
+<div class="meta"><div class="part-of">Part of: <a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a> <span class="edge edge-taxonomic" title="Sample is a topic under LTPP Sampling and Laboratory Specimen Preparation.">is-subtopic-of</span></div><div class="edge-reading">Sample is a topic under LTPP Sampling and Laboratory Specimen Preparation.</div><div>Created 2026-11-25 · Updated 2026-12-02</div></div>
+<p>The Sample procedure is a systematic method for extracting, storing, and testing asphaltic‑concrete cores (and comparable unbound granular layers) to quantify both geometric and mechanical characteristics that govern pavement structural capacity and functional condition [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. By obtaining representative bulk or thin‑walled tube specimens from designated locations, preparing eight core specimens, and subjecting one subset to indirect‑tension testing in a dry state while the other undergoes vacuum‑saturation, freeze‑warm‑water conditioning and subsequent indirect‑tension testing, the method yields mean tensile‑strength values, standard deviations, and coefficients of variation for each condition, complemented by deformation‑versus‑time measurements, resilient‑modulus, and compaction quality indicators [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The technique is limited to homogeneous layers free of open or interconnecting voids and with water absorption below roughly two percent, and it applies to both virgin and recycled asphalt‑aggregate mixtures as well as to unbound granular base, subbase, and subgrade soils that meet specified gradation and plasticity criteria [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Sample”</strong> also include the following subtopics: <a href="undisturbed-sample.html">Undisturbed Sample</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 192" width="242" height="192" role="group" aria-label="Concept map: Sample and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="40">Sample</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="undisturbed-sample" data-desc="An undisturbed sample is a 71‑mm‑diameter thin‑walled tube specimen extracted from a cohesive, non‑organic subgrade classified as Material Type 2. Provided the core is at least twice the tube…"><title>An undisturbed sample is a 71‑mm‑diameter thin‑walled tube specimen extracted from a cohesive, non‑organic subgrade classified as Material Type 2. Provided the core is at least twice the tube…</title><a href="undisturbed-sample.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="152">Undisturbed Sample</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>The Sample procedure utilizes <a href="undisturbed-sample.html">Undisturbed Sample</a> extraction to obtain intact 71‑mm‑diameter thin‑walled tube specimens from cohesive, non‑organic subgrade soils for determining in‑place density, natural moisture content, and strength parameters. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] This specialized approach ensures laboratory results faithfully represent field conditions by maintaining specimen stability during handling and providing the necessary geometric and mechanical inputs for the broader systematic method. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-investigation-objectives">Purpose and investigation objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#field-measurements-and-testing">Field measurements and testing</a></li><li><a href="#sampling-and-laboratory-investigation">Sampling and laboratory investigation</a></li><li><a href="#structural-and-functional-performance">Structural and functional performance</a></li><li><a href="#findings-confidence-and-next-actions">Findings, confidence, and next actions</a></li><li><a href="#reference-tables">Reference tables</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="undisturbed-sample.html">Undisturbed Sample</a></div></details>
+<h2 id="purpose-and-investigation-objectives">Purpose and investigation objectives</h2>
+<p>The Sample procedure evaluates the condition of asphaltic concrete cores, focusing on the thickness of each individual layer and the material’s tensile strength under both dry and moisture‑frozen (vacuum‑saturated, freeze‑warm soak) states. The investigation is intended to answer how thick each layer within the core is and what the tensile‑strength characteristics—mean values, variability, and coefficient of variation—are for the unconditioned and conditioned material. To accomplish this, eight test specimens are taken from each bulk sample; one subset is tested in the dry condition for indirect tension, while the other subset undergoes vacuum saturation, freeze, and warm‑water soaking before indirect‑tension testing. Numerical indices of tensile‑strength properties are then computed from the test data for both the dry and conditioned subsets. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The figure below shows an asphalt specimen with extensometers mounted, which are used to measure the tensile strength during testing.</p>
+<!-- concept-compliance:begin fig=b78b054b n=1 -->
+<figure class="cmp-figure" id="cmp-sample-1">
+<img src="assets/sample/b78b054bc71fc7dec68203f89aad774e31b7c84a56fdc471c6d2c58fb0debb9e.jpg" alt="Cylindrical asphalt concrete specimen with two mechanical extensometers mounted on opposite sides for measuring deformation.">
+<figcaption>Asphalt specimen with extensometers mounted [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image displays a cylindrical asphalt concrete core specimen mounted between two mechanical testing fixtures.</p>
+<p><small>[1] — App. B (pp. 100–299)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Sample is appropriate for any asphaltic concrete pavement in which a homogeneous portion of one or more layers can be obtained, as well as for unbound granular base, subbase, and subgrade soils—including treated subgrade that functions as a subbase. The procedure applies to layers that were produced with consistent material and placement practices, regardless of whether the layer is at the beginning, middle, or end of a test section, and it is not limited by particular distress types or site conditions other than the ability to collect a representative specimen. Acceptable sample forms include cores, blocks, chunks, pieces, bulk material, thin‑walled tubes, or jar samples taken from 305‑mm (12‑inch) diameter coreholes, test pits, or any other locations specified by the sampling plan for the LTPP section. Both virgin and recycled asphalt‑aggregate mixtures may be examined, and the extracted asphalt cement from individual layers of a core or block can be tested whether the specimen is compacted or uncompacted. The method therefore accommodates any homogeneous pavement layer—whether asphaltic concrete or unbound granular material—provided the sampling plan calls for the appropriate bulk or thin‑walled tube specimen. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates an asphalt specimen with gauge points mounted.</p>
+<!-- concept-compliance:begin fig=1e9b2d16 n=2 -->
+<figure class="cmp-figure" id="cmp-sample-2">
+<img src="assets/sample/1e9b2d164a82423d598d6e3e2491d44eb6533ce550af77649f6bffc8f94fcfc6.jpg" alt="Asphalt specimen with gauge points mounted">
+<figcaption>Asphalt specimen with gauge points mounted [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The figure shows a cylindrical asphalt concrete specimen with four small, metallic gauge points affixed to its top surface. The gauge points are arranged in a square pattern near the center of the specimen face. This figure illustrates the preparation step where gauge points are mounted to the specimen face using epoxy, which is a requirement for the Sample procedure to measure deformation.</p>
+<p><small>[1] — App. B (pp. 194–299)</small></p>
+<p>The Sample procedure for extracting, storing, testing, and analyzing asphaltic concrete cores is constrained by several material and specimen conditions. It cannot be applied when a core contains open or interconnecting voids or when it absorbs more than two percent water by volume, as such moisture levels exceed the limits defined in the LTPP Protocol P02. The method also requires that the coarse‑aggregate content be limited to approximately five percent of material that passes the 1½‑inch sieve yet is retained on the No. 4 sieve; if this threshold is exceeded, the moisture‑density test must be performed using Method D instead of Method B, and any particles larger than 1½ inches must be excluded from testing. Furthermore, the protocol is restricted to unbound granular base, subbase, and untreated subgrade soils that satisfy specific gradation and plasticity criteria; materials retaining more than ten percent on the 37.5‑mm sieve are barred from testing and must be set aside for further direction, while treated or bound layers such as cement‑ or lime‑stabilized soils must be evaluated with a different protocol (e.g., Protocol P31). The availability of appropriate thin‑walled tube samples is also essential; when these are unavailable or unsuitable, bulk samples must be remolded for resilient‑modulus testing or an alternative investigative approach must be employed. In addition, the sampling protocol assumes that a bulk sample accurately represents the layer from which it was taken, but its usefulness is compromised if the material is not truly representative or if the quantity collected falls below the minimum amount prescribed by ASTM D2488‑00 Section 9.3. Under any of these circumstances—excessive moisture, inappropriate aggregate gradation, prohibited material types, lack of suitable tube specimens, mixing of layers, or insufficient sample size—a complementary or alternative investigation method must be used, and the deficiency should be documented in the report. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 86–299), App. D (p. 351)</small></p>
+<h2 id="field-measurements-and-testing">Field measurements and testing</h2>
+<p>Sample records deformation on each of the two sawn faces of the core in both horizontal and vertical directions, producing four deformation‑versus‑time traces per specimen. From each trace the peak deformation of each of the three loading cycles is extracted, providing the maximum strain in each axis and serving as the primary indicator of the core’s deformation response, which is used to assess tensile strength and layer behavior under cyclic loading. In the field Sample conducts a gradation test to determine the proportion of coarse aggregate passing the 1½‑in. sieve and retained on the No. 4 sieve; the result dictates whether Method B or Method D of the moisture‑density test is applied. The moisture‑density test then adds water in increments until the wet unit mass ceases to decrease, locating the optimum moisture content and yielding the dry density needed for compaction evaluation. Sample also employs nuclear density/moisture gauges to obtain in‑situ moisture content and density, which guide the recompaction of the specimen. A quick‑shear test is performed on the subgrade or base/subbase to assess shear strength. Resilient‑modulus testing is carried out on the core, with confining pressure, axial cyclic stress, and LVDT‑measured recoverable axial deformation recorded for each of the last five load cycles; the test also notes whether the core reaches the 5 % vertical permanent‑strain threshold during preconditioning. Field measurements of specimen geometry, weight, and distance from the subgrade top are taken to calculate area, volume, and density for each layer. Together these field tests, measurements, and nondestructive methods provide quantitative indicators of layer thickness, tensile strength, elastic stiffness, permanent‑strain behavior, and compaction quality. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the typical indirect tensile test used to evaluate the core&rsquo;s tensile strength.</p>
+<!-- concept-compliance:begin fig=2c546327 n=3 -->
+<figure class="cmp-figure" id="cmp-sample-3">
+<img src="assets/sample/2c54632741d7278ad2302d1aa3dfa0c11b6c467aaff91dafa9c72b7e2cb3bd85.jpg" alt="Typical indirect tensile test" aria-describedby="cmp-sample-3-ld">
+<figcaption>Typical indirect tensile test [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-sample-3-ld" hidden>
+<p>A line chart plotting Load and Deformation against Time in seconds. The horizontal axis represents Time (sec) ranging from 50 to 54. The vertical axis represents the magnitude of Load and Deformation.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A line chart plotting Load and Deformation against Time in seconds. The horizontal axis represents Time (sec) ranging from 50 to 54. The vertical axis represents the magnitude of Load and Deformation.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a load versus deformation plot for indirect tensile strength testing. The graph plots two curves against time, showing the progression of load and deformation until specimen failure occurs.</p>
+<p><small>[1] — App. B (pp. 148–321)</small></p>
+<h2 id="sampling-and-laboratory-investigation">Sampling and laboratory investigation</h2>
+<p>The sampling plan requires that a separate bulk sample be obtained from every unbound granular base or subbase layer and that an undisturbed sample be taken from the subgrade. For the base and subbase, the material is removed from 12‑inch (305 mm) diameter boreholes or equivalent test pits; for the subgrade, thin‑walled tube samples are recovered from 6‑inch (152 mm) diameter boreholes. Each layer is treated as a homogeneous unit and material from one layer is never combined with that from another. Sampling locations are fixed at the start of the test section, at the end of the test section, and at one or more points within the section; the samples from these three positions are labeled with distinct laboratory test numbers to keep the results separate. The depth of each sample corresponds to the thickness of the layer as recorded in the field exploration logs—thin‑walled tubes capture the upper 1.5 m of subgrade, while bulk samples represent the upper 305 mm of the subgrade or the full thickness of the base or subbase layer. The amount of material collected for each bulk sample must be enough to produce the required number of test specimens, and the overall frequency of sampling follows the schedule defined in the LTPP sampling plan for the particular test section. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 263–299)</small></p>
+<p>Sample shall prepare eight core specimens, using two to establish the vacuum‑saturation technique and dividing the remaining six into two groups of three. One group is tested in the dry condition by an indirect tension test to obtain baseline tensile strength, while the other group is vacuum‑saturated, subjected to freeze‑and‑warm‑water soaking cycles, and then tested in indirect tension to assess tensile strength after moisture‑freeze conditioning; the results are expressed as mean, standard deviation and coefficient of variation, providing a statistical measure of resistance to tensile failure under both dry and moisture‑induced deterioration mechanisms. In parallel, extracted asphalt cement is subjected to two viscosity measurements. A kinematic viscosity test at 275 °F (135 °C) is performed in accordance with AASHTO T201‑90, measuring the time required for a fixed volume to flow through a calibrated capillary and yielding a centistoke value that reflects the binder’s flow resistance at service‑heat temperatures. An absolute viscosity test at 140 °F (63 °C) follows AASHTO T202‑90, drawing the liquid through a capillary under vacuum to produce a poise value that characterizes temperature‑sensitive deformation resistance; together these viscosities indicate how the binder will behave across the temperature range and signal susceptibility to stiffening or softening. The unbound granular base or subbase material from the cores is evaluated by a gradation test that combines dry sieving per AASHTO T27‑88I with the washed‑sieve procedure of AASHTO T11‑85, determining the particle‑size distribution and the proportion finer than the No. 200 (0.075 mm) sieve, an indicator of excessive fines or aggregate degradation, while complementary Atterberg Limits testing provides the plasticity characteristics needed to classify the material. A moisture‑density test is conducted on a core weighing approximately 20 lb in accordance with AASHTO T87‑86 and T180‑86; the test determines the optimum moisture content and maximum dry unit weight, confirming whether the asphaltic concrete has been compacted to the desired density and moisture condition. The selection of Method B or Method D depends on whether the percentage of coarse aggregate passing the 1½‑in (38‑mm) sieve is up to 5 % (Method B) or exceeds 5 % and is retained on the No. 4 (4.75‑mm) sieve (Method D), and a gradation check is performed beforehand to verify the coarse‑fraction content. Resilient‑modulus testing is performed on remolded specimens of unbound granular base, subbase and untreated subgrade soils using repeated‑load triaxial compression as specified in the P46 protocol; the test measures the recoverable axial strain under cyclic axial stresses and confining pressures, calculating the resilient modulus as the ratio of stress amplitude to strain amplitude, thereby assessing the stiffness and deformation response of the layer under traffic loading, including the effects of moisture and density. In addition, each core—whether recompacted or thin‑wall tube—is subjected to resilient‑modulus testing with a series of confining pressures and axial cyclic stresses, recording dimensions, moisture content, density, compaction weights, and noting whether the specimen reaches the 5 % total vertical permanent strain limit during pre‑conditioning. A quick‑shear test is also carried out on each layer to obtain shear‑strength information. Collectively these laboratory procedures evaluate tensile strength, moisture susceptibility, binder flow resistance, particle‑size distribution, plasticity, compaction quality, stiffness, deformation behavior, shear strength, and the potential for excessive permanent strain. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=d2b8117a src=fhwa-hrt-07-052::tab:4.9 -->
+<p>Table: Pre-Construction Testing program for SPS-5, Rehabilitation of Asphalt Concrete Pavements.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-sample-1-cap" tabindex="0"><table class="ct-table" id="ct-sample-1" aria-describedby="ct-sample-1-sum">
+<caption id="ct-sample-1-cap">Pre-Construction Testing program for SPS-5, Rehabilitation of Asphalt Concrete Pavements</caption>
+<thead>
+<tr><th id="ct-sample-1-h0-0" scope="col">Material Type, Test Designation</th><th id="ct-sample-1-h0-1" scope="col">LTPPProtocol</th><th id="ct-sample-1-h0-2" scope="col">Tests PerLayer</th></tr>
+</thead>
+<tbody>
+<tr><th id="ct-sample-1-h1-0" scope="row" colspan="3">I. Asphalt Concrete</th></tr>
+<tr><th id="ct-sample-1-h2-0" scope="row" colspan="3">a. Asphaltic Concrete</th></tr>
+<tr><th id="ct-sample-1-h3-0" scope="row">AC01. Core Examination and Thickness</th><td headers="ct-sample-1-h0-1 ct-sample-1-h3-0">P01</td><td headers="ct-sample-1-h0-2 ct-sample-1-h3-0">26</td></tr>
+<tr><th id="ct-sample-1-h4-0" scope="row">AC02. Bulk Specific Gravity</th><td headers="ct-sample-1-h0-1 ct-sample-1-h4-0">P02</td><td headers="ct-sample-1-h0-2 ct-sample-1-h4-0">9</td></tr>
+<tr><th id="ct-sample-1-h5-0" scope="row">AC03. Maximum Specific Gravity</th><td headers="ct-sample-1-h0-1 ct-sample-1-h5-0">P03</td><td headers="ct-sample-1-h0-2 ct-sample-1-h5-0">3</td></tr>
+<tr><th id="ct-sample-1-h6-0" scope="row">AC04. Asphalt Content (Extraction)</th><td headers="ct-sample-1-h0-1 ct-sample-1-h6-0">P04</td><td headers="ct-sample-1-h0-2 ct-sample-1-h6-0">3</td></tr>
+<tr><th id="ct-sample-1-h7-0" scope="row">AC07. Creep Compliance, Resilient Modulus, Indirect Tensile Strength</th><td headers="ct-sample-1-h0-1 ct-sample-1-h7-0">P07</td><td></td></tr>
+<tr><th id="ct-sample-1-h8-0" scope="row">AC08. Field Moisture Damage</th><td headers="ct-sample-1-h0-1 ct-sample-1-h8-0">P08</td><td headers="ct-sample-1-h0-2 ct-sample-1-h8-0">3</td></tr>
+<tr><th id="ct-sample-1-h9-0" scope="row" colspan="3">b. Extracted Aggregate</th></tr>
+<tr><th id="ct-sample-1-h10-0" scope="row">AG01. Specific Gravity of Coarse Aggregate</th><td headers="ct-sample-1-h0-1 ct-sample-1-h10-0">P11</td><td headers="ct-sample-1-h0-2 ct-sample-1-h10-0">3</td></tr>
+<tr><th id="ct-sample-1-h11-0" scope="row">AG02. Specific Gravity of Fine Aggregate</th><td headers="ct-sample-1-h0-1 ct-sample-1-h11-0">P12</td><td headers="ct-sample-1-h0-2 ct-sample-1-h11-0">3</td></tr>
+<tr><th id="ct-sample-1-h12-0" scope="row">AG04. Gradation of Aggregate</th><td headers="ct-sample-1-h0-1 ct-sample-1-h12-0">P14</td><td headers="ct-sample-1-h0-2 ct-sample-1-h12-0">3</td></tr>
+<tr><th id="ct-sample-1-h13-0" scope="row">AG05. NAA Test for Fine Aggregate Particle Shape</th><td headers="ct-sample-1-h0-1 ct-sample-1-h13-0">P14A</td><td headers="ct-sample-1-h0-2 ct-sample-1-h13-0">3</td></tr>
+<tr><th id="ct-sample-1-h14-0" scope="row">c. Asphalt Cement</th><td colspan="2"></td></tr>
+<tr><th id="ct-sample-1-h15-0" scope="row">AE01. Abson Recovery</th><td headers="ct-sample-1-h0-1 ct-sample-1-h15-0">P21</td><td headers="ct-sample-1-h0-2 ct-sample-1-h15-0">3</td></tr>
+<tr><th id="ct-sample-1-h16-0" scope="row">AE02. Penetration at 77°F (25°C), 115°F (46°C)</th><td headers="ct-sample-1-h0-1 ct-sample-1-h16-0">P22</td><td headers="ct-sample-1-h0-2 ct-sample-1-h16-0">3</td></tr>
+<tr><th id="ct-sample-1-h17-0" scope="row">AE03. Specific Gravity at 60°F (16°C)</th><td headers="ct-sample-1-h0-1 ct-sample-1-h17-0">P23</td><td headers="ct-sample-1-h0-2 ct-sample-1-h17-0">3</td></tr>
+<tr><th id="ct-sample-1-h18-0" scope="row">AE05. Viscosity at 140°F (60°C), 275°F (135°C)</th><td headers="ct-sample-1-h0-1 ct-sample-1-h18-0">P25</td><td headers="ct-sample-1-h0-2 ct-sample-1-h18-0">3</td></tr>
+<tr><th id="ct-sample-1-h19-0" scope="row">II. Bound (Treated) Base and Subbase</th><td colspan="2"></td></tr>
+<tr><th id="ct-sample-1-h20-0" scope="row">TB01. Type and Classification of Material and Treatment</th><td headers="ct-sample-1-h0-1 ct-sample-1-h20-0">P31</td><td headers="ct-sample-1-h0-2 ct-sample-1-h20-0">3</td></tr>
+<tr><th id="ct-sample-1-h21-0" scope="row">TB02. Compressive Strength</th><td headers="ct-sample-1-h0-1 ct-sample-1-h21-0">P32</td><td headers="ct-sample-1-h0-2 ct-sample-1-h21-0">3</td></tr>
+<tr><th id="ct-sample-1-h22-0" scope="row" colspan="3">III. Unbound Granular Base and Subbase</th></tr>
+<tr><th id="ct-sample-1-h23-0" scope="row">UG01. Particle Size Analysis</th><td headers="ct-sample-1-h0-1 ct-sample-1-h23-0">P41</td><td headers="ct-sample-1-h0-2 ct-sample-1-h23-0">3</td></tr>
+<tr><th id="ct-sample-1-h24-0" scope="row">UG02. Sieve Analysis (washed)</th><td headers="ct-sample-1-h0-1 ct-sample-1-h24-0">P41</td><td headers="ct-sample-1-h0-2 ct-sample-1-h24-0">3</td></tr>
+<tr><th id="ct-sample-1-h25-0" scope="row">UG04. Atterberg Limits</th><td headers="ct-sample-1-h0-1 ct-sample-1-h25-0">P43</td><td headers="ct-sample-1-h0-2 ct-sample-1-h25-0">3</td></tr>
+<tr><th id="ct-sample-1-h26-0" scope="row">UG05. Moisture-Density Relations</th><td headers="ct-sample-1-h0-1 ct-sample-1-h26-0">P44</td><td headers="ct-sample-1-h0-2 ct-sample-1-h26-0">3</td></tr>
+<tr><th id="ct-sample-1-h27-0" scope="row">UG07. Resilient Modulus (at in situ density, moisture)</th><td headers="ct-sample-1-h0-1 ct-sample-1-h27-0">P46</td><td headers="ct-sample-1-h0-2 ct-sample-1-h27-0">3</td></tr>
+<tr><th id="ct-sample-1-h28-0" scope="row">UG08. Classification</th><td headers="ct-sample-1-h0-1 ct-sample-1-h28-0">P47</td><td headers="ct-sample-1-h0-2 ct-sample-1-h28-0">3</td></tr>
+<tr><th id="ct-sample-1-h29-0" scope="row">UG09. Permeability</th><td headers="ct-sample-1-h0-1 ct-sample-1-h29-0">P48</td><td headers="ct-sample-1-h0-2 ct-sample-1-h29-0">3</td></tr>
+<tr><th id="ct-sample-1-h30-0" scope="row">UG10. Natural Moisture Content</th><td headers="ct-sample-1-h0-1 ct-sample-1-h30-0">P49</td><td headers="ct-sample-1-h0-2 ct-sample-1-h30-0">3</td></tr>
+<tr><th id="ct-sample-1-h31-0" scope="row" colspan="3">IV. Subgrade</th></tr>
+<tr><th id="ct-sample-1-h32-0" scope="row">SS01. Sieve Analysis</th><td headers="ct-sample-1-h0-1 ct-sample-1-h32-0">P51</td><td headers="ct-sample-1-h0-2 ct-sample-1-h32-0">3</td></tr>
+<tr><th id="ct-sample-1-h33-0" scope="row">SS02. Hydrometer to 0.001 mm (0.04 mils)</th><td headers="ct-sample-1-h0-1 ct-sample-1-h33-0">P42</td><td headers="ct-sample-1-h0-2 ct-sample-1-h33-0">3</td></tr>
+<tr><th id="ct-sample-1-h34-0" scope="row">SS03. Atterberg Limits</th><td headers="ct-sample-1-h0-1 ct-sample-1-h34-0">P43</td><td headers="ct-sample-1-h0-2 ct-sample-1-h34-0">3</td></tr>
+<tr><th id="ct-sample-1-h35-0" scope="row">SS04. Classification</th><td headers="ct-sample-1-h0-1 ct-sample-1-h35-0">P52</td><td headers="ct-sample-1-h0-2 ct-sample-1-h35-0">3</td></tr>
+<tr><th id="ct-sample-1-h36-0" scope="row">SS05. Moisture-Density Relations</th><td headers="ct-sample-1-h0-1 ct-sample-1-h36-0">P55</td><td headers="ct-sample-1-h0-2 ct-sample-1-h36-0">3</td></tr>
+<tr><th id="ct-sample-1-h37-0" scope="row">SS07. Resilient Modulus (at in situ density, moisture)</th><td headers="ct-sample-1-h0-1 ct-sample-1-h37-0">P46</td><td headers="ct-sample-1-h0-2 ct-sample-1-h37-0">3</td></tr>
+<tr><th id="ct-sample-1-h38-0" scope="row">SS08. Unit Weight</th><td headers="ct-sample-1-h0-1 ct-sample-1-h38-0">P56</td><td headers="ct-sample-1-h0-2 ct-sample-1-h38-0">3</td></tr>
+<tr><th id="ct-sample-1-h39-0" scope="row">SS09. Natural Moisture Content</th><td headers="ct-sample-1-h0-1 ct-sample-1-h39-0">P49</td><td headers="ct-sample-1-h0-2 ct-sample-1-h39-0">3</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-sample-1-sum">Rows list Material Type, Test Designation; columns give LTPPProtocol, Tests PerLayer.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.9.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — App. B (pp. 100–321)</small></p>
+<!-- formulas-check:begin fhwa-hrt-07-052::f:90b63589c6f7 x sample -->
+
+<p>The guide provides the following equation to calculate the percentage of material finer than a No. 200 sieve:</p>
+<!-- gaps: d8bf4c3c1e234ae3 -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-90b63589c6f7 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-90b63589c6f7" role="region" aria-label="Formula 1" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="A = \left[ \left( B - C \right) / B \right] \times 100"><mrow><mi>A</mi><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>B</mi><mo>&#x02212;</mo><mi>C</mi><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002F;</mo><mi>B</mi><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x000D7;</mo><mn>100</mn></mrow></math></div>
+<p>This formula calculates the percentage of material finer than a No. 200 sieve by washing. It uses the original dry weight of the test sample and the dry weight of the sample after washing. As the original dry weight increases, the result rises. As the dry weight after washing increases, the result falls.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-2" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-2">Symbols: Percentage of material finer than no. 200 sieve by washing ([1] p. 260)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="A"><mrow><mi>A</mi></mrow></math></td><td>percentage of material finer than a No.</td><td>not stated near this formula</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="B"><mrow><mi>B</mi></mrow></math></td><td>original dry weight of test sample, as determined in Section 7.2 of this protocol,</td><td>not stated near this formula</td><td>input</td><td></td><!-- gaps: 503bc27fb3e73f89 --></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="C"><mrow><mi>C</mi></mrow></math></td><td>dry weight of test sample after washing, as determined in Section 7.5 of this protocol.</td><td>not stated near this formula</td><td>input</td><td></td><!-- gaps: 38aa6899ada56788 --></tr>
+</table></div>
+
+<p><small>[1] — p. 260; PDF p. 268</small></p>
+<p>See also:</p>
+<ul>
+<li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html#eq-fhwa-hrt-07-052-90b63589c6f7">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li>
+<li><a href="sieve-analysis-of-subgrade-soils.html#eq-fhwa-hrt-07-052-90b63589c6f7">Sieve Analysis of Subgrade Soils</a></li>
+<li><a href="subgrade-soil.html#eq-fhwa-hrt-07-052-90b63589c6f7">Subgrade Soil</a></li>
+</ul>
+<details class="fc-calc"><summary>Calculator: Percentage of material finer than no. 200 sieve by washing ([1] p. 260)</summary><iframe src="_apps/fhwa-hrt-07-052-90b63589c6f7.html" title="Calculator: Percentage of material finer than no. 200 sieve by washing ([1] p. 260)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-90b63589c6f7.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<h2 id="structural-and-functional-performance">Structural and functional performance</h2>
+<p>The Sample procedure must quantify both the geometric and mechanical characteristics that govern pavement structural capacity and functional condition. First, the thickness of each individual layer—whether granular base, subbase, or other unbound material—is obtained from field exploration documentation such as borehole or test‑pit logs, establishing the pavement’s geometric configuration. Second, the stiffness of each unbound layer is characterized by its resilient modulus, which is derived from repeated‑load triaxial compression tests on specimens and expressed as the ratio of cyclic stress to recovered strain. In parallel, the core itself is instrumented on its two sawn faces to record horizontal and vertical movements, producing four deformation‑versus‑time histories. From each of the three loading cycles, the peak horizontal and vertical deformations are extracted, providing the deformation metrics needed to assess the core’s structural response. Together, the layer‑thickness data, resilient‑modulus values, and peak deformation measurements supply the necessary information on bearing strength, material stiffness, and deformation behavior for evaluating overall pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the theoretical determination of maximum and minimum load and deformation.</p>
+<!-- concept-compliance:begin fig=93dc7e18 n=4 -->
+<figure class="cmp-figure" id="cmp-sample-4">
+<img src="assets/sample/93dc7e18b4e2aa39e0a7f4f0fffbd225b49233648001f919480777b615086c58.jpg" alt="Graph showing load/deformation hysteresis loop and time history of sample data points during a loading cycle." aria-describedby="cmp-sample-4-ld">
+<figcaption>Theoretical determination of maximum/minimum load and deformation [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-sample-4-ld" hidden>
+<p>The figure displays a schematic diagram illustrating the theoretical determination of maximum and minimum load and deformation during a cycle. The horizontal axis represents LOAD/DEFORMATION, and the vertical axis represents TIME in seconds. The diagram is marked as NOT TO SCALE.</p>
+<p>On the left side, a hysteresis loop is shown. The curve starts at Cycle Initiation, moves along a path labeled LOADING to a peak labeled MAXIMUM DEFORMATION, and returns along a path labeled UNLOADING. On the right side, a vertical strip labeled SAMPLE DATA POINTS shows a dense series of data points. This strip spans from Cycle Initiation to the End of Cycle. A specific section of these points, corresponding to the last 75% of the cycle, is indicated by arrows and labeled DATA USED TO ESTABLISH MIN LOAD/DEFORMATION. The time axis is broken, showing a range from approximately 0.25 seconds to approximately 1.00 seconds, with a time interval delta T* indicated.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The figure displays a schematic diagram illustrating the theoretical determination of maximum and minimum load and deformation during a cycle. The horizontal axis represents LOAD/DEFORMATION, and the vertical axis represents TIME in seconds. The diagram is marked as NOT TO SCALE.</p>
+<p>On the left side, a hysteresis loop is shown. The curve starts at Cycle Initiation, moves along a path labeled LOADING to a peak labeled MAXIMUM DEFORMATION, and returns along a path labeled UNLOADING. On the right side, a vertical strip labeled SAMPLE DATA POINTS shows a dense series of data points. This strip spans from Cycle Initiation to the End of Cycle. A specific section of these points, corresponding to the last 75% of the cycle, is indicated by arrows and labeled DATA USED TO ESTABLISH MIN LOAD/DEFORMATION. The time axis is broken, showing a range from approximately 0.25 seconds to approximately 1.00 seconds, with a time interval delta T* indicated.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a load/deformation curve with distinct loading and unloading phases, where the peak is identified as the maximum deformation. The right side of the graph shows sample data points plotted against time, highlighting a specific interval used to establish the minimum load and deformation.</p>
+<p><small>[1] — App. B (pp. 148–299)</small></p>
+<h2 id="findings-confidence-and-next-actions">Findings, confidence, and next actions</h2>
+<p>The sampling and testing protocol permits the investigator to confirm the existence and approximate thickness of each homogeneous pavement layer by extracting cores from the approach, middle, and leave ends of the test section, assigning distinct laboratory test numbers to track spatial differences, and analysing the bulk material from each layer with gradation curves and Atterberg‑Limits classification. When the core is free of open or interconnecting voids and its water absorption does not exceed roughly two percent by volume, the method can also be used to determine the individual layer thicknesses. The same bulk cores, once assembled (even from multiple bags) and deemed representative of the originating layer, serve as the basis for indirect‑tension testing in both a dry state and after vacuum‑saturation followed by freeze‑warm‑water conditioning; from the eight specimens required per bulk sample, mean tensile‑strength values, standard deviations and coefficients of variation are calculated for each condition, allowing an assessment of tensile‑strength characteristics and, by inference, deformation behaviour for that layer. Nevertheless, several limitations introduce uncertainty. Samples that contain open or interconnecting voids or that absorb more than about two percent water are outside the method’s applicability, creating a key source of doubt about thickness determinations. Only three cores are tested for each condition, which restricts the statistical confidence of the tensile‑strength indices. The approach assumes each layer to be homogeneous and relies on the representativeness of the selected cores; any within‑layer variability or conditions beyond the sampled locations may not be captured. The reliability of layer identification depends on keeping bulk samples from different layers separate, on accurate moisture‑content adjustments, and on adherence to required test‑sample weights and washing efficiency; deviations are recorded as comment codes and further diminish confidence. Finally, if the combined bulk sample falls below the minimum quantity prescribed by ASTM D2488‑00, a comment code must be noted, adding additional uncertainty to the inferred tensile‑strength and deformation properties. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 86–267), App. D (p. 351)</small></p>
+<!-- concept-tabular:begin section=reference-tables -->
+
+<h2 id="reference-tables">Reference tables</h2>
+<!-- concept-tabular:begin key=33864a75 src=fhwa-hrt-07-052::tab:4.13 -->
+<p>Table: Pre-Construction Testing Program for SPS-7, Bonded Portland Cement Concrete Overlays. It relates to the section <a href="#sampling-and-laboratory-investigation">Sampling and laboratory investigation</a>.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-sample-2-cap" tabindex="0"><table class="ct-table" id="ct-sample-2">
+<caption id="ct-sample-2-cap">Pre-Construction Testing Program for SPS-7, Bonded Portland Cement Concrete Overlays</caption>
+<thead>
+<tr><th scope="col">Material Type, Test Designation</th><th scope="col">LTPPProtocol</th><th scope="col">Tests PerLayer</th></tr>
+</thead>
+<tbody>
+<tr><td colspan="3">I. Bound (Treated) Base and Subbase</td></tr>
+<tr><td>TB01. Type and Classification of Material and Treatment</td><td>P31</td><td>3</td></tr>
+<tr><td>TB02. Compressive Strength</td><td>P32</td><td>3</td></tr>
+<tr><td colspan="2">II. Unbound Granular Base and Subbase</td><td></td></tr>
+<tr><td>UG01.Particle Size Analysis</td><td>P41</td><td>3</td></tr>
+<tr><td>UG02. Sieve Analysis (washed)</td><td>P41</td><td>3</td></tr>
+<tr><td>UG04. Atterberg Limits</td><td>P43</td><td>3</td></tr>
+<tr><td>UG05. Moisture-Density Relations</td><td>P44</td><td>3</td></tr>
+<tr><td>UG07. Resilient Modulus (at in situ density, moisture)</td><td>P46</td><td>3</td></tr>
+<tr><td>UG08. Classification</td><td>P47</td><td>3</td></tr>
+<tr><td>UG09. Permeability</td><td>P48</td><td>3</td></tr>
+<tr><td>UG10. Natural Moisture Content</td><td>P49</td><td>3</td></tr>
+<tr><td>III. Subgrade</td><td></td><td></td></tr>
+<tr><td>SS01. Sieve Analysis</td><td>P51</td><td>3</td></tr>
+<tr><td>SS02. Hydrometer to 0.001 mm (0.04 mils)</td><td>P42</td><td>3</td></tr>
+<tr><td>SS03. Atterberg Limits</td><td>P43</td><td>3</td></tr>
+<tr><td>SS04. Classification</td><td>P52</td><td>6</td></tr>
+<tr><td>SS05. Moisture-Density Relations</td><td>P55</td><td>3</td></tr>
+<tr><td>SS07. Resilient Modulus (at in situ density, moisture)</td><td>P46</td><td>3</td></tr>
+<tr><td>SS08. Unit Weight</td><td>P56</td><td>6</td></tr>
+<tr><td>SS09. Natural Moisture Content</td><td>P49</td><td>3</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.13.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<!-- concept-tabular:begin key=fd46cc7f src=fhwa-hrt-07-052::tab:4.10 -->
+<p>Table: Post-Construction Testing program for SPS-5, Rehabilitation of Asphalt Concrete Pavements. It relates to the section <a href="#sampling-and-laboratory-investigation">Sampling and laboratory investigation</a>.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-sample-3-cap" tabindex="0"><table class="ct-table" id="ct-sample-3">
+<caption id="ct-sample-3-cap">Post-Construction Testing program for SPS-5, Rehabilitation of Asphalt Concrete Pavements</caption>
+<thead>
+<tr><th scope="col">Material Type, Test Designation</th><th scope="col">LTPPProtocol</th><th scope="col">Tests PerLayer</th></tr>
+</thead>
+<tbody>
+<tr><td colspan="3">I. Asphalt Concrete</td></tr>
+<tr><td colspan="2">a. Asphaltic Concrete</td><td></td></tr>
+<tr><td>AC01. Core Examination and Thickness</td><td>P01</td><td>40</td></tr>
+<tr><td>AC02. Bulk Specific Gravity</td><td>P02</td><td>40</td></tr>
+<tr><td>AC03. Maximum Specific Gravity</td><td>P03</td><td>6</td></tr>
+<tr><td>AC04. Asphalt Content (Extraction)</td><td>P04</td><td>6</td></tr>
+<tr><td>AC05. Moisture Susceptibility</td><td>P05</td><td>6</td></tr>
+<tr><td>AC07. Creep Compliance, Resilient Modulus, Indirect Tensile Strength</td><td>P07</td><td>6</td></tr>
+<tr><td colspan="3">b. Extracted Aggregate</td></tr>
+<tr><td>AG01. Specific Gravity of Coarse Aggregate</td><td>P11</td><td>3</td></tr>
+<tr><td>AG02. Specific Gravity of Fine Aggregate</td><td>P12</td><td>3</td></tr>
+<tr><td>AG04. Gradation of Aggregate</td><td>P14</td><td>3</td></tr>
+<tr><td>AG05. NAA Test for Fine Aggregate Particle Shape</td><td>P14A</td><td>3</td></tr>
+<tr><td>c. Asphalt Cement</td><td></td><td></td></tr>
+<tr><td>AE01. Abson Recovery</td><td>P21</td><td>3</td></tr>
+<tr><td>AE02. Penetration at 77°F (25°C), 115°F (46°C)</td><td>P22</td><td>3</td></tr>
+<tr><td>AE03. Specific Gravity at 60°F (16°C)</td><td>P23</td><td>3</td></tr>
+<tr><td>AE05. Viscosity at 140°F (60°C), 275°F (135°C)</td><td>P25</td><td>3</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.10.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<!-- concept-tabular:end section=reference-tables -->
+
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="undisturbed-sample.html">Undisturbed Sample</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<style>
+/* FR-MH-21.2: formula-block display math (md->html reverse builder; per-page inject) */
+div.fc-math { overflow-x: auto; margin: 1rem 0; }
+
+/* FR-MH-21.12(a): formula-block calculator disclosure (md->html reverse builder; per-page inject) */
+details.fc-calc { margin: 1rem 0; }
+details.fc-calc > summary { cursor: pointer; }
+details.fc-calc iframe { display: block; box-sizing: content-box; width: calc(100% - 2px);
+  height: 28rem; margin-top: .5rem; border: 1px solid var(--border); }
+</style>
+<script>
+window.addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "fc-calc-height") return;
+  var frames = document.querySelectorAll("details.fc-calc iframe");
+  for (var i = 0; i < frames.length; i++) {
+    if (frames[i].contentWindow === e.source) frames[i].style.height = e.data.height + "px";
+  }
+});
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

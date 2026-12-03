@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavement Test Section</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html" class="active" aria-current="page">Pavement Test Section</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><span class="crumb-sep">›</span><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><span class="crumb-sep">›</span><span class="crumb-current">Pavement Test Section</span></nav>
+<article><h1>Pavement Test Section</h1>
+<div class="meta"><div class="part-of">Part of: <a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a> <span class="edge edge-taxonomic" title="Pavement Test Section is a topic under LTPP Data, Identification and Layer Coding.">is-subtopic-of</span></div><div class="edge-reading">Pavement Test Section is a topic under LTPP Data, Identification and Layer Coding.</div><div>Created 2026-11-25 · Updated 2026-12-02</div></div>
+<p>A Pavement Test Section is a defensible, sequential description of a pavement’s layered system—from the subgrade up through the surface—recorded on Forms L05A and L05B to link each layer’s two‑digit number with its thickness and material code. Its purpose is to verify that the as‑built layer order, thicknesses, and material classifications conform to design specifications and to the adjacent GPS reference section by reconciling inventory, construction, laboratory, and field data such as core measurements, falling‑weight‑deflectometer and profilometer surveys, and to flag any unresolved conflicts with special codes. By integrating visual core observations, laboratory gradation and Atterberg‑limit tests, and nondestructive performance measurements, the test section provides the essential data set for assessing both structural capacity and functional condition of the pavement segment [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Pavement Test Section”</strong> also include the following subtopics: <a href="form-l05b-analysis.html">Form L05B Analysis</a>, <a href="layer-thickness.html">Layer Thickness</a>, and <a href="project-layer-code.html">Project Layer Code</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 534 192" width="534" height="192" role="group" aria-label="Concept map: Pavement Test Section and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="162" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="267" y="40">Pavement Test Section</tspan></text></g>
+    <path class="hd-edge" d="M267 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M267 64 V 96 H 267 V 128"/>
+    <path class="hd-edge" d="M267 64 V 96 H 443 V 128"/>
+    <g class="hd-child" data-slug="form-l05b-analysis" data-desc="Form L05B Analysis is a systematic procedure used to document the as‑built pavement stack of each LTPP test section, identifying every surface, overlay, base, sub‑base, subgrade and embankment layer…"><title>Form L05B Analysis is a systematic procedure used to document the as‑built pavement stack of each LTPP test section, identifying every surface, overlay, base, sub‑base, subgrade and embankment layer…</title><a href="form-l05b-analysis.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="152">Form L05B Analysis</tspan></text></a></g>
+    <g class="hd-child" data-slug="layer-thickness" data-desc="Layer Thickness is the systematic measurement and validation of the actual depth of every identified pavement component—such as asphalt or concrete surfaces, granular base and sub‑base layers, and…"><title>Layer Thickness is the systematic measurement and validation of the actual depth of every identified pavement component—such as asphalt or concrete surfaces, granular base and sub‑base layers, and…</title><a href="layer-thickness.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="152">Layer Thickness</tspan></text></a></g>
+    <g class="hd-child" data-slug="project-layer-code" data-desc="The Project Layer Code is a mandatory, single‑character alphabetic identifier used in Statewide Pavement Study (SPS) projects to uniquely label each distinct pavement material layer, beginning with…"><title>The Project Layer Code is a mandatory, single‑character alphabetic identifier used in Statewide Pavement Study (SPS) projects to uniquely label each distinct pavement material layer, beginning with…</title><a href="project-layer-code.html"><rect x="368" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="443" y="152">Project Layer Code</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="form-l05b-analysis.html">Form L05B Analysis</a> documents the as-built pavement stack by reconciling field observations and laboratory results to assign material codes and thicknesses. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] <a href="layer-thickness.html">Layer Thickness</a> validates these depths against design tolerances using core data and nondestructive surveys to ensure uniformity. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] <a href="project-layer-code.html">Project Layer Code</a> provides the mandatory alphabetic identifier that links these material-characterization results to the correct layer across all test sections. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-investigation-objectives">Purpose and investigation objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#existing-information-and-records">Existing information and records</a></li><li><a href="#field-measurements-and-testing">Field measurements and testing</a></li><li><a href="#sampling-and-laboratory-investigation">Sampling and laboratory investigation</a></li><li><a href="#structural-and-functional-performance">Structural and functional performance</a></li><li><a href="#data-interpretation-and-diagnosis">Data interpretation and diagnosis</a></li><li><a href="#findings-confidence-and-next-actions">Findings, confidence, and next actions</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (3)</summary><div class="subconcepts-body"><a href="form-l05b-analysis.html">Form L05B Analysis</a> · <a href="layer-thickness.html">Layer Thickness</a> · <a href="project-layer-code.html">Project Layer Code</a></div></details>
+<h2 id="purpose-and-investigation-objectives">Purpose and investigation objectives</h2>
+<p>The Pavement Test Section investigation is directed at the condition of the pavement’s complete layered system—from the subgrade through the subbase and base to the surface—by confirming that the sequence, thicknesses, and material classifications of each layer are present and conform to the design and to the adjacent GPS reference section. The study must determine whether any layer is absent, whether each layer’s thickness falls within acceptable tolerances or exhibits excessive variation, and whether the material codes derived from laboratory testing and inventory records are consistent along the length of the section and with the GPS test‑section. To answer these questions the analyst reviews inventory data, construction records, laboratory results, and field measurements such as falling‑weight‑deflectometer and profilometer profiles, applying the prescribed procedures to resolve any coding conflicts and, when necessary, documenting unresolved discrepancies with a special code. In addition, the investigation compares the measured thicknesses and material types obtained from the SPS‑3 and SPS‑4 cores and auger samples to the GPS test‑section layering to assess whether the as‑built structure matches the reference, identifies any significant variations, and seeks explanations for those differences in construction logs, material source documentation, or other state records, while using the FWD and profilometer data to gauge overall homogeneity of the project. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=2ae28bf3 src=fhwa-hrt-07-052::tab:p578#1 -->
+<p>The table below presents inventory data for a pavement test section, listing layer numbers, descriptions, thicknesses, material codes, and material types.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-pavement-test-section-1-cap" tabindex="0"><table class="ct-table" id="ct-pavement-test-section-1" aria-describedby="ct-pavement-test-section-1-sum">
+<caption id="ct-pavement-test-section-1-cap">Inventory Data for Second Example Consistency Check</caption>
+<thead>
+<tr><th id="ct-pavement-test-section-1-h0-0" scope="col" rowspan="2">LayerNo.</th><th id="ct-pavement-test-section-1-h0-1" scope="col" rowspan="2">LayerDescription</th><th id="ct-pavement-test-section-1-h0-2" scope="col" colspan="2">Layer Material</th><th id="ct-pavement-test-section-1-h0-4" scope="col" rowspan="2">MaterialDescription</th></tr>
+<tr><th id="ct-pavement-test-section-1-h1-2" scope="col">Thickness, inches (mm)</th><th id="ct-pavement-test-section-1-h1-3" scope="col">Code</th></tr>
+</thead>
+<tbody>
+<tr><td headers="ct-pavement-test-section-1-h0-0">1</td><td headers="ct-pavement-test-section-1-h0-1">07</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-2">--</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-3">57</td><td headers="ct-pavement-test-section-1-h0-4">Sand</td></tr>
+<tr><td headers="ct-pavement-test-section-1-h0-0">2</td><td headers="ct-pavement-test-section-1-h0-1">06</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-2">25.0 (635)</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-3">24</td><td headers="ct-pavement-test-section-1-h0-4">Sand</td></tr>
+<tr><td headers="ct-pavement-test-section-1-h0-0">3</td><td headers="ct-pavement-test-section-1-h0-1">05</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-2">12.0 (305)</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-3">22</td><td headers="ct-pavement-test-section-1-h0-4">Gravel</td></tr>
+<tr><td headers="ct-pavement-test-section-1-h0-0">4</td><td headers="ct-pavement-test-section-1-h0-1">03</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-2">3.0 (76)</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-3">01</td><td headers="ct-pavement-test-section-1-h0-4">HMAC</td></tr>
+<tr><td headers="ct-pavement-test-section-1-h0-0">5</td><td headers="ct-pavement-test-section-1-h0-1">01</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-2">1.5 (38)</td><td headers="ct-pavement-test-section-1-h0-2 ct-pavement-test-section-1-h1-3">01</td><td headers="ct-pavement-test-section-1-h0-4">HMAC</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-pavement-test-section-1-sum">Rows list pavement layers by number, while columns provide layer descriptions, material codes, thicknesses, and material types.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 5.17.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 5 (pp. 570–581)</small></p>
+<p>By systematically processing the data recorded on Forms L05A and L05B, engineers obtain a verified pavement stack‑up that defines the sequential layer order, averaged thicknesses, and consistent material codes for each test section. The analysis begins with the layer structure documented on Form L05A, which is used to establish the complete layer arrangement and to extract thickness measurements. When the thickness of a given layer is consistent at both ends of the section, an average thickness is calculated, and any gaps in the inventory are filled by correlating the thin‑layer inventory with laboratory and field sampling results. This validated structural model permits the calculation of structural numbers, the identification of weak or missing layers, and reliable performance predictions. Consequently, the findings directly inform the planning of new alignments, the design of appropriate pavement thicknesses, and the selection of maintenance or rehabilitation strategies, reducing the risk of costly misinterpretations. In situations where direct material testing is unavailable, the material classifications from adjacent sections, combined with engineering judgment, provide continuity of data and confirm material homogeneity across the project, further supporting cost‑effective management and confidence in design and rehabilitation decisions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 570–579)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The Pavement Test Section procedure can be applied to any pavement whose structure can be described by sequential layers from subgrade through surface, including unbound base or subbase layers, bound base/subbase layers, and surface asphalt or concrete layers. It is suitable when inventory and construction records, laboratory material tests (gradation, Atterberg limits), and field measurements such as FWD and profilometer data are available to resolve missing layers, thickness variations, or material‑code conflicts, even in transition zones where two older projects or different material sources meet. When layer‑thickness ratios between the two ends are within tolerable limits the thicknesses are simply averaged; if the ratios exceed those limits a detailed investigation using the same data sources is required, and as a last resort a placeholder code (999) may be assigned. The method is therefore appropriate for flexible and composite pavements under heterogeneous site conditions, provided that the required documentation exists and unresolved discrepancies are not so severe as to require discarding the section. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 570–578)</small></p>
+<p>The pavement test section approach is constrained when the assumed uniform layer structure cannot be confirmed. If the ends of a section exhibit missing layers, thicknesses that exceed the allowable variation, or material codes that are inconsistent, the single representation required on Form L05B becomes unreliable. In such situations the guidance calls for extra field drilling, additional core or auger sampling, and a more detailed analysis to resolve the ambiguity; when these actions cannot produce a defensible description the section is either discarded or flagged with placeholder values such as a thickness of 999.9 mm or a material code of 999 to warn analysts of the data’s unreliability. A second limitation stems from the paucity of direct layer data: typically only one 6‑inch (152 mm) core is obtained per section and the detailed layering is inferred from an adjacent GPS test section. When the core‑derived thicknesses or material types differ noticeably from the GPS‑derived structure, the test section may not be representative. The protocol then requires a complementary investigation—reviewing as‑built construction records, consulting state records, or employing nondestructive techniques such as falling‑weight deflectometer or profilometer surveys—to reconcile the discrepancy before the section can be used for analysis. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=af81d409 src=fhwa-hrt-07-052::tab:p577#1 -->
+<p>The table below presents an example of L05B data for a pavement test section, listing layer numbers, descriptions, types, thicknesses, and material codes.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-pavement-test-section-2-cap" tabindex="0"><table class="ct-table" id="ct-pavement-test-section-2">
+<caption id="ct-pavement-test-section-2-cap">L05B Data for Second Example Consistency Check</caption>
+<thead>
+<tr><th scope="col">LayerNo.</th><th scope="col">LayerDescription</th><th scope="col">LayerType</th><th scope="col">Layer Thickness,inches (mm)</th><th scope="col">MaterialCode</th><th scope="col">Material Description</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>07</td><td>SS</td><td>--</td><td>204</td><td>Poorly Graded Sand w/ Silt</td></tr>
+<tr><td>2</td><td>06</td><td>GS</td><td>13.8 (351)</td><td>306</td><td>Sand</td></tr>
+<tr><td>3</td><td>05</td><td>GB</td><td>12.4 (315)</td><td>302</td><td>Gravel (uncrushed)</td></tr>
+<tr><td>4</td><td>04</td><td>AC</td><td>2.0 (51)</td><td>01</td><td>HMAC</td></tr>
+<tr><td>5</td><td>03</td><td>AC</td><td>0.8 (20)</td><td>01</td><td>HMAC</td></tr>
+<tr><td>6</td><td>01</td><td>AC</td><td>1.8 (46)</td><td>01</td><td>HMAC</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 5.16.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 5 (pp. 570–581)</small></p>
+<h2 id="existing-information-and-records">Existing information and records</h2>
+<p>The reviewer should begin by gathering the project inventory and all construction and as‑built records that describe how the test section was built, including any maintenance‑treatment documentation that indicates the thickness and timing of past repairs. The primary baseline documents are the completed Form L05A, which records the intended layer sequence and the measured thicknesses obtained from field surveys or core examinations, and Form L05B, which provides the material‑classification codes derived from unbound‑layer testing or, when testing is absent, the classification adopted from an adjacent section together with the accompanying field notes and engineering judgment. Laboratory materials‑testing results for each layer must be reviewed to confirm that the sampled material belongs to the correct stratum. Field condition data such as falling‑weight‑deflectometer (FWD) measurements, profilometer runs, and pavement‑condition surveys are consulted to verify layer homogeneity and to detect any deviations from the design. Supplemental logs, notably the shoulder auger‑probe log (Form S05) and the results of the 6‑inch core and auger, are examined to corroborate subgrade and layer thickness information. Any available traffic data and performance information contained in the state documentation or project inventory should also be considered to place the test section in the context of its service history. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 570–581)</small></p>
+<p>The pavement test‑section records rely on a sequential two‑digit Layer Number that begins with the subgrade and proceeds to the surface, and this numbering is applied on Forms L05A and L05B regardless of whether a given layer actually exists in the section. Because SPS projects may define more layers than are present, the records can list layers that were not measured, that have zero thickness at one end, or that are missing entirely at one end of the section. This creates uncertainty about the true stratigraphy and about the correspondence between the Section Layer Number on Form L05B and the Project Layer code on Form L05, which is required for correct material identification in the PPDB. In addition, thicknesses sometimes differ between the two ends of a section beyond acceptable ratios, and material codes may conflict from one end to the other, leaving the Inventory Layer No. blank for certain layers. The lack of direct material‑characterization testing for some unbound layers forces the use of classifications from adjacent sections and engineering judgment, assuming homogeneity of materials such as Dense Graded Aggregate Base unless multiple sources are known. The only detailed stratigraphy often comes from an adjacent GPS test section and a single 6‑inch (152‑mm) core, providing limited visual information for completing Form L05B. When the core‑derived thicknesses or material types diverge from the GPS data, the records become inconsistent, prompting a need to review as‑built construction documents, other state records, and supplemental data such as FWD, profilometer, and shoulder auger‑log measurements to determine whether overlapping projects, mixed material sources, or combined lifts are responsible. Field investigation must therefore verify which numbered layers are physically present, confirm their actual thicknesses and material properties, reconcile any skipped or duplicated numbers, resolve material‑code discrepancies, and establish the correct linkage between Forms L05A, L05B, and the project layer definitions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 559–581)</small></p>
+<h2 id="field-measurements-and-testing">Field measurements and testing</h2>
+<p>The pavement test section is characterized through a combination of direct thickness measurements, material classification testing, and several nondestructive evaluation techniques. Thickness is first established either by a conventional rod‑and‑level survey or by extracting a six‑inch (152‑mm) core or auger sample, which is then measured to provide the actual depth of each layer. The core also serves as a visual reference for identifying the material type of each layer down to the subgrade, and the results of material characterization tests on the unbound layers are used to assign a material classification code that conveys the presumed homogeneity of the layer. Structural performance is assessed with a Falling Weight Deflectometer, whose deflection curves reveal the overall structural stiffness and the condition of the subgrade, while the outermost FWD sensors (numbers 6 and 7) are examined through FWDCHECK plots to verify that subgrade response is consistent at both ends of the section. Surface condition and layer uniformity are further evaluated with profilometer surveys, which capture the surface profile and help confirm that layer thicknesses are homogeneous across the test length. Finally, the shoulder auger probe log (Form S05) is reviewed to provide additional borehole information on subgrade continuity, supporting the selection of a representative layer structure when other inventory or laboratory data are ambiguous. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 570–581)</small></p>
+<h2 id="sampling-and-laboratory-investigation">Sampling and laboratory investigation</h2>
+<p>The pavement test section should be sampled through every structural layer down to the subgrade. For each test section a single 6‑inch (152 mm) core is taken, and the material in that core is visually identified for each layer. The core location is the test section adjacent to the GPS section, and the depth of the core extends through the full pavement thickness, providing one sample per section. Sampling is performed once for each test section, with the resulting layer thicknesses and material types checked against the GPS test‑section data for consistency. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 580–581)</small></p>
+<p>Pavement test sections require laboratory testing of each sampled layer, primarily using sieve‑gradation analysis, Atterberg‑limit testing (liquid and plastic limits) and descriptive classification to determine particle‑size distribution, plasticity and material type; these properties are used to assign appropriate material codes, confirm layer thickness and homogeneity, and flag weak or moisture‑sensitive layers that could influence structural performance and deterioration mechanisms. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 570–578)</small></p>
+<h2 id="structural-and-functional-performance">Structural and functional performance</h2>
+<p>The Pavement Test Section is required to document the thickness of every structural layer, obtaining the values from a six‑inch (152‑mm) core and corroborating them with construction records; when the thickness is consistent at both ends of the section an average is recorded, and when it varies the Falling‑Weight Deflectometer (FWD) deflection response, pavement‑condition observations, and profilometer data are examined to resolve the discrepancy and confirm homogeneity. Each layer’s material code is also recorded, based on visual characterization of the core through to the subgrade. Deflection measurements from the FWD provide the primary indicator of structural capacity, while surface‑profile measurements from a profilometer quantify roughness and thus functional condition. Together, the layer‑thickness and material data, the FWD deflection envelope, and the profilometer‑derived roughness values constitute the complete set of measurements needed to evaluate both the structural capacity and the functional performance of the test section. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 570–581)</small></p>
+<h2 id="data-interpretation-and-diagnosis">Data interpretation and diagnosis</h2>
+<p>The integration of visual observations, field measurements, laboratory results, and performance data for a pavement test section begins with a review of visual and inventory records to establish the intended layer stack, after which a six‑inch (152‑mm) core is examined visually to confirm the material type and thickness of each layer down to the subgrade. Where the thickness of a layer is consistent at both ends of the section, an average thickness is calculated and recorded. Field measurements, including falling‑weight‑deflectometer (FWD) and profilometer profiles, are then employed to assess the homogeneity of the section and to identify the most representative end. These measurements also provide performance indicators such as structural number that help resolve any discrepancies. Laboratory test data—gradation, Atterberg limits, and material codes—are compared with the visual core observations to verify that each sampled layer is correctly classified and not mistakenly assigned to an adjacent layer. If material codes match at both ends, the agreed code is entered on Form L05B; if inconsistencies remain after the visual, field, and lab checks, engineering judgment, performance metrics, or a documented special code (code 999) is used to flag the presence of differing subgrade conditions. Construction records, especially for maintenance‑treatment thickness, are consulted to reconcile any significant variations between the GPS‑derived layer stack and the core/auger findings. The final, confidence‑based description of the test‑section layers, incorporating all sources of information, is then entered on Forms L05A and L05B to support the GPS and SPS experiments. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=611a9718 src=fhwa-hrt-07-052::tab:p578#2 -->
+<p>The table below presents the final L05B data for a second example consistency check, listing layer details.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-pavement-test-section-3-cap" tabindex="0"><table class="ct-table" id="ct-pavement-test-section-3">
+<caption id="ct-pavement-test-section-3-cap">Final L05B Data for Second Example Consistency Check</caption>
+<thead>
+<tr><th scope="col">LayerNo.</th><th scope="col">LayerDescription</th><th scope="col">LayerType</th><th scope="col">Layer Thickness,inches (mm)</th><th scope="col">MaterialCode</th><th scope="col">InventoryLayer No.</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>07</td><td>SS</td><td>--</td><td>204</td><td>1</td></tr>
+<tr><td>2</td><td>06</td><td>GS</td><td>13.8 (351)</td><td>306</td><td>2</td></tr>
+<tr><td>3</td><td>05</td><td>GB</td><td>12.4 (315)</td><td>302</td><td>3</td></tr>
+<tr><td>4</td><td>04</td><td>AC</td><td>2.0 (51)</td><td>01</td><td>4</td></tr>
+<tr><td>5</td><td>03</td><td>AC</td><td>0.8 (20)</td><td>01</td><td>4</td></tr>
+<tr><td>6</td><td>01</td><td>AC</td><td>1.8 (46)</td><td>01</td><td>5</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 5.18.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 5 (pp. 570–581)</small></p>
+<h2 id="findings-confidence-and-next-actions">Findings, confidence, and next actions</h2>
+<p>The pavement test section provides a defensible, sequential description of the pavement structure from the subgrade upward. Because each layer is assigned a two‑digit sequential number, with Layer 1 always representing the subgrade and the highest number representing the surface, the test data can be reliably linked to the corresponding material information recorded on Forms L05 and L05B. By integrating the layer numbers and thicknesses recorded on Form L05A with inventory, construction records, laboratory results, and field measurements such as FWD and profilometer profiles, investigators can confirm the intended layer composition, average layer thicknesses, and material classifications for the GPS and SPS experiments. When a 6‑inch (152‑mm) core from the section matches the adjacent GPS description, the test section further validates the homogeneity of the pavement and the adequacy of the construction records, allowing conclusions about the uniformity of the pavement across SPS‑3 and SPS‑4 projects.</p>
+<p>Nevertheless, several sources of uncertainty remain. The project definition requires that all defined layers be listed even when a particular layer is absent, so the presence of a layer number does not guarantee that the physical layer exists; accurate completion of the correspondence columns on the forms is essential. When thicknesses differ excessively between the two ends of a section, a placeholder value of 999.9 is entered and the section may be excluded from analysis, reflecting residual uncertainty in the layer model. Material codes of 999 are used when conflicting subgrade types are encountered, and in the absence of direct material tests the classification from an adjacent, similarly constructed section is adopted based on an assumption of homogeneity that may not hold if multiple material sources are used. The reliance on a single limited‑diameter core, engineering judgment, and occasional need to reconcile GPS data with as‑built records introduces additional uncertainty, sometimes requiring supplemental data or the discarding of the section. Consequently, while the pavement test section can support conclusions about the sequential layer arrangement, average thicknesses, and intended material types, the confidence in those conclusions is limited by missing layers, excessive thickness variation, placeholder entries, assumptions of material uniformity, and the limited sampling inherent in the core and GPS data. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 566–581)</small></p>
+<p>When the initial layer‑structure analysis of a pavement test section uncovers missing layers, thicknesses that do not match design expectations, or material codes that conflict with the as‑built documentation, the protocol requires a second round of field investigation. This includes targeted drilling and sampling of the pavement, laboratory testing of the recovered material, and a detailed review of falling‑weight‑deflectometer and profilometer data to resolve the discrepancies. The structural numbers are then recalculated and any necessary adjustments to layer thicknesses or material code assignments are made. If these efforts still cannot produce a reliable representation of the section, the test segment is flagged for corrective action, which may include discarding the section to protect the integrity of the overall data set. Once the section has been fully characterized, the six‑inch (152‑mm) core and auger results are compared against the GPS test‑section layering. Any notable differences trigger a review of as‑built construction records and state documentation to identify special circumstances that may have affected the test segment. Additional FWD and profilometer surveys are employed to verify the homogeneity of the section before finalizing the SPS‑3 or SPS‑4 layer structure, and all quality‑control and quality‑assurance requirements for GPS Form L05B are completed as part of this follow‑up. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 5 (pp. 570–581)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li>
+<li><a href="layer-thickness.html">Layer Thickness</a></li>
+<li><a href="project-layer-code.html">Project Layer Code</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

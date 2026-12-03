@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asphalt Concrete Layer Properties</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html" class="active" aria-current="page">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-materials.html">Pavement Materials</a><span class="crumb-sep">›</span><a href="asphalt-concrete.html">Asphalt Concrete</a><span class="crumb-sep">›</span><span class="crumb-current">Asphalt Concrete Layer Properties</span></nav>
+<article><h1>Asphalt Concrete Layer Properties</h1>
+<div class="meta"><div class="part-of">Part of: <a href="asphalt-concrete.html">Asphalt Concrete</a> <span class="edge edge-taxonomic" title="Asphalt Concrete Layer Properties is a topic under Asphalt Concrete.">is-subtopic-of</span></div><div class="edge-reading">Asphalt Concrete Layer Properties is a topic under Asphalt Concrete.</div><div>Created 2026-11-25 · Updated 2026-11-25</div></div>
+<p>Asphalt concrete layer properties describe the in‑place density and the temperature‑ and speed‑dependent viscoelastic stiffness of the hot‑mix composite that forms the structural surface of a pavement[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. When the mix is compacted to roughly 92–93 % of its theoretical maximum density, the resulting air‑void content of about five to eight percent provides the rutting and fatigue resistance needed for long‑term service, while the stiffness—ranging from approximately 43 000 lb/in² (300 MPa) in hot, slow‑moving conditions to about 4.3 million lb/in² (30 000 MPa) in cold, fast traffic—is governed by binder type, temperature, traffic speed, and layer thickness[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. As the binder ages, stiffness increases and the viscoelastic response diminishes, reducing deflections but raising the likelihood of top‑down cracking, so the combined density and stiffness characteristics define the layer’s structural responsiveness throughout its service life[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (2)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a>, <a href="#ref-2">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Asphalt concrete layer properties refer to the in‑place density achieved by proper compaction of the hot mix and to the stiffness and viscoelastic behavior of the resulting material. When the prescribed density is attained, the layer supplies the structural strength and durability required to resist rutting and fatigue cracking, thereby extending service life. The stiffness of the layer, which can range from about 43,000 lb/in² (300 MPa) under the hottest temperatures and slowest wheel speeds to roughly 4.3 million lb/in² (30,000 MPa) under cold temperatures and fast traffic, is governed by binder type, temperature, and vehicle speed. This stiffness, together with the layer’s thickness, controls how much the pavement deforms under traffic loads, influencing rolling resistance, vehicle fuel consumption, and overall performance. As the material ages, its stiffness increases and its viscoelastic response diminishes, reducing deflections but raising the risk of top‑down cracking. Thus, the combined density and stiffness characteristics define the structural responsiveness of the asphalt concrete layer within the pavement system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>An asphalt concrete layer is fundamentally a composite of mineral aggregate, asphalt binder, and a designed mixture that together establish the theoretical maximum density of the material. In practice the in‑place density is targeted at roughly 92 to 93 percent of that maximum, which yields an air‑void content on the order of five to eight percent; this level of compaction is essential for resisting rutting and fatigue cracking. The mix must be placed and compacted while the binder is within an effective temperature window of about 185 to 350 °F (85 to 176 °C), and the lift thickness is selected in proportion to the nominal maximum aggregate size—at least three times the NMAS for fine‑graded mixes and four times for coarse‑graded mixes. These aggregate‑binder proportions, density/air‑void targets, temperature limits, and lift geometry together define the structural framework of the pavement.</p>
+<p>Within that framework the material behaves as a viscoelastic matrix whose stiffness is highly temperature‑ and traffic‑speed dependent. Under hot conditions with slow‑moving loads the stiffness can be as low as roughly 43,000 lb/in² (300 MPa), whereas cold conditions with fast‑moving loads can raise stiffness to about 4.3 million lb/in² (30,000 MPa). The type of binder, the layer thickness, and the prevailing temperature and speed of traffic govern this response, with stiffness decreasing as temperature rises and increasing as temperature falls. Over time the binder ages, shifting the response toward a more elastic, higher‑stiffness condition that reduces deflection but raises the susceptibility to top‑down cracking. Concurrently, repeated traffic loading induces fatigue damage that gradually lowers stiffness toward the end of the layer’s structural life. Thus, the defining physical characteristics of an asphalt concrete layer are its aggregate‑binder composition, targeted density and air‑void range, compaction temperature window, lift‑to‑aggregate‑size ratios, and a temperature‑dependent viscoelastic stiffness that evolves with aging and fatigue. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<p>Variations in the asphalt concrete mix—such as altering the binder content, selecting a softer binder, or adjusting the cement proportion—directly change the layer’s resistance to cracking and other distress mechanisms.  Likewise, the way the material is processed, especially the degree of compaction achieved, governs the in‑place density; higher density attained through proper compaction improves both rutting and cracking resistance, regardless of the original mix composition. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–195)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>Performance of an asphalt concrete layer hinges on a set of interrelated physical, mechanical, chemical and thermal characteristics. The foremost physical requirement is achieving a high in‑place density, generally at least 92 to 93 % of the theoretical maximum, which drives air voids toward the 5 % range and underpins resistance to rutting and bottom‑up fatigue cracking. Densification is governed by the thermal condition of the mix; the material must be placed while its temperature lies between roughly 185 and 350 °F and the ambient air should remain above about 35 to 60 °F, otherwise rapid cooling creates temperature gradients that curtail compaction time. Lift thickness, selected in proportion to the nominal maximum aggregate size, controls heat retention and cooling rate, further influencing the ability to reach the target density. Underlying chemical factors, notably the type of binder and the aggregate composition prescribed by the mixture design, interact with these physical and thermal parameters to determine the layer’s stiffness and its aging behavior. Mechanically, the stiffness—or elastic modulus—and the extent of the viscoelastic or delayed‑elastic response dominate performance. Stiffness is a function of binder type, temperature and traffic speed: it declines as temperatures rise and wheel speeds slow, and it increases when temperatures fall and speeds rise. Chemical aging of the binder, accelerated by heat, ultraviolet radiation and oxygen, progressively raises stiffness while diminishing viscoelasticity, producing a more elastic but crack‑prone material. This aging is most rapid during the first five years after placement and is especially pronounced near the surface where exposure to heat, UV light and atmospheric oxygen is greatest. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<p>The primary quantification of an asphalt concrete layer’s properties is achieved by determining its in‑place density and expressing it as a percentage of the theoretical maximum density, with specifications commonly requiring a minimum of about 92 % to 93 % of that maximum. This density measurement, together with compliance with smoothness criteria, defines the compaction performance classification of the layer. The factors influencing compaction are grouped into five categories: mixture properties, environmental conditions, laydown temperature, lift thickness, and the compaction equipment and procedures employed. In addition to density, the layer’s behavior is characterized through three rolling‑resistance mechanisms—roughness, macrotexture, and structural responsiveness. Roughness is defined by surface deviations whose wavelengths range from 0.5 m to 50 m, while macrotexture is described by protruding stones with wavelengths between 5 mm and 51 mm. Structural responsiveness reflects the pavement’s ability to deform under load and is governed by layer thickness, material stiffness, and the viscoelastic behavior of the binder. Stiffness serves as the principal quantitative descriptor, and for new asphalt concrete it can vary from roughly 300 MPa (about 43,000 lb/in²) at hot temperatures and low vehicle speeds to about 30,000 MPa (approximately 4.3 million lb/in²) at cold temperatures and high speeds. As the binder ages, stiffness increases, reducing the viscoelastic response of the material. The bulk specific gravity of an asphalt concrete layer is obtained by extracting a core, drying it to a constant mass, coating all exposed surfaces with melted paraffin to seal the voids, and then weighing the coated specimen in air and submerged in water at a controlled temperature. The masses of the dry specimen (designated A), the paraffin‑coated specimen in air (D), and the coated specimen in water (E), together with the known specific gravity of the paraffin (F), are entered into the AASHTO‑T275‑83 formula to compute the bulk specific gravity, which can be used to calculate the mixture’s unit weight. This procedure is applied only when the extracted core absorbs more than two percent water by volume. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221); [2] — App. B (pp. 88–90)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>Asphalt concrete layers exhibit a viscoelastic stiffness that varies strongly with temperature and wheel loading: stiffness drops at high pavement temperatures and low speeds and rises at low temperatures and high speeds, ranging from about 43,000 to 4.3 million lb/in². The material ages rapidly during the first five years, gaining stiffness and becoming more elastic as heat, UV light, and oxygen act on the surface, which also raises the risk of top‑down cracking. Repeated traffic loading eventually produces fatigue damage that can lower stiffness toward the end of the structural life. Moisture effects are noted for the underlying granular and subgrade layers, where high saturation can markedly reduce their stiffness, but the excerpt does not describe direct moisture or chemical impacts on the asphalt concrete itself. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–221)</small></p>
+<p>The performance of an asphalt concrete layer is dictated by an interplay of physical, chemical, and mechanical mechanisms. Physically, the temperature of the hot mix and the cooling gradient that develops as the material solidifies govern how readily aggregate particles can be repositioned during placement; the thickness of each lift further influences heat retention and the rate at which the mix cools, thereby affecting the window for compaction. Mechanically, the selection of compaction equipment and the magnitude and frequency of the applied loads are matched to the layer’s characteristics so that sufficient deformation is imparted to reach the required in‑place density. Once placed, the mixture exhibits a visco‑elastic response: delayed elastic deformation dissipates wheel‑load energy, and the stiffness of this response varies with temperature and vehicle speed—higher pavement temperatures and slower speeds lower stiffness, whereas colder temperatures and faster speeds raise it. Chemically, the binder undergoes aging through oxidation and ultraviolet exposure, which progressively stiffens the material, reduces its damping capacity, and elevates the likelihood of top‑down cracking. Over time, the combined effects of temperature fluctuations, traffic loading, binder aging, and the inherent visco‑elastic behavior control the layer’s density, stiffness variation, and long‑term structural performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>The durability of an asphalt concrete layer is most strongly governed by its in‑place density, the rate at which the material ages, the cumulative fatigue damage from traffic, the condition of the aggregate surface, and the potential for moisture to infiltrate the structure. When compaction does not achieve the usual 92 to 93 percent of the theoretical maximum density, the resulting air‑void content can rise from about five percent to eight percent. Those excess voids promote bottom‑up fatigue cracking and make the pavement more prone to rutting, thereby shortening its service life. Proper control of paving temperature, lift thickness, and compaction equipment is therefore essential to limit these cracking and rutting mechanisms. Over the first five years after placement, the binder and aggregate matrix stiffen as they are exposed to heat, ultraviolet radiation, and atmospheric oxygen, especially near the surface where exposure is greatest. This stiffening reduces the material’s viscoelastic response and increases the likelihood of top‑down cracking. Repeated wheel loads generate fatigue damage that gradually lowers stiffness in the wheel paths; the loss of stiffness contributes to both rutting and cracking and leads to an increase in surface roughness as the pavement ages. The aggregate surface also evolves: traffic‑induced polishing can diminish the positive macrotexture that provides wet‑weather friction, while raveling of the aggregate can increase texture, each altering rolling resistance. Finally, cracks that develop at the surface or inadequate drainage allow water to reach the unbound granular layers and subgrade, saturating them and further reducing the overall stiffness and damping capacity of the pavement system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<p>The susceptibility of an asphalt concrete layer to deterioration rises when the in‑place density falls below the usual 92‑93 % of the theoretical maximum, because the resulting higher air‑void content promotes bottom‑up fatigue cracking and rutting. Compaction is impeded when ambient temperatures are below about 35 °F to 60 °F or when the mix temperature is outside the 185 °F to 350 °F range, and thin lifts cool too quickly, limiting the time available to achieve target density. Conversely, maintaining the recommended temperature window, using adequate lift thickness, and employing appropriate compaction equipment help attain the target density and lower the risk of cracking and rutting. Binder aging also amplifies vulnerability. Exposure of the binder to elevated temperatures, ultraviolet radiation, and atmospheric oxygen accelerates oxidative aging, especially during the first five years and near the surface, which increases stiffness and reduces the viscoelastic response, making the layer more prone to top‑down cracking. Repeated traffic loading creates fatigue damage that gradually lowers stiffness in the wheel paths as the pavement nears the end of its structural life. Layer stiffness and thickness further influence susceptibility. Thin or low‑stiffness sections deform more readily under traffic, whereas thicker, stiffer layers resist deformation and postpone deterioration. Moisture that infiltrates through unsealed surface cracks or that results from poor drainage raises the moisture content of the underlying granular and subgrade layers, diminishing their stiffness and thereby increasing the overall vulnerability of the asphalt concrete layer. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Compaction is the primary means of achieving the required in‑place density, typically 92–93 % of the theoretical maximum, and higher density directly translates into lower air voids and a measurable extension of pavement life by reducing fatigue cracking. Effective compaction depends on maintaining mixture temperatures within the 185–350 °F window and on placing the material before it cools below ambient limits of roughly 35–60 °F, because temperature governs the material’s workability and the rate of cooling through the mat. Lift thickness, usually selected as at least three times the nominal maximum aggregate size for fine‑graded mixes and four times for coarse‑graded mixes, helps retain heat longer, giving the rollers more time to achieve the target density. Using appropriate rollers—vibratory, static steel, pneumatic rubber, or oscillatory—and, where available, intelligent compaction systems ensures the applied load and frequency are matched to the layer characteristics, further improving rutting and cracking resistance without adding material. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–195)</small></p>
+<p>The long‑term behavior of an asphalt concrete layer is governed primarily by construction‑induced variations that affect its density, surface texture, and structural stiffness. Achieving the required in‑place density—generally 92 to 93 % of the theoretical maximum—is the most critical factor; any shortfall leaves excess air voids that accelerate rutting and bottom‑up fatigue cracking. Density is controlled by the temperature of the mix at laydown, the thickness of each lift, ambient and surface conditions, and the type and operation of the compactor. When the mix temperature falls outside the effective compaction window of roughly 185 to 350 °F, or when lifts are laid too thin, rapid cooling limits the time available for adequate compaction, making the target density difficult to reach. Inappropriate equipment or adverse weather can further prevent the desired compaction. In addition, construction‑related surface roughness and macrotexture have lasting effects. Excessive roughness introduced by poor placement practices creates permanent energy‑dissipating deviations that degrade ride quality and can promote premature cracking. The macrotexture established during the surface finish governs tire‑pavement interaction and friction, influencing wear and fatigue performance. Finally, the initial structural responsiveness set by the chosen layer thickness and material stiffness determines how the viscoelastic asphalt will deform under traffic and temperature cycles; insufficient thickness or overly low stiffness increase deformation, accelerating aging, fatigue, and cracking over the pavement’s service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>Selection of asphalt‑concrete layer properties for a particular application is governed by a set of interrelated criteria that together ensure the target in‑place density and long‑term performance. First, the intrinsic characteristics of the mixture—aggregate gradation, binder type, and the overall mixture design—establish the baseline stiffness and compaction behavior. These intrinsic properties must be matched to the prevailing environmental conditions, which are defined by agency specifications that set allowable air and surface temperature ranges, seasonal limits, and weather constraints. The temperature at which the mix is laid must fall within the effective compaction window so that the mixture can achieve the required density. Lift thickness is then chosen in proportion to the nominal maximum aggregate size (NMAS) and the type of mixture, a practice that helps retain heat and permits adequate aggregate movement during compaction. The selected compaction equipment and procedures must be compatible with the mix’s temperature and thickness to realize the desired density. In parallel, the expected service environment and traffic demands shape the specification. Designers evaluate the temperature spectrum the pavement will encounter, the typical vehicle speeds, and the wheel loads that will be applied. These factors determine the required stiffness and layer thickness needed to control structural responsiveness and limit deformation; a modest increase in thickness generally has a larger effect on reducing deformation than an equivalent percentage increase in stiffness. The choice of binder, together with the anticipated aging of the material, influences how stiffness will evolve over time, with aging increasing stiffness and shifting the response toward a more elastic behavior, which can reduce deflections but raise the risk of top‑down cracking. Finally, achieving appropriate surface roughness and macrotexture is considered to minimize rolling resistance and fuel consumption. By balancing mixture properties, environmental limits, lay‑down temperature, lift thickness relative to NMAS, compaction methodology, traffic loading, stiffness, aging, and surface texture, engineers specify asphalt‑concrete layers that meet performance, durability, and environmental objectives for the intended application. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<p>Achieving the desired in‑place density—generally 92 % to 93 % of the theoretical maximum—remains the most direct way to boost both rutting and cracking resistance, and it can be realized without introducing new materials. This requires careful control of lay‑down temperature within the effective range of roughly 185 °F to 350 °F, selecting lift thicknesses that retain sufficient heat for compaction, and employing rollers equipped with intelligent compaction technology to monitor and adjust compaction effort in real time. When the density target proves elusive, modest adjustments to the mixture such as increasing binder content, opting for a softer binder grade, or raising the cementitious filler proportion can improve fatigue performance and reduce reflection‑cracking. In addition to densification, constructing the pavement with greater thickness and higher stiffness provides a more pronounced reduction in deformation than an equivalent stiffness increase alone, because a percent increase in thickness has a larger effect on the structural response. Selecting aggregates that resist polishing—particularly in open‑graded mixes—preserves macrotexture and maintains surface friction under wet conditions, while specifications that limit construction‑induced roughness and the use of regular surface‑treatment or rehabilitation programs help retain a positive texture, lower fuel consumption, and mitigate aging‑related stiffness gains. Together, these compaction‑focused quality controls, targeted mixture tweaks, and design choices regarding layer thickness, stiffness, and aggregate durability form a comprehensive strategy for improving asphalt concrete layer performance and addressing its known weaknesses. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation of asphalt concrete layer properties is supported by both long‑term performance observations and laboratory measurements that together characterize the in‑place density and its effect on pavement durability. The long‑term evidence documented in the literature demonstrates a strong correlation between higher in‑place density and extended service life, with studies showing that reducing air voids from roughly eight percent to five percent improves fatigue resistance and diminishes the potential for rutting and cracking. These performance trends are used as a benchmark for assessing whether a given pavement layer meets the durability expectations established for the design period. Laboratory evidence is obtained by determining the bulk specific gravity of paraffin‑coated core samples extracted from the field, following the AASHTO T275‑83 procedure as modified for asphaltic concrete. The method is applied to cores that exhibit open or interconnecting voids and absorb more than two percent water by volume, a condition identified by the LTPP Protocol P02, ensuring that the test targets sections where moisture susceptibility could affect density measurements. By measuring the dry mass, the mass after paraffin coating, and the submerged mass of each core, the bulk specific gravity is calculated, providing a quantitative laboratory indicator of the actual in‑place density of the pavement layer. Field evidence consists of the cores themselves, which are taken from test sections participating in the Long‑Term Pavement Performance (LTPP) program, allowing the laboratory results to be directly linked to the specific location and construction conditions of the pavement. The combination of documented service‑life correlations and measured bulk specific gravity values enables engineers to verify that the constructed asphalt concrete layer achieves the target density range and is likely to perform as intended over its design life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–195); [2] — App. B (pp. 88–90)</small></p>
+<p>Achieving an in‑place density of roughly ninety‑two to ninety‑three percent of the theoretical maximum is a cornerstone of durable pavement performance because it directly reduces air voids from typical levels of eight percent down to five percent, limiting moisture infiltration and the initiation of bottom‑up fatigue cracking while also enhancing resistance to rutting. Meeting this density target requires careful control of mix temperature, lift thickness, and compaction equipment so that the aggregates can rearrange before the mix cools excessively; designers therefore specify mixture properties and lift dimensions that facilitate effective compaction, and contractors must monitor temperature and select appropriate rollers to achieve the target without adding extra material. The stiffness of the asphalt concrete layer is equally critical and is highly sensitive to temperature, traffic speed, and binder type. In cold weather and under fast‑moving traffic the mix becomes stiffer, whereas hot conditions and slower loads soften it, causing the structural response of the pavement to vary seasonally. Stiffness values for new mixes can range from about forty‑three thousand to four point three million pounds per square inch (300 to 30,000 MPa). Thicker and stiffer layers diminish deformation under load, providing lower fuel consumption and improved ride quality, but they also reduce the viscoelastic damping that helps absorb stresses. Over time the binder ages, increasing the material’s stiffness and shifting its behavior toward a more elastic response; this reduces deflections but raises the likelihood of top‑down cracking, while fatigue damage accumulated in wheelpaths can later erode stiffness. Consequently, pavement design must balance layer thickness, material stiffness, and anticipated aging to achieve the desired durability and ride quality, construction practices must ensure the prescribed density and temperature control, and maintenance programs must address aging and fatigue to preserve the intended performance throughout the service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 193–221)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li><li id="ref-2">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

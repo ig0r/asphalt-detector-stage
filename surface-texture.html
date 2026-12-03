@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface Texture</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html" class="active" aria-current="page">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><span class="crumb-sep">›</span><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><span class="crumb-sep">›</span><span class="crumb-current">Surface Texture</span></nav>
+<article><h1>Surface Texture</h1>
+<div class="meta"><div class="part-of">Part of: <a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a> <span class="edge edge-taxonomic" title="Surface Texture is a topic under Pavement Surface Characteristics.">is-subtopic-of</span></div><div class="edge-reading">Surface Texture is a topic under Pavement Surface Characteristics.</div><div>Created 2026-11-25 · Updated 2026-12-02</div></div>
+<p>Surface texture is the aggregate of a pavement’s small‑scale deviations from a perfectly planar condition, encompassing roughness (or unevenness) and macro‑ and micro‑texture, with roughness describing wavelength irregularities from roughly 0.5 m to 50 m and macrotexture spanning about 0.5 mm to 51 mm while microtexture represents the finest binder‑scale roughness [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. It is the principal mechanism by which the tire‑pavement interface generates rolling resistance, fuel consumption, friction, water drainage, and tire‑pavement noise, thereby affecting vehicle safety, comfort, and environmental performance [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The texture works through tire side‑wall deformation over roughness, viscoelastic hysteresis of the tread over macrotexture—positive protrusions or negative depressions that dominate wet‑weather skid resistance and noise characteristics—and adhesion governed by microtexture, with its overall magnitude commonly expressed as mean profile depth (MPD) or mean texture depth (MTD) [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Surface texture is the aggregate of the pavement’s small‑scale deviations from a perfectly planar condition, encompassing both roughness (also called unevenness) and macrotexture, with microtexture forming the finest component. Roughness refers to wavelength irregularities between roughly 1.6 ft (0.5 m) and 164 ft (50 m) that cause tire side‑wall deformation and additional work by shock absorbers and drivetrain components. Macrotexture consists of protrusions or indentations with wavelengths from about 0.02 in (0.5 mm) up to 2 in (51 mm); positive macrotexture is produced by stones, aggregates, tining, grinding or other surface‑treating processes that raise features above the mean plane, whereas negative macrotexture is dominated by depressions below the plane. Together these texture components govern the tire‑pavement interaction: they generate rolling resistance through viscoelastic hysteresis of the tread and through the energy absorbed by vehicle suspension, thereby influencing vehicle fuel consumption, especially for heavy trucks at low speeds. The macrotexture provides the primary source of surface friction at high speeds under wet conditions, controlling skid resistance and preventing hydroplaning, while the microtexture contributes to adhesion. By creating air passages, positive macrotexture also reduces aerodynamic tire‑pavement noise, whereas the overall texture level affects tire vibration and ride comfort. Because texture evolves with traffic wear, temperature and maintenance, its magnitude—often expressed as mean profile depth—is a key design and maintenance target for safety, fuel efficiency, noise mitigation, and effective water drainage. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 216–456)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Surface texture is the result of the macro‑ and micro‑scale geometry of a pavement surface. At the longest wavelengths, roughness—also called unevenness—describes deviations from a flat wheel path that range from about 1.6 ft (0.5 m) up to roughly 164 ft (50 m). Roughness is introduced during construction and later evolves as the pavement ages and distress develops. At shorter wavelengths, macrotexture comprises three‑dimensional protrusions or indentations that are on the order of 0.02 to 2 inches (0.5 to 51 mm). These features are created by aggregate stones that rise above or fall below the average pavement plane; when the material projects upward the texture is termed positive macrotexture, and when gaps dominate it is called negative macrotexture. The size, shape, and spatial distribution of the aggregates, the presence of air voids that impart surface permeability, and the condition of the surface—such as raveling, grinding, or intentional texturing—further define the macrotexture. In asphalt pavements, open‑graded mixes with larger maximum stone sizes, raveled dense‑graded mixes, and chip seals are typical sources of high positive macrotexture. Macrotexture is quantified by mean profile depth (MPD) or mean texture depth (MTD), and an increase of about 1 mm in MPD has been shown to raise fuel consumption for heavy trucks by roughly 2 % at 35 mi/h. Microtexture, by contrast, refers to the fine‑scale roughness of the binder and fine aggregate that governs the adhesion component of tire‑pavement friction. Together, macrotexture primarily controls the hysteresis component of friction, while microtexture controls adhesion, and both scales influence rolling resistance, vibration, noise, and water drainage characteristics of the pavement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–456)</small></p>
+<p>Variations in the makeup of the surfacing mix—whether through the selection of open‑graded asphalt, the use of large‑aggregate chip seals, or the choice of different binders—directly establish the initial macrotexture, while the methods employed during placement or texturing determine the roughness that is built into the surface. Larger maximum stone sizes and open‑graded mixes generate a pronounced positive macrotexture; this tends to increase low‑frequency tire‑pavement noise but also creates air passages that can attenuate high‑frequency noise. Conversely, mixtures that limit the aggregate size to passing a #4 (4.25 mm) sieve and incorporate air‑void contents of 15 percent or more produce a finer, more negative macrotexture that improves high‑frequency noise reduction and prolongs the quiet‑pavement effect. Processing actions such as diamond grinding, flush grinding, and grooving remove the positive texture and introduce negative texture along with air‑escape channels, yielding the quietest surfaces, with longitudinal tining providing a secondary benefit. The durability of these texture‑related benefits is governed by the mixture’s resistance to raveling and its capacity to retain air permeability, which are functions of binder content, rubberized additives, and aggregate proportioning. Roughness, although initially built during construction, continues to evolve as the pavement ages, develops distress, and undergoes maintenance or rehabilitation treatments, all of which can modify the texture over time. Macrotexture itself is supplied by the inherent characteristics of the surfacing materials for asphalt and by the texturing techniques applied to concrete, and it is further influenced by the timing and type of subsequent maintenance. Finally, the pavement’s structural responsiveness at the time of construction—under varying temperatures, traffic speeds, and wheel loads—is determined by the pavement type, the specific materials used, and the design of the structural section, linking material composition directly to the performance of surface texture. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–245)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>The performance of pavement surface texture is governed by an interrelated set of physical, mechanical, chemical, and thermal characteristics. Physically, the geometric texture is defined by the wavelength of surface deviations: roughness, also called unevenness, spans wavelengths from roughly one and a half feet up to one hundred sixty‑four feet, while macrotexture is limited to the finer range of about two‑hundredths to two inches. These dimensions are captured by quantitative indices such as the International Roughness Index for overall unevenness and depth‑type measures including mean profile depth and mean texture depth, which record the height of protruding stones or aggregates. An increase of one millimetre in mean profile depth has been shown to raise fuel consumption for heavy trucks by about two percent at a speed of fifty‑six kilometres per hour. Surface air permeability, which depends on the size of the aggregate and the resulting void structure, is another critical physical factor because it governs the passage of air through the wheel path and thereby influences both rolling resistance and tire‑pavement noise. Mechanically, the pavement’s structural responsiveness—its stiffness, damping capacity, and deflection under traffic loads—controls how the texture transmits forces and dissipates energy. The stiffness of the asphalt layers and the delayed elastic (viscoelastic) response of the binder determine the amount of energy absorbed by the pavement itself, while the deformation of tire sidewalls over roughness and the viscoelastic work of the tread rubber over macrotexture convert mechanical work into heat. Resistance to raveling further affects the durability of the texture and the persistence of noise‑reducing benefits. Chemically, aging processes such as oxidation and ultraviolet exposure progressively increase the stiffness of the asphalt binder and diminish its viscoelasticity, thereby reducing the effectiveness of the macrotexture and altering the pavement’s ability to maintain its designed structural response. Thermally, the pavement’s albedo, heat capacity, and thermal conductivity dictate how much solar energy is absorbed and re‑emitted, influencing roadway temperatures and, through temperature‑dependent changes in binder stiffness, modifying both macrotexture friction and structural responsiveness. Together, these properties shape vehicle‑pavement interaction, fuel consumption, safety, comfort, noise generation, and broader environmental impacts. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 216–245)</small></p>
+<p>Surface texture is quantified by acquiring longitudinal profile data along the wheel paths with high‑speed laser‑profiler vehicles, a practice routinely performed on an annual or biannual cycle. The profile data are processed to derive the International Roughness Index (IRI), which represents the roughness component of texture. Roughness, also called unevenness, is defined by surface deviations whose wavelengths lie between roughly 1.6 ft (0.5 m) and 164 ft (50 m). Macrotexture is characterized by the mean profile depth (MPD) on asphalt surfaces and by the mean texture depth (MTD) on concrete surfaces that lack directional treatments; for directionally textured concrete, alternative measurement techniques are employed. Macrotexture corresponds to surface deviations with wavelengths from about 0.2 in to 2 in (5–51 mm), although classification schemes sometimes cite a lower bound of 0.02 in (0.5 mm). The macrotexture component is further classified by its geometric form: positive macrotexture consists of protruding stones or aggregates that create air passages and amplify tire‑pavement impact vibrations, whereas negative macrotexture comprises indentations that tend to reduce impact noise. In addition to these geometric scales, pavement structural responsiveness is classified according to the stiffness, thickness, and visco‑elastic properties of the pavement layers, which together determine the amount of deformation and energy dissipation that occurs as wheels pass. Finally, surface texture is conceptually divided into two scales—macrotexture and microtexture—each influencing friction, noise, fuel consumption, and safety. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–456)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>Surface texture evolves throughout the service life of a pavement as it is subjected to loading, moisture, temperature variations, and other environmental and operational influences. Roughness, which reflects the fine‑scale irregularities of the surface, is only modestly affected by daily temperature swings, but it tends to increase after the pavement is placed because distress mechanisms such as rutting and cracking in asphalt or faulting and cracking in concrete develop over time; routine maintenance can reverse some of this loss of smoothness. Macrotexture, representing the larger‑scale voids that govern tire‑pavement interaction, remains essentially unchanged by ordinary temperature or moisture cycles, yet it can either grow or diminish as the pavement ages, depending on the material type, traffic volume, climate, and the presence of chains or studded tires. The structural responsiveness of the pavement—its tendency to deform under vehicle loads—is strongly linked to temperature and moisture conditions: asphalt layers become softer at elevated temperatures and when moisture is high, whereas concrete retains a largely elastic response, although excessive moisture in granular or subgrade layers can markedly reduce overall stiffness. Repeated traffic loading promotes raveling and the loss of air‑permeable pathways, which creates a more positive macrotexture that, while altering friction characteristics, also raises tire‑pavement noise. Moisture on the surface further amplifies noise by changing the interaction between tire and texture. Extreme temperature events generate transverse cracks, shrinkage, and joint faulting that modify the texture and produce characteristic thumping sounds, especially in asphalt. The durability of any noise‑reducing texture therefore depends on its resistance to raveling and to the loss of permeability. Chemical exposure is not addressed in the source, so no behavior under that condition can be stated. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–245)</small></p>
+<p>The surface texture that governs rolling resistance and tire‑pavement noise is dictated by a set of intertwined physical, chemical and mechanical mechanisms. Physically, the geometry of surface deviations—roughness with wavelengths between 1.6 ft (0.5 m) and 164 ft (50 m)—forces the tire sidewalls and vehicle suspension to work against the irregularities, while macrotexture, expressed as positive protrusions on the pavement, engages the deformable tread rubber in a viscoelastic interaction that converts mechanical work into heat and radiated sound. The mechanical response of the pavement itself, termed structural responsiveness, adds further energy dissipation through delayed deformation of viscoelastic layers and damping within the subgrade. Chemically, the asphalt binder ages as it is exposed to heat, ultraviolet radiation and atmospheric oxygen; this aging, most rapid during the first five years and accentuated near the surface, increases binder stiffness and shifts the material from a viscoelastic to a more elastic response, thereby reducing surface deflections and altering both rolling resistance and noise generation. The aging process also raises the likelihood of top‑down cracking, which can modify the texture that vehicles encounter. In addition, the interaction of tire tread with macrotexture produces impact vibrations—often described as “block snap out”—that are amplified by positive macrotexture, while the same macrotexture creates air passages that mitigate high‑frequency aerodynamic “air‑pumping” noise generated when air trapped in tread grooves is suddenly expelled. Adhesion mechanisms, governed by the micro‑texture of the surface, generate slip‑stick friction that further excites tire vibrations. Together, these physical surface geometry, chemical aging of the binder, and mechanical deformation and vibration processes control the effective texture experienced by vehicles, influencing fuel use, safety, comfort, and environmental outcomes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–245)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>After a pavement is placed, its surface texture begins to evolve through several interrelated deterioration pathways. Roughness, commonly expressed by the International Roughness Index (IRI), tends to rise as the pavement experiences typical distresses; on asphalt this manifests as rutting and cracking, while concrete is prone to faulting and cracking. In urban settings, the presence and quality of utility cuts become a significant source of abrupt roughness increases, especially when the cuts are poorly constructed, insufficiently compacted, or inadequately bonded to the surrounding slab, which can elevate vehicle fuel consumption. Concurrently, macrotexture can both expand and contract over the service life. Raveling of the asphalt surface or the loss of paste surrounding large aggregates in concrete creates positive macrotexture, which not only raises tire‑pavement noise but also can increase rolling resistance. The same effect arises when mortar detaches from coarse aggregates in concrete, producing a texture comparable to that caused by asphalt raveling. Traffic‑induced polishing of susceptible aggregates works in the opposite direction, wearing down macrotexture to unsafe levels that compromise wet‑weather friction. The use of studded tires or chains accelerates the growth of macrotexture on both asphalt and concrete, while low‑noise surfaces such as the Next Generation Concrete Surface suffer accelerated wear under those same conditions. Progressive cracking, joint spalling, over‑banded sealants, and faulted joints add further positive texture and amplify noise. Over time, the air‑permeability of wheelpaths diminishes as mineral particles, oil, and tire rubber fill surface pores and repeated loading compacts the material, eroding the durability of noise‑reduction benefits and affecting water drainage. The overall longevity of a quiet, fuel‑efficient surface therefore hinges on its resistance to raveling, its ability to retain air‑permeability, and the timely execution of maintenance before cracks and other distresses become advanced, because delayed repairs allow texture degradation to compound. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–245)</small></p>
+<p>Surface texture is most prone to deterioration when the aggregate in the surface layer is easily polished by traffic, because such polishable aggregates allow the macrotexture to diminish over time, especially under heavy traffic loads, which reduces friction. The susceptibility is further heightened when the pavement develops positive macrotexture through raveling or when its air‑permeability is lost as wheelpaths become filled with mineral particles, oil, and tire rubber that are compacted by traffic. Exposure to studded tires or chains accelerates this process, particularly for materials such as the Next Generation Concrete Surface, which is known to wear rapidly under such actions. Disruptions to the continuity of the pavement surface, such as poorly constructed utility cuts or repairs that are inadequately compacted or bonded, also cause sudden increases in roughness, especially on high‑volume routes, and amplify texture loss. Conversely, textures that are created with coarse, open‑graded asphalt mixes, chip seals containing large aggregates, or well‑textured concrete are less vulnerable to polishing and retain macrotexture longer. Rubberized open‑graded mixes with high binder content, as well as preservation treatments like diamond grinding, thin polymer‑modified overlays, and careful joint sealing, help maintain negative macrotexture and high air permeability, thereby slowing deterioration. Maintaining narrow joints, avoiding over‑banded sealants, and limiting faulting further protect the surface. Locating utilities away from heavily trafficked lanes and ensuring that cuts and repairs are well‑compacted and properly bonded also reduce the likelihood of rapid roughness growth, preserving the intended texture and its associated performance benefits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–245)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Construction‑stage decisions that set the pavement’s roughness and macro‑ and micro‑texture dominate its long‑term behavior. When roughness is introduced at the time of placement—because of inadequate construction practices or the absence of specifications that limit built‑in roughness—a high baseline energy loss is created, which later distresses such as rutting or cracking amplify. The type of surfacing material also fixes the initial macrotexture; open‑graded asphalt mixes, chip seals that use oversized aggregates, and concrete that is not properly textured can all generate an excessive positive macrotexture from the outset, a condition that may persist, increase with raveling, or later degrade through polishing. The smoothness achieved by the contractor, usually expressed by a low International Roughness Index (IRI), is the primary indicator of construction quality; a low IRI provides lasting fuel‑economy and safety benefits, whereas a higher IRI quickly erodes performance. Utility cuts represent another source of construction‑induced roughness: an excessive number of cuts, insufficient compaction, or poor bonding to the existing pavement can create localized roughness that dominates the texture response, especially on high‑traffic routes. The choice of texture‑producing techniques—such as transverse or longitudinal tining, broom or burlap drag, or the application of diamond grinding or grooving at construction—establishes the initial macro‑ and micro‑texture. Defects that add unwanted positive macrotexture, including loss of mortar around coarse aggregates, wide or deep sawed joints, transverse joint faulting, over‑banded sealant, and spalling of joints or cracks, rapidly increase tire‑pavement noise and accelerate texture deterioration. Consequently, maintaining quiet, fuel‑efficient pavements depends on selecting low‑noise texture methods and preventing these construction‑related defects. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–245)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>When a pavement surface texture is specified, designers first evaluate how the combined effects of roughness, macrotexture, and the pavement’s structural responsiveness will influence vehicle fuel consumption and associated emissions, as well as the potential for freight damage and the overall safety and comfort of road users. The texture must also provide sufficient friction to support steering and braking, especially for high‑speed traffic, which requires a minimum level of macrotexture or adequate permeability to clear water films and prevent hydroplaning and wet‑weather crashes. At the same time, roughness is limited to avoid excessive rolling resistance that would increase fuel use. Designers therefore balance the need for water‑shedding capability—often achieved with open‑graded friction courses on asphalt or directional texturing on concrete—with the desire to keep the surface smooth enough to minimize resistance, while still maintaining the macrotexture needed for traction. Noise considerations are integral; textures that deliver negative macrotexture and maintain air permeability are preferred because they suppress both low‑frequency impact noise and high‑frequency air‑pumping noise, and they must retain these properties over the pavement’s service life by resisting raveling, polishing, and other forms of degradation. Compatibility with the expected vehicle mix, long‑term durability against traffic‑induced polishing, climate effects, and the ability to meet FHWA noise‑abatement criteria are also essential. Finally, the texture’s interaction with permeability influences storm‑water runoff and can affect thermal or albedo characteristics that impact surrounding energy use, completing the set of criteria that guide the selection and specification of surface texture for a given application. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=dea5f3c1 src=fhwa-hif-15-002::tab:6-3 -->
+<p>The table below lists the FHWA noise abatement criteria (NAC) in dBA for various activity categories.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-surface-texture-1-cap" tabindex="0"><table class="ct-table" id="ct-surface-texture-1" aria-describedby="ct-surface-texture-1-sum">
+<caption id="ct-surface-texture-1-cap">FHWA noise abatement criteria in dBA (hourly A-weighted sound level) (FHWA 2011b).</caption>
+<thead>
+<tr><th scope="col">Activity Category</th><th scope="col">NAC, $\mathbf { L } _ { \mathbf { e q } } ( \mathbf { h } ) ^ { * }$</th><th scope="col">Description of Activity Category</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">A</th><td>57 (exterior)</td><td>Lands on which serenity and quiet are of extraordinarysignificance and serve an important public need and wherethe preservation of those qualities is essential if the area is tocontinue to serve its intended purpose.</td></tr>
+<tr><th scope="row">B</th><td>67 (exterior)</td><td>Residential</td></tr>
+<tr><th scope="row">C</th><td>67 (exterior)</td><td>Active sport areas, amphitheaters, auditoriums, campgrounds,cemeteries, day care centers, hospitals, libraries, medicalfacilities, parks, picnic areas, places of worship, playgrounds,public meeting rooms, public or nonprofit institutionalstructures, radio studios, recording studios, recreation areas,Section 4(f) sites, schools, television studios, trails, and trailcrossings</td></tr>
+<tr><th scope="row">D</th><td>52 (interior)</td><td>Auditoriums, day care centers, hospitals, libraries, medicalfacilities, places of worship, public meeting rooms, public ornonprofit institutional structures, radio studios, recordingstudios, schools, and television studios</td></tr>
+<tr><th scope="row">E</th><td>72 (exterior)</td><td>Hotels, motels, offices, restaurants/bars, and other developedlands, properties or activities not included in A-D or F.</td></tr>
+<tr><th scope="row">F</th><td></td><td>Agriculture, airports, bus yards, emergency services,industrial, logging, maintenance facilities, manufacturing,mining, rail yards, retail facilities, shipyards, utilities (waterresources, water treatment, electrical), and warehousing</td></tr>
+<tr><th scope="row">G</th><td></td><td>Undeveloped lands that are not permitted for development</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-surface-texture-1-sum">Rows list activity categories A through G, columns give noise abatement criteria and descriptions for each category.</p>
+<p class="ct-notes">Notes: { } ^ { * } \mathrm { L } _ { \mathrm { e q } } ( \mathrm { h } ) is the sound pressure averaged over 1 hour.</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 6-3.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 216–245)</small></p>
+<p>Improving surface‑texture performance begins with rigorous construction‑level smoothness controls. A strong quality‑assurance program that targets a high‑quality smoothness index—defined as the mean International Roughness Index (IRI) less two standard deviations, typically 57 to 72 inches per mile (0.9 to 1.2 m/km)—has been shown to substantially lower rolling resistance and vehicle fuel use. Achieving this level of smoothness requires careful attention to compaction, especially around utility cuts, and the placement of utilities outside heavily trafficked lanes to prevent abrupt roughness buildup. When roughness does develop, maintenance and rehabilitation treatments such as concrete grinding, grooving, or slab replacement can restore a smooth wheel path and preserve macrotexture. For concrete pavements, directional texturing and the flush‑grind‑and‑groove treatment of the Next Generation Concrete Surface provide negative macrotexture that enhances air permeability, reduces noise, and promotes rapid water drainage, while diamond grinding and grooving remain the quietest options. Asphalt surfaces benefit from open‑graded friction courses and rubberized open‑graded asphalt concrete with a high binder content; these materials increase macrotexture, maintain air permeability, and can lower rolling resistance, delivering noise reductions of two decibels or more for roughly a decade. Thin overlays of polymer‑modified or stone‑matrix asphalt (SMA) mixtures further preserve permeability and resist raveling. Structural responsiveness can be limited by increasing pavement layer thickness and using stiffer mix designs, as a given percentage change in thickness generally has a greater effect on reducing deformation than an equivalent change in stiffness. Building longer‑life pavements and scheduling more frequent maintenance keep roughness low, macrotexture adequate, and structural deformation minimal, thereby mitigating texture‑related fuel‑use penalties throughout the pavement’s service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 218–229)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation of surface texture relies on a coordinated set of laboratory, field, and long‑term performance data.  In the field, agencies routinely acquire longitudinal wheel‑path profiles on a regular (typically annual or biannual) schedule using high‑speed vehicles equipped with laser profilers.  The International Roughness Index (IRI) derived from these profiles serves as the principal metric for characterizing pavement roughness, while macrotexture—expressed as mean profile depth (MPD) or mean texture depth (MTD)—is obtained on asphalt surfaces and on concrete pavements that lack directional textures (such as tining, grooving, or grinding) with the same profiling equipment.  Empirical evidence shows that a one‑millimetre increase in MPD (0.039 in) can raise vehicle fuel consumption by roughly two percent at a speed of 56 km/h (35 mi/h).  Laboratory investigations complement the field work; the Purdue University Tire‑Pavement Test Apparatus provides controlled measurements of how texture influences tire‑pavement noise, and data from this apparatus feed a web‑based tool that estimates joint‑slap noise by accounting for joint geometry, existing texture noise levels, and vehicle speed, with additional validation from the MnROAD test track in Minnesota.  Field‑based acoustic assessments employ two continuous‑measurement methods that capture tire‑pavement noise at highway speeds, notably the Close‑Proximity (CPX) technique, which uses specialized equipment to isolate pavement‑generated sound.  Long‑term performance monitoring of noise‑reducing textures indicates that rubberized open‑graded asphalt concrete can sustain an overall OBSI reduction of two decibels or more—relative to a standard dense‑graded asphalt—for an average of about ten years in California.  Together, these laboratory tests, high‑speed profiling surveys, and durability studies furnish engineers with the quantitative evidence needed to assess and manage surface texture for fuel efficiency, safety, and noise mitigation over the pavement’s service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 221–245)</small></p>
+<p>Surface texture governs pavement performance through three interrelated mechanisms—roughness, macrotexture, and structural responsiveness—each of which influences vehicle rolling resistance, fuel use, emissions, safety, comfort, noise, and durability. Roughness, which can be introduced by construction practices and later amplified as distresses such as rutting or cracking develop, is the primary determinant of fuel consumption; it is quantified with the International Roughness Index (IRI) and can be reduced through smoothness‑oriented maintenance. Macrotexture, expressed by the mean profile depth (MPD), provides the essential wet‑weather friction that mitigates hydroplaning and wet‑weather crashes, yet an increase of about one millimetre in MPD raises fuel consumption for heavy trucks traveling at roughly 56 km/h by approximately two percent, with protruding stones (positive macrotexture) exerting a larger penalty than depressions. Because macrotexture also controls tire‑pavement noise—enhancing low‑frequency vibration while opening air passages that damp high‑frequency aerodynamic noise—designers select texture‑producing treatments such as diamond grinding, longitudinal tining, or open‑graded mixes that create stable, low‑noise surfaces and specify aggregate characteristics that balance skid resistance against the fuel‑economy penalty. Structural responsiveness, dictated by layer thickness, stiffness, and the viscoelastic properties of the pavement materials, determines how much deformation‑related energy is lost under varying temperatures, speeds, and loads; thus, design choices for layer composition directly affect durability and the magnitude of rolling resistance. Throughout the pavement’s life, construction quality must limit excessive roughness and macrotexture, while maintenance actions—grinding, surface replacement, or other rehabilitation treatments—are timed and selected to preserve the intended texture, retain air permeability, resist raveling, and sustain the performance, safety, and environmental benefits envisioned in the design. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 216–245)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

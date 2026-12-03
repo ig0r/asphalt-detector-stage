@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concrete Pavement Construction Sustainability</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html" class="active" aria-current="page">Concrete Pavement Construction Sustainability</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><span class="crumb-sep">›</span><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><span class="crumb-sep">›</span><span class="crumb-current">Concrete Pavement Construction Sustainability</span></nav>
+<article><h1>Concrete Pavement Construction Sustainability</h1>
+<div class="meta"><div class="part-of">Part of: <a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a> <span class="edge edge-taxonomic" title="Concrete Pavement Construction Sustainability is a topic under Sustainability of Pavement Construction Operations.">is-subtopic-of</span></div><div class="edge-reading">Concrete Pavement Construction Sustainability is a topic under Sustainability of Pavement Construction Operations.</div><div>Created 2026-11-25 · Updated 2026-12-02</div></div>
+<p>Concrete pavement construction sustainability is a decision‑support framework that guides the selection of concrete materials, mix constituents, water sources, and construction approaches to achieve a long‑service‑life pavement with reduced environmental impact. It operates by encouraging lower Portland cement content, the incorporation of recycled or supplementary cementitious materials, appropriate use of fibers or geosynthetics, and water‑management strategies such as grey‑water recycling, while weighing single‑lift versus multi‑lift construction through life‑cycle cost, fuel consumption, emissions, and expected durability [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The concept is defined by its focus on durability and surface smoothness, right‑sized equipment, rigorous quality‑assurance practices, and the balanced consideration of economic, environmental, and societal factors throughout the construction and early‑maintenance phases [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Concrete Pavement Construction Sustainability”</strong> also include the following subtopics: <a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 192" width="242" height="192" role="group" aria-label="Concept map: Concrete Pavement Construction Sustainability and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="32">Concrete Pavement</tspan> <tspan x="121" y="48">Construction Sustainability</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="waste-treatment-processes-for-pavement-materials" data-desc="Waste‑treatment processes for pavement materials are on‑site systems that capture concrete wash water to prevent toxic discharge into surface water, groundwater, or drainage, typically using…"><title>Waste‑treatment processes for pavement materials are on‑site systems that capture concrete wash water to prevent toxic discharge into surface water, groundwater, or drainage, typically using…</title><a href="waste-treatment-processes-for-pavement-materials.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Waste Treatment</tspan> <tspan x="121" y="160">Processes for…</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>Concrete Pavement Construction Sustainability incorporates <a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a> as a method to manage wash water, ensuring that recycled grey water meets quality limits for chloride and solids before reentry into the batch plant. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The on-site containment system supports the framework’s water-management strategies by preventing toxic discharge while balancing environmental protection with economic sizing considerations. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></div></details>
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>Concrete Pavement Construction Sustainability is intended to support the decision of which concrete materials, mix constituents, water source, and construction approach to specify for a pavement project. It guides the selection of mixes that lower Portland cement content, incorporate recycled, co‑product, or waste materials and marginal aggregates, and add fibers or geosynthetics, while also reducing water use in concrete production. The concept further directs the choice of mixing water, evaluating whether recycled wash (grey) water can be used provided it meets quality limits on organic contaminants and does not compromise strength or durability. In addition, it informs the selection between single‑lift and multi‑lift construction methods by weighing life‑cycle costs, fuel consumption, emissions, and expected service life, ensuring that the chosen approach maximizes operational efficiency, meets required trade‑off thresholds, and delivers a longer service life with reduced energy use and greenhouse‑gas emissions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (p. 24), Ch. 11 (pp. 106–205)</small></p>
+<p>Concrete pavement construction sustainability seeks to overcome a set of interrelated problems that threaten environmental, economic, and service‑life objectives. The foremost problem is the high energy consumption and greenhouse‑gas emissions tied to producing Portland cement, especially in traditional high‑cement Type III mixes that can contain as much as 801 lb/yd³ (475 kg/m³). Reducing cement content by incorporating supplementary cementitious materials such as fly ash, CKD, LKD, or low‑carbon binders like CSA directly lowers those emissions. At the same time, concrete production uses large volumes of water for mixing and equipment cleaning, creating risks of local water depletion, added energy for potable‑water delivery, and potential strength loss if contaminants exceed limits on chlorides, solids, and organics. The sustainability goal therefore includes selecting water that meets quality, environmental impact, and cost criteria and adopting grey‑water recycling technologies that keep contaminant levels within acceptable thresholds while cutting fresh‑water demand. Additional needs focus on improving durability and reducing cracking so that pavements last longer with less material input. Fibers that enable wider joint spacing or thinner slabs and geosynthetics that reinforce soils and control reflection cracking are employed to achieve thinner structural layers, reduced cracking, and extended service life. Low‑carbon soil stabilizers such as fly ash are preferred when they can meet performance requirements without causing issues like heaving. A further performance goal is to guarantee high‑quality construction throughout hauling, placement, and finishing, because poor construction can negate the benefits of optimized design, durable or recycled materials, and efficient cement production. Maximizing operational efficiency—by matching equipment size to production capacity, balancing fuel consumption and emissions against life‑cycle costs, and maintaining rigorous quality‑assurance practices—preserves material properties, extends pavement longevity, and reduces environmental impacts, including wash‑water discharges. In sum, the concept addresses the need to lower energy use and GHG emissions, reduce fresh‑water consumption, enhance durability, and ensure construction quality so that pavements achieve a long service life while minimizing environmental, economic, and societal impacts. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (p. 24), Ch. 11 (pp. 106–340)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Concrete‑pavement construction sustainability can be applied across the full spectrum of concrete‑pavement projects, from brand‑new installations to major rehabilitations and even routine preservation treatments.  Whether the work involves a single‑lift surface, a two‑lift (or other multi‑lift) structure, staged construction, or a composite pavement, the same set of sustainability actions—right‑sized equipment, reduced fuel consumption and emissions, careful on‑site water management, and rigorous quality‑assurance practices—are relevant.  The guidance is centered on the construction phase, covering every activity from subgrade preparation through finishing and curing, but it also extends to maintenance interventions such as early‑opening full‑depth repairs and diamond‑grinding that aim to preserve smoothness and extend service life.  Because the long service life of a concrete pavement is the primary driver of its sustainability, the approach is appropriate regardless of the existing condition of the asset; however, the most immediate environmental and energy benefits are realized on high‑traffic (high‑volume) routes where reduced material use and sustained smoothness translate into measurable greenhouse‑gas and energy savings.  On lower‑traffic segments the same methods are still applicable, though the payback period may be longer.  In all cases, achieving the full sustainability potential hinges on high‑quality construction and ongoing quality‑control measures that protect the pavement’s durability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 199–340)</small></p>
+<p>Sustainability measures for concrete pavement become inappropriate when their inherent drawbacks outweigh the intended benefits. High‑volume fiber reinforcement, for example, is unsuitable when the fiber fraction required to improve ductility begins to impair mixture workability and raises the concrete’s overall environmental impact. Geosynthetic reinforcement is only justified when the design and placement can be guaranteed to deliver the desired performance—such as reflection‑crack control and extended service life—relative to its cost; if that certainty cannot be achieved, a conventional material or design should be selected instead. Soil stabilizers that either generate a high carbon footprint, as with lime produced by calcining limestone, or that cause adverse reactions like soil heaving, also render the sustainability approach inappropriate, prompting the use of alternative stabilizers or a different pavement structure.</p>
+<p>Construction‑process strategies such as single‑lift paving and aggressive equipment right‑sizing are less appropriate when the primary project objective is superior initial smoothness and long service life. In those situations the additional fuel consumption and emissions associated with a multi‑lift or staged placement are justified because the smoother surface reduces life‑cycle energy use and greenhouse‑gas emissions, outweighing the environmental advantage of fewer paving passes. Moreover, the benefit of recycling concrete wash water is lost if reliable collection and disposal cannot be ensured; under such conditions conventional water‑management practices or stricter controls must replace wash‑water recycling.</p>
+<p>Finally, sustainability strategies that rely on reduced material use or lower‑impact mixes are not justified on low‑traffic segments because the energy and GHG savings accrue so slowly that the payback may never be realized within the pavement’s service life. Likewise, any treatment that fails to produce and maintain a smooth riding surface diminishes the expected environmental advantages, making conventional preservation methods or an alternative construction approach preferable. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 123–340)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>Implementing sustainable concrete pavement construction requires a comprehensive data package. Water‑quality data must be collected, measuring chlorides, suspended solids and other contaminants to confirm that mixing water will not impair concrete strength or durability. The availability and drawdown potential of local water sources—wells, streams, ponds—must be quantified, together with the energy and infrastructure needed to deliver potable water. Economic data on the cost of acquiring, treating, or recycling wash water are needed to assess the feasibility of grey‑water use. Site‑specific geotechnical information, including existing soil type and the local supply of recycled construction waste materials, is essential for selecting appropriate soil stabilizers and preventing heave. Performance criteria such as desired joint spacing, reflection‑crack control, and target service life guide the selection and dosage of fibers and geosynthetics, and cost data must be gathered to verify that the added material benefits outweigh their expense. The carbon footprint of stabilizers—high for lime due to calcination, potentially low for fly ash, CKD, LKD when locally sourced—must be evaluated. Construction‑process data are also required. Haul‑route geometry and equipment maneuverability dictate the type, size and number of trucks and pavers needed to maintain continuous operation at optimal speed. Quantitative fuel‑consumption and emission factors, together with both initial and life‑cycle cost estimates, enable trade‑off analysis between single‑lift and multi‑lift construction options. Placement of wash‑out collection containers at least 50 ft from drains, ditches and surface waters, and sizing them appropriately, prevents contaminant release. Mixture‑specific condition data—including cement type, cement content per cubic yard, and any high‑dose accelerators—must be recorded, as these dominate embodied energy and greenhouse‑gas emissions. As‑built slab smoothness and the traffic volume on the segment are needed to calculate use‑phase energy use and emissions, recognizing that low‑traffic segments may delay the realization of environmental benefits. Quality‑assurance measurements of mixture stiffness, workability, slump, unit weight, thickness, strength or maturity, and curing practices complete the data set required to ensure the pavement achieves its intended longevity. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 106–340)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>When assessing the sustainability of concrete pavement construction, a range of material, mix‑design, and construction‑process alternatives should be examined side‑by‑side. The options begin with the aggregate and binder side of the mix, where improved aggregate gradations can be paired with partial substitution of Portland cement by limestone‑enhanced or blended cements, and where supplementary cementitious materials such as fly ash, slag, or other pozzolans can replace a portion of the cement. Reducing the water‑to‑cement ratio further cuts embodied energy, while increasing the share of recycled, co‑product or waste materials and marginal aggregates lowers the demand for virgin resources. On the reinforcement front, adding fibers to thin bonded overlays can improve mechanical performance and permit thinner slabs, and incorporating geosynthetics can stabilize zones where conventional methods struggle, potentially accelerating construction. Soil stabilizers present another decision point: lime, which carries a high carbon cost due to calcination, can be contrasted with low‑carbon alternatives such as fly ash, cement kiln dust, or lime kiln dust when those materials are locally available and meet performance criteria. The mix‑design itself can be varied by comparing a high‑cement Type III mixture that includes a high dose of accelerator (801 lb/yd³ or 475 kg/m³) with a calcium‑sulfo‑aluminate (CSA) mixture that uses less cement (657 lb/yd³ or 380 kg/m³), capturing the major differences in material‑related energy use and greenhouse‑gas emissions. Construction sequencing offers further alternatives, notably the choice between a single‑lift pavement and a multi‑lift structure, each influencing fuel consumption, emissions, and life‑cycle cost. Water management can be addressed by selecting prefabricated wash‑out water containers versus self‑installed above‑ground or below‑ground tanks, and by recycling on‑site “grey water” from equipment cleaning for batch‑plant use rather than disposing it. Finally, surface finishing can be varied through diamond‑grinding treatments that achieve different smoothness levels, recognizing that smoother as‑constructed surfaces reduce energy use and emissions during the use phase. Each of these alternatives should be evaluated against life‑cycle impact criteria—including embodied energy, greenhouse‑gas emissions, material transport distances, durability, service life, construction speed, workability, cost, fuel consumption, and potential water contamination—using the specific data on cement content, water use, aggregate source, reinforcement type, stabilizer choice, lift configuration, water‑handling system, and surface smoothness to set performance thresholds. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (p. 24), Ch. 11 (pp. 123–340)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>The decision framework for concrete‑pavement construction sustainability should be anchored chiefly in the ability of the pavement to endure a long service life, because durability underpins the overall sustainability of the facility. That durability is achieved only when the concrete mix and construction practices meet performance requirements that protect strength, resist deterioration, and produce a smooth surface that retains its ride quality over time. At the same time, the economic dimension—both the upfront investment and the life‑cycle cost of maintenance, repair, and replacement—must be weighed against the environmental footprint of the construction process, including the consumption of cement, accelerators, fuel, and the associated emissions. The environmental and societal dimensions, reflected in the impact on water resources, energy use, and broader public concerns, complete the set of controlling factors. Consequently, durability, performance, cost, sustainability, and public impact together dominate the decision hierarchy, while safety, schedule, and accessibility play secondary, supporting roles. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 106–340)</small></p>
+<p>The foremost priority in weighting sustainability criteria for concrete pavement construction is securing a long service life, because durability underpins the overall environmental and economic performance of the pavement. Achieving that durability depends heavily on construction quality, especially the ability to produce and maintain a smooth riding surface; smoothness governs the majority of life‑cycle energy use and greenhouse‑gas emissions, particularly on high‑traffic routes. Once a durable, smooth pavement is assured, the next tier of weighting balances economic considerations—both initial outlays and life‑cycle costs—against environmental impacts such as fuel consumption and emissions associated with construction activities. For example, a single‑lift paving approach reduces the number of equipment passes and therefore fuel use, but it may compromise initial smoothness and shorten service life, whereas a multi‑lift method improves smoothness and extends maintenance intervals at the expense of higher fuel consumption. Agencies should therefore quantify fuel‑usage data and cost estimates for each alternative and select the option that best aligns with their sustainability objectives. After economic and environmental trade‑offs are addressed, material‑level factors receive a lower weight. Reducing cement content and limiting high‑impact admixtures, such as accelerators, lowers embodied energy and emissions, but the differences in net energy consumption, greenhouse‑gas emissions, and payback time between material choices (for instance, a Type III Portland mixture with 801 lb/yd³ cement and 63 lb/yd³ accelerator versus a CSA mixture with 657 lb/yd³ cement) are modest compared with the influence of smoothness. Consequently, the weighting hierarchy proceeds from long‑term service life and smoothness, through economic and fuel‑related impacts, to material composition, with each tier refined through a comprehensive life‑cycle analysis that quantifies benefits and informs the qualitative trade‑off assessment. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=fecb28df src=fhwa-hif-15-002::tab:5-11 -->
+<p>The table below lists fuel consumption and CO2 emissions for typical concrete pavement construction equipment.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-concrete-pavement-construction-sustainability-1-cap" tabindex="0"><table class="ct-table" id="ct-concrete-pavement-construction-sustainability-1" aria-describedby="ct-concrete-pavement-construction-sustainability-1-sum">
+<caption id="ct-concrete-pavement-construction-sustainability-1-cap">Energy efficiency and CO2 emissions for typical equipment used for concrete pavement construction (compiled from Santero and Horvath 2009a and Skolnik, Brooks, and Oman 2013).</caption>
+<thead>
+<tr><th id="ct-concrete-pavement-construction-sustainability-1-h0-0" scope="col">ConstructionActivity</th><th id="ct-concrete-pavement-construction-sustainability-1-h0-1" scope="col">Equipment</th><th id="ct-concrete-pavement-construction-sustainability-1-h0-2" scope="col">HorsepowerRange</th><th id="ct-concrete-pavement-construction-sustainability-1-h0-3" scope="col">FuelConsumptionRange (gal/hr)</th><th id="ct-concrete-pavement-construction-sustainability-1-h0-4" scope="col">CO2 EmissionsRange (lb/hr)</th></tr>
+</thead>
+<tbody>
+<tr><th id="ct-concrete-pavement-construction-sustainability-1-h1-0" scope="row">Concrete mixing in truck</th><td headers="ct-concrete-pavement-construction-sustainability-1-h0-1 ct-concrete-pavement-construction-sustainability-1-h1-0">Mixing truck</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-2 ct-concrete-pavement-construction-sustainability-1-h1-0">--</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-3 ct-concrete-pavement-construction-sustainability-1-h1-0">6-10</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-4 ct-concrete-pavement-construction-sustainability-1-h1-0">136-226</td></tr>
+<tr><th id="ct-concrete-pavement-construction-sustainability-1-h2-0" scope="row" rowspan="3">Concrete Paving</th><td headers="ct-concrete-pavement-construction-sustainability-1-h0-1 ct-concrete-pavement-construction-sustainability-1-h2-0">Slipform paver</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-2 ct-concrete-pavement-construction-sustainability-1-h2-0">100-250</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-3 ct-concrete-pavement-construction-sustainability-1-h2-0">5-13</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-4 ct-concrete-pavement-construction-sustainability-1-h2-0">113-294</td></tr>
+<tr><td headers="ct-concrete-pavement-construction-sustainability-1-h0-1 ct-concrete-pavement-construction-sustainability-1-h2-0">Texture/curingmachine</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-2 ct-concrete-pavement-construction-sustainability-1-h2-0">70</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-3 ct-concrete-pavement-construction-sustainability-1-h2-0">5</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-4 ct-concrete-pavement-construction-sustainability-1-h2-0">113</td></tr>
+<tr><td headers="ct-concrete-pavement-construction-sustainability-1-h0-1 ct-concrete-pavement-construction-sustainability-1-h2-0">Concrete saw</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-2 ct-concrete-pavement-construction-sustainability-1-h2-0">10-40</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-3 ct-concrete-pavement-construction-sustainability-1-h2-0">0.5-1</td><td headers="ct-concrete-pavement-construction-sustainability-1-h0-4 ct-concrete-pavement-construction-sustainability-1-h2-0">11-23</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-concrete-pavement-construction-sustainability-1-sum">Rows list construction activities and specific equipment, columns provide performance metrics for each.</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 5-11.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 199–340)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>The evaluation of concrete pavement construction sustainability relies on a two‑pronged analytical approach. First, a qualitative assessment examines the interactions and trade‑offs among economic, environmental, and societal impacts, providing a framework for judging construction quality, material selection, and process efficiency. This qualitative insight is then reinforced by a comprehensive life‑cycle assessment that delivers quantitative estimates of the benefits and impacts associated with any proposed improvement. In parallel, the analysis explicitly compares economic factors—both initial outlays and life‑cycle costs—with environmental impact metrics such as fuel consumption and emissions. The resulting cost‑benefit comparison of alternative construction techniques is weighed against the agency’s overarching sustainability goals, ensuring that decisions balance economic efficiency with environmental stewardship. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 199–205)</small></p>
+<p>The sustainability assessment rests on a series of interrelated assumptions. It presumes that reducing the proportion of Portland cement—by employing improved aggregate gradations, blended cements, supplementary cementitious materials, and larger shares of recycled or marginal aggregates—will lower the energy and greenhouse‑gas emissions of concrete production while preserving durability. It also assumes that the addition of fibers will increase ductility enough to permit thinner slabs and longer joint spacing, that an appropriate fiber type and volume can be identified without compromising workability, and that geosynthetics, when carefully designed and placed, will provide the intended reinforcement and crack‑control benefits. Soil stabilizers are taken to have low carbon footprints when sourced locally, and the analysis further assumes that the most efficient equipment can be selected and right‑sized to match haul routes, allowing the paver to operate at its optimal speed, and that construction effort and service life are identical for alternative cement mixes, so any differences in energy use or emissions are attributed solely to material choice. Underlying these assumptions is the use of generic life‑cycle inventory data for materials and agency‑based estimates of treatment life.</p>
+<p>Uncertainty arises at each step. Trade‑offs between higher‑quality or recycled aggregates and the transportation impacts of moving them over longer distances may offset the anticipated environmental gains, and the broader implementation of recycled‑content and marginal aggregates remains uncertain. Restrictive specifications could produce unintended consequences. The optimal fiber type and dosage are not well defined; high‑volume fractions can degrade mixture workability and potentially negate environmental benefits. The performance of geosynthetics depends on precise design and placement, creating doubt about achieving the projected lifespan relative to cost. Soil stabilizers may trigger chemical reactions such as heaving, and lime, despite being locally available, can carry a high carbon impact. Operational fuel consumption and emissions vary widely with concrete stiffness, workability, finishing characteristics, weather‑related haul‑time restrictions, and the effectiveness of equipment right‑sizing. Data on embodied energy for different cement types are sparse and variable, and the case studies examined only a few high‑traffic scenarios with a limited replacement rate (about three percent of slabs), leaving the influence of smoothness and low‑traffic routes less certain. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (p. 24), Ch. 11 (pp. 123–340)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>The range of sustainable options for concrete pavement construction is tightly bounded by a suite of regulatory and design constraints. Mixing water must satisfy quality criteria that prohibit organic material and keep chlorides, suspended solids, and other contaminants within the limits set out in the agency’s tables, thereby restricting the proportion of recycled wash water that can be used without jeopardizing concrete strength or durability. Environmental rules further require that wash water never reach surface waterways, drainage systems, or groundwater; projects must therefore provide on‑site collection tanks that are sized for the anticipated volume and positioned at least fifty feet from any drain, ditch, or surface water feature. Quality‑assurance directives, notably the ACPA 2008 and 2010 references, impose additional standards on equipment maintenance, limit haul times during hot weather, and mandate rigorous mixture testing and curing procedures, while also dictating that hauling, paving, and finishing equipment be kept free of hardened concrete buildup. Equipment selection must align with the paver’s most efficient operating speed and the constraints of the haul route. Finally, material specifications dictate the permissible cement types and admixture dosages: the AASHTO M 85 Type III cement mix is limited to a cement content of 801 lb/yd³ (475 kg/m³) and a high accelerator dosage of 63 lb/yd³ (37 kg/m³), whereas the Caltrans‑specified calcium‑sulfo‑aluminate (CSA) mix is capped at 657 lb/yd³ (380 kg/m³) with lower accelerator use. These agency‑issued standards and design requirements constitute the primary constraints on the selection of low‑impact concrete mixes and the broader sustainable construction practices. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=4bf3325b src=fhwa-hif-15-002::tab:3-9 -->
+<p>The table below shows the effects of recycled water quality on concrete properties.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-concrete-pavement-construction-sustainability-2-cap" tabindex="0"><table class="ct-table" id="ct-concrete-pavement-construction-sustainability-2" aria-describedby="ct-concrete-pavement-construction-sustainability-2-sum">
+<caption id="ct-concrete-pavement-construction-sustainability-2-cap">Effect of recycled water on concrete properties (Taylor et al. 2006).</caption>
+<thead>
+<tr><th scope="col">Recycled Water with</th><th scope="col">Water Demand</th><th scope="col">Setting Time</th><th scope="col">Compressive Strength</th><th scope="col">Permeability</th><th scope="col">Freeze-thawResistance</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Solid contents within ASTM C94 limits (≤ 8.9 kg/m3 or ≤15 lb/yd3)</th><td>←→</td><td>←→</td><td>←→</td><td>←→</td><td>←→</td></tr>
+<tr><th scope="row">High solid contents(&gt; 8.9 kg/m³ or &gt;15 lb/yd3)</th><td>↑</td><td>↓</td><td>1**</td><td>↑**</td><td>←→</td></tr>
+<tr><th scope="row">High solid contents and treated with hydration stabilizing admixture</th><td>←→</td><td>←→</td><td>←→</td><td>no data</td><td>no data</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-concrete-pavement-construction-sustainability-2-sum">Rows list recycled water conditions, columns give effects on concrete properties.</p>
+<p class="ct-notes">Notes: Source: After Lobo and Mullings (2003) * Compared to reference concrete with tap water. ** Strength and permeability effects were related to increased mixing water content. Key: ↓ decreased ↑ increased ↔ no trend</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 3-9.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 106–340)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Success for concrete pavement construction sustainability is achieved when the pavement delivers the design‑intended service life while using the least amount of water, fuel, and emissions, and when it maintains high quality and durability throughout its life. This outcome depends on adopting lower‑impact materials such as mixes with reduced cement content and limited accelerator dosage, creating an as‑constructed surface that remains smooth for an extended period, and employing recycled grey‑water for concrete mixing within defined contaminant limits. It also requires right‑sizing equipment to minimize fuel consumption and emissions, and implementing rigorous quality‑assurance testing of air content, slump, unit weight, thickness, strength or maturity, and vibration frequency. Success is measured by confirming that the mixing water meets the three decision criteria—free of organic contaminants, low environmental impact, and economically acceptable—and that recycled wash water stays within the chloride and solids limits shown in Table 3‑8 while its influence on concrete properties is tracked via Table 3‑9. Fuel use and emissions are tracked against right‑sized benchmarks, and wash‑out water is verified to be fully contained at least 50 ft from drains or surface water. The actual service life of the pavement is recorded and compared to design expectations, and a comprehensive life‑cycle assessment quantifies total energy consumption, greenhouse‑gas emissions, and other environmental, economic, and societal impacts relative to baseline high‑cement, high‑accelerator mixes, with smoothness retention and payback time serving as additional performance thresholds. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=e33d354d src=fhwa-hif-15-002::tab:3-8 -->
+<p>The table below specifies limits and test methods for harmful contaminants in grey water used in concrete mixtures.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-concrete-pavement-construction-sustainability-3-cap" tabindex="0"><table class="ct-table" id="ct-concrete-pavement-construction-sustainability-3" aria-describedby="ct-concrete-pavement-construction-sustainability-3-sum">
+<caption id="ct-concrete-pavement-construction-sustainability-3-cap">Harmful contaminants, tests methods and limits for grey water to be used in concrete mixtures (Taylor et al. 2006).</caption>
+<thead>
+<tr><th scope="col">Maximum Conc. In Combined Water</th><th scope="col">Limits, ppm</th><th scope="col">Test Method</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Chloride as Cl-PrestressedOther Reinforced Concrete</th><td>5001000</td><td>ASTM C 114</td></tr>
+<tr><th scope="row">Sulfate as SO4</th><td>3000</td><td>ASTM C 114</td></tr>
+<tr><th scope="row">Alkalis as (Na2O +0.658 K2O)</th><td>600</td><td>ASTM C 114</td></tr>
+<tr><th scope="row">Total Solids by Mass</th><td>50,000</td><td>ASTM C 1603</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-concrete-pavement-construction-sustainability-3-sum">Rows list Maximum Conc. In Combined Water; columns give Limits, ppm, Test Method.</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 3-8.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 106–340)</small></p>
+<p>Results should be captured through a comprehensive QA program that records concrete mix consistency (air, slump, unit weight), thickness, and strength or maturity, as well as equipment performance such as fuel use and emissions. All observations—mix test logs, equipment fuel‑consumption data, wash‑water collection records, and equipment‑maintenance reports—are documented in project files and compared against the typical ranges and fuel‑usage factors published for single‑lift and multi‑lift methods. By analysing these documented results, agencies can evaluate the trade‑offs between construction options, right‑size equipment, and adjust future specifications or construction‑process choices to improve sustainability outcomes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the tightening of emission limits for construction vehicles, highlighting the regulatory context for reducing equipment-related environmental impacts.</p>
+<!-- concept-compliance:begin fig=9940d3de n=1 -->
+<figure class="cmp-figure" id="cmp-concrete-pavement-construction-sustainability-1">
+<img src="assets/concrete-pavement-construction-sustainability/9940d3de0372757f7cc6dc5042b6e9af0ebfe19222d510a03fab67b77848ae77.jpg" alt="Line chart showing PM emissions against NMHC + NOx for two engine power ranges across four EPA tiers." aria-describedby="cmp-concrete-pavement-construction-sustainability-1-ld">
+<figcaption>EPA non-road diesel engine limits for construction vehicles with two different ranges of rated power illustrating tightening of the emission limits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-concrete-pavement-construction-sustainability-1-ld" hidden>
+<p>A line chart plots Particulate Matter (PM) emissions in g/kW-hr on the y-axis against the sum of NMHC and NOx emissions in g/KW-hr on the x-axis. The chart compares two engine power ranges: 75 ≤ kW &lt; 130 (red line with circle markers) and 450 ≤ kW &lt; 560 (blue line with square markers). Four tiers are highlighted with dashed boxes and shaded regions. Tier 4 (late 2015s) is at the bottom left near zero emissions. Tier 3 (late 2000s) and Tier 2 (early 2000s) show intermediate emissions levels. Tier 1 (late 1990s) is at the top right, indicating the highest emissions for both power ranges.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A line chart plots Particulate Matter (PM) emissions in g/kW-hr on the y-axis against the sum of NMHC and NOx emissions in g/KW-hr on the x-axis. The chart compares two engine power ranges: 75 ≤ kW &lt; 130 (red line with circle markers) and 450 ≤ kW &lt; 560 (blue line with square markers). Four tiers are highlighted with dashed boxes and shaded regions. Tier 4 (late 2015s) is at the bottom left near zero emissions. Tier 3 (late 2000s) and Tier 2 (early 2000s) show intermediate emissions levels. Tier 1 (late 1990s) is at the top right, indicating the highest emissions for both power ranges.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots Particulate Matter (PM) emissions against combined NMHC and NOx emissions for two engine power ranges across four regulatory tiers. The data illustrates the EPA&rsquo;s tiered approach to regulating emissions from non-road compression-ignition engines used in construction activities.</p>
+<p><small>[1] — Ch. 11 (pp. 203–205)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

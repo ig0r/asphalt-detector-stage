@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portland Cement Concrete</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html" class="active" aria-current="page">Portland Cement Concrete</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-materials.html">Pavement Materials</a><span class="crumb-sep">›</span><span class="crumb-current">Portland Cement Concrete</span></nav>
+<article><h1>Portland Cement Concrete</h1>
+<div class="meta"><div class="part-of">Part of: <a href="pavement-materials.html">Pavement Materials</a> <span class="edge edge-taxonomic" title="Portland Cement Concrete is a topic under Pavement Materials.">is-subtopic-of</span></div><div class="edge-reading">Portland Cement Concrete is a topic under Pavement Materials.</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>Portland cement concrete is a composite pavement material produced by proportioning hydraulic cement, supplementary cementitious binders, graded coarse and fine aggregates, water and a controlled entrained‑air system, often with chemical admixtures, to create a stiff, cohesive mix suitable for slip‑form paving and other structural surfaces[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The hydration of the cement matrix binds the aggregate skeleton into a dense, interlocked paste that, when cured, delivers the flexural strength, ride quality and freeze‑thaw durability required of modern pavements, with typical 28‑day flexural strengths of 600–800 lb/in² and an air‑void content of 5–7.5 percent to protect against ice‑induced damage[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Consistent batching, precise sequencing of ingredients and controlled mixing time are essential to maintain uniform fresh‑state workability (slump 0.5–1.5 in) and to ensure the long‑term mechanical and durability performance of the hardened concrete[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Portland Cement Concrete”</strong> also include the following subtopics: <a href="admixture.html">Admixture</a>, <a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a>, <a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a>, <a href="durability.html">Durability</a>, <a href="portland-cement.html">Portland Cement</a>, and <a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 1062 210" width="1062" height="210" role="group" aria-label="Concept map: Portland Cement Concrete and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="426" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="531" y="40">Portland Cement Concrete</tspan></text></g>
+    <path class="hd-edge" d="M531 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 267 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 443 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 619 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 795 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 971 V 128"/>
+    <g class="hd-child" data-slug="admixture" data-desc="An admixture is a chemically formulated additive, distinct from water, aggregates, or Portland cement, introduced during batching and composed primarily of organic compounds such as wood‑resin salts…"><title>An admixture is a chemically formulated additive, distinct from water, aggregates, or Portland cement, introduced during batching and composed primarily of organic compounds such as wood‑resin salts…</title><a href="admixture.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="152">Admixture</tspan></text></a></g>
+    <g class="hd-child" data-slug="concrete-mixture-proportioning" data-desc="Concrete mixture proportioning is the pre‑construction, systematic selection and balancing of cementitious materials—including Portland cement and supplementary cementitious materials—water…"><title>Concrete mixture proportioning is the pre‑construction, systematic selection and balancing of cementitious materials—including Portland cement and supplementary cementitious materials—water…</title><a href="concrete-mixture-proportioning.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">Concrete Mixture</tspan> <tspan x="267" y="160">Proportioning</tspan></text></a></g>
+    <g class="hd-child" data-slug="concrete-pavement-thermal-characteristics" data-desc="Concrete pavement thermal characteristics are the set of material properties—chiefly the coefficient of thermal expansion (CTE) of the coarse aggregate, surface albedo, thermal conductivity, specific…"><title>Concrete pavement thermal characteristics are the set of material properties—chiefly the coefficient of thermal expansion (CTE) of the coarse aggregate, surface albedo, thermal conductivity, specific…</title><a href="concrete-pavement-thermal-characteristics.html"><rect x="368" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="443" y="144">Concrete Pavement</tspan> <tspan x="443" y="160">Thermal…</tspan></text></a></g>
+    <g class="hd-child" data-slug="durability" data-desc="Durability is the capacity of aggregates and the concrete they form to retain their integrity when exposed to the service environment of a pavement; it is not an inherent material property but a…"><title>Durability is the capacity of aggregates and the concrete they form to retain their integrity when exposed to the service environment of a pavement; it is not an inherent material property but a…</title><a href="durability.html"><rect x="544" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="619" y="152">Durability</tspan></text></a></g>
+    <g class="hd-child" data-slug="portland-cement" data-desc="Portland cement is a fine grey powder that serves as the primary hydraulic binder in pavement concrete, produced by grinding clinker—formed from calcined limestone, silica, alumina, and iron—together…"><title>Portland cement is a fine grey powder that serves as the primary hydraulic binder in pavement concrete, produced by grinding clinker—formed from calcined limestone, silica, alumina, and iron—together…</title><a href="portland-cement.html"><rect x="720" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="795" y="152">Portland Cement</tspan></text></a></g>
+    <g class="hd-child" data-slug="supplementary-cementitious-materials-scm" data-desc="Supplementary cementitious materials (SCMs) are finely powdered mineral admixtures—derived from natural deposits or industrial by‑products such as fly ash, ground‑granulated blast‑furnace slag…"><title>Supplementary cementitious materials (SCMs) are finely powdered mineral admixtures—derived from natural deposits or industrial by‑products such as fly ash, ground‑granulated blast‑furnace slag…</title><a href="supplementary-cementitious-materials-scm.html"><rect x="896" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="971" y="144">Supplementary</tspan> <tspan x="971" y="160">Cementitious…</tspan></text></a></g>
+    <path class="hd-stub" d="M795 176 V 194"/>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a> balances <a href="portland-cement.html">Portland Cement</a> and <a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials</a> with aggregates and water to achieve target stiffness and <a href="durability.html">Durability</a>, while <a href="admixture.html">Admixture</a> additives modify the fresh-state behavior and air-void system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The resulting <a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a>, driven by the coefficient of thermal expansion and albedo, dictate the slab’s response to environmental temperature changes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (2)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a>, <a href="#ref-2">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (6)</summary><div class="subconcepts-body"><a href="admixture.html">Admixture</a> · <a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a> · <a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a> · <a href="durability.html">Durability</a> · <a href="portland-cement.html">Portland Cement</a> · <a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></div></details>
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Portland cement concrete is a composite pavement material made by mixing cementitious materials, aggregates, water and a controlled amount of entrained air, often with admixtures, to produce a stiff, cohesive mix suitable for slip‑form paving. The mix is proportioned to achieve objectives such as strength, durability, workability and sustainability, and when produced consistently it forms the structural surface of a pavement that provides the required flexural strength, ride quality and resistance to freeze‑thaw damage. Proper mixing and batch‑to‑batch uniformity are essential so that the concrete pavement performs reliably over its service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–111)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Portland cement concrete is a composite material in which a hydraulic cement matrix binds coarse and fine aggregates. The cement matrix consists primarily of Portland cement, often blended with supplementary cementitious materials such as fly ash, slag, or silica fume and with ground limestone, all conforming to standards such as AASHTO M 85/ASTM C150. Fine aggregate (sand) and coarse aggregate are selected and graded to provide an optimized particle‑size distribution that reduces the required cement paste, improves workability, and contributes to durability. Water is added to initiate hydration; the resulting chemical reaction produces a dense, interlocked paste that coats and chemically adheres to the aggregate particles. Air is present either as entrapped voids or, more commonly, as intentionally entrained microscopic bubbles; for most pavement mixes the air‑void content is controlled between about five and 7.5 percent to provide freeze‑thaw resistance while maintaining strength. Chemical admixtures are routinely incorporated to modify fresh‑state properties such as slump and setting time and to enhance hardened‑state performance. For slip‑form paving the fresh mix is kept relatively stiff, typically achieving a slump of 0.5 to 1.5 inches (13 to 38 mm). When properly proportioned and cured, the hardened concrete attains a flexural strength on the order of 600 to 800 lb/in² (4.2 to 5.5 MPa) at 28 days, delivering the stiffness and durability required for pavement applications. The overall structure is therefore a continuous cement paste matrix, interlocked with the aggregate skeleton and permeated by a controlled air‑void system, resulting in a solid mass with predictable mechanical and durability characteristics. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The microstructure of this composite material, including the distribution of entrained air voids within the cement paste, is illustrated in the figure below.</p>
+<!-- concept-compliance:begin fig=a5c57e47 n=1 -->
+<figure class="cmp-figure" id="cmp-portland-cement-concrete-1">
+<img src="assets/portland-cement-concrete/a5c57e479e422ba064113f1818d944b76aa1582b0718f60e57703d256febaf2e.jpg" alt="Micrograph of polished concrete showing the distribution of entrained air voids within the cement paste matrix.">
+<figcaption>Polished slab of concrete viewed through stereomicroscope showing entrained air voids in the cement paste. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image displays a polished slab of concrete viewed through a stereomicroscope, revealing a grey hydrated cement paste matrix. Dark circles representing entrained air voids are distributed throughout the paste, appearing as microscopic spherical bubbles. These bubbles are uniformly spaced and sufficiently close to protect the paste from damage during freezing and thawing.</p>
+<p><small>[1] — Ch. 11 (pp. 91–456)</small></p>
+<p>Variations in the constituents of Portland cement concrete—whether through the selection of different cements, aggregates, water, air‑void agents, or chemical admixtures, or through changes in their source—are reflected directly in the mixture proportions that are chosen to satisfy targets for workability, strength, durability, and sustainability. The hydraulic cement used today is most commonly a blend defined by AASHTO M 85/ASTM C150, incorporating Portland cement, supplementary cementitious materials, and ground limestone; replacing a portion of this cement with supplementary cementitious materials, inter‑grinded slag, pozzolan, or additional limestone allows the blend to retain or even improve mechanical strength and durability while reducing the overall cementitious content. Incorporating recycled concrete waste aggregates (RCWMs) or optimizing the aggregate size distribution similarly lowers the required cement dosage and enhances long‑term performance, provided that the grading is adjusted to maintain workability. Chemical admixtures, including accelerators that increase the rate of hydration and air‑entraining agents that create a controlled microscopic air‑void system, further tailor setting time, strength development, and freeze‑thaw resistance.</p>
+<p>Because central batching must be executed under tight control, any shift in composition or source that alters batch‑to‑batch consistency influences fresh‑state properties such as slump and finishability, and consequently the hardened properties including flexural strength and resistance to freeze‑thaw cycles, which affect ride quality and pavement life. The processing steps—sequencing of ingredients, mixing time, and avoidance of overmixing—govern the uniformity of the air‑void system and the homogeneity of both fresh and hardened concrete. Specifications limit the mixing time to a minimum of one minute plus 15 seconds per cubic yard and restrict drum revolutions to 300 after water is added, recognizing that overmixing can degrade performance. By carefully proportioning the ingredients to achieve the most economical use of available materials while meeting the required performance criteria, designers can adjust the concrete’s behavior without compromising its durability or constructability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 91–456)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>Portland‑cement concrete performance is governed by a suite of interrelated physical, mechanical, chemical, and thermal characteristics. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Physically, the mix must provide sufficient workability to allow placement and consolidation, which is commonly expressed by a slump in the range of 0.5 to 1.5 inches (13–38 mm). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] In addition, the air‑void system must be carefully controlled, with entrained air typically specified between 5.0 and 7.5 percent to create a void structure capable of accommodating freezing water. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Mechanically, the concrete’s ability to resist tensile stresses is reflected in its flexural strength, which for a 28‑day cure normally falls between 600 and 800 lb/in² (4.2–5.5 MPa) when measured by third‑point loading in accordance with AASHTO T 97. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Stiffness and lateral strain response are further described by the static (chord) modulus of elasticity and Poisson’s ratio, parameters that quantify deformation under longitudinal compressive stress and directly influence load distribution and layer durability. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Chemically, the properly entrained air‑void structure protects the cement paste from the deleterious effects of freeze‑thaw cycling and deicing chemicals, thereby preserving material integrity. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Thermally, the concrete must be able to endure repeated freezing and thawing cycles without appreciable loss of strength or durability, a condition achieved when the air‑void system and mix proportions are correctly specified. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] Together, these physical workability and air‑content requirements, the mechanical flexural strength and elastic modulus characteristics, and the chemical and thermal protective functions of the air‑void system constitute the key properties that determine the durability, long‑term stability, and overall performance of Portland‑cement concrete in pavement applications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 91–111); [2] — App. D (p. 425)</small></p>
+<p>The properties of Portland cement concrete are quantified through a combination of fresh‑ and hardened‑state tests that together define workability, durability, and strength class [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Fresh concrete slump is measured and kept low, typically between 0.5 and 1.5 inches (13 to 38 mm), to ensure a stiff mix suitable for slip‑form paving [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Entrained‑air content is determined and targeted to lie between 5.0 and 7.5 percent, providing protection against freeze‑thaw damage [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. After placement, the uniformity of the placed mix is verified using the procedures of AASHTO M 157, which assess consistency of the in‑place material [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Hardened concrete flexural strength is measured in a third‑point loading test in accordance with AASHTO T 97, with typical 28‑day values ranging from 600 to 800 lb/in² (4.2 to 5.5 MPa) [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. These measured fresh and hardened parameters, together with controlled batching, sequencing, and mixing time, are used to classify the concrete as a stiff, air‑entrained, high‑strength pavement material for the specified exposure conditions [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The static (chord) modulus of elasticity and Poisson’s ratio are obtained by testing intact cylindrical cores extracted from the pavement under longitudinal compressive stress [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Each core is cored from the field, assigned a layer number, and trimmed so that the specimen thickness does not exceed the thickness of the homogeneous layer from which it was taken [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The compression test follows ASTM C469‑02 as modified by the protocol, and the elastic response is calculated using the definitions of modulus and Poisson’s ratio given in ASTM E‑6 [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The resulting chord modulus and Poisson’s ratio values provide a quantitative characterization of the concrete’s elastic behavior, complementing the fresh‑ and hardened‑state measurements for a comprehensive property profile [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<p>The following figure illustrates the typical resilient modulus test used to further characterize the material&rsquo;s elastic properties.</p>
+<!-- concept-compliance:begin fig=a35271fe n=2 -->
+<figure class="cmp-figure" id="cmp-portland-cement-concrete-2">
+<img src="assets/portland-cement-concrete/a35271fe7636111d0df8146867c1ccaeb37d18d0c8fdbf0bde5e47639dc452c4.jpg" alt="Load and deformation plots showing four load pulses with durations of 0.9, 0.1, and 1.0 seconds." aria-describedby="cmp-portland-cement-concrete-2-ld">
+<figcaption>Typical resilient modulus test [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</figcaption>
+</figure>
+<div id="cmp-portland-cement-concrete-2-ld" hidden>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays two synchronized plots of Load and Deformation versus Time (sec.), showing four distinct loading cycles. The top plot shows the applied load rising to a maximum value ($P_{max}$) and returning to a contact baseline ($P_{contact}$), with specific time intervals annotated for the loading and unloading phases. The bottom plot shows the corresponding deformation response, which rises sharply with the load and then decays over time, indicating the material&rsquo;s elastic and viscoelastic recovery.</p>
+<p><small>[1] — Ch. 11 (pp. 110–111); [2] — App. D (p. 425)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>The behavior of Portland cement concrete results from an interplay of physical, chemical, and mechanical factors. Physically, the mix contains microscopic air bubbles that may be trapped unintentionally or introduced deliberately; this air‑void system provides protection for the cement paste during freeze‑thaw cycles and influences the mixture’s stiffness, workability and long‑term durability. The aggregate component is typically graded to achieve an optimized particle‑size distribution, which reduces the required cementitious material, improves flow, and contributes to the durability of the hardened matrix. Chemically, the binder is usually a blended hydraulic cement consisting of Portland cement meeting the AASHTO M 85/ASTM C150 specification together with supplementary cementitious materials and ground limestone; the presence of these constituents, together with chemical admixtures, modifies the hydration reactions, accelerates strength gain, and enhances durability of both fresh and hardened concrete. Mechanically, the final performance depends on the strength and ease of placement of the hardened concrete, which are governed by production controls such as strict batch‑to‑batch consistency, the sequence in which ingredients are added, and sufficient mixing time; proper mixing ensures uniform distribution of air, cement and aggregates, while avoiding over‑mixing that could degrade the air‑void system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 91–111)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>Portland‑cement concrete pavements are subject to a range of deterioration mechanisms that stem from chemical reactions, mechanical loading, and environmental exposure. Freeze‑thaw cycling, especially when deicing chemicals are present, can cause internal damage to the cement paste; an entrained‑air system of roughly five to seven and a half percent air is required to provide the necessary protection, with the exact air content adjusted according to the severity of freeze‑thaw exposure and the type of deicer used. Inconsistent batching or mixing leads to non‑uniform concrete, which degrades ride quality, surface texture and ultimately shortens service life, so mix design must carefully balance workability, strength and durability while tightly controlling air content and ensuring uniform production. Chemically, the alkali‑silica reaction (ASR) occurs when the sodium and potassium alkalis in the cement binder react with reactive siliceous aggregates such as opaline chert, strained quartz or acidic volcanic glass, generating expansive gels that produce abnormal expansion and cracking. Mechanical stresses from repetitive traffic loads generate fatigue cracking and faulting, the latter being differential vertical displacement at joints that creates step‑like deformations. Excessive stresses can also induce rutting of the surface and pumping of underlying soils. Surface‑related deterioration includes scaling, the flaking or peeling of the near‑surface cement matrix, and spalling, the loss of material from slab edges within about 0.6 m (two feet) of a joint, often caused by high stresses or poor joint preparation. Additional surface defects such as bleeding, blistering and further scaling further erode durability. Together, these chemical, mechanical and environmental processes define the primary durability concerns for Portland‑cement concrete structures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–456)</small></p>
+<p>Concrete that is exposed to freeze‑thaw cycles and deicing chemicals is less prone to deterioration when the mix includes the proper amount of entrained air (typically 5‑7 %); this air‑void system shields the paste from freeze‑thaw damage. Consistent batch‑to‑batch proportions and adequate mixing time also preserve durability, whereas insufficient air entrainment, irregular batching, or over‑mixing that damages the air‑void structure increase the concrete’s susceptibility to cracking and loss of strength. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–111)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>Portland cement concrete is a composite in which a hydraulic cement paste—most commonly a blend of Portland cement meeting AASHTO M 85/ASTM C150 specifications, supplementary cementitious materials, and ground limestone—coats an aggregate skeleton of coarse and fine aggregates. The interaction begins at batching: water is introduced first, followed by coarse aggregate, sand, and finally the cementitious blend and any chemical admixtures. Repeating this sequence for every batch ensures that the paste can fully wet and adhere to the aggregate surfaces and that the intended air‑void system is generated. Because aggregates absorb water, frequent measurement of their moisture content is required so that the water‑to‑cement ratio can be adjusted and the paste demand of the aggregate skeleton is satisfied, preventing excess water that would lower strength or insufficient water that would hinder workability and durability.</p>
+<p>Aggregates are often graded to an optimized size distribution, which reduces the volume of cementitious material needed, lowers paste demand, and still provides sufficient paste to fill the voids and create a strong bond. The adhesion of the cement paste to the aggregate particles is the primary mechanism that transfers stresses, and its quality is influenced by the chemical composition of both binder and aggregate. When the alkalis in the cement react with reactive siliceous minerals such as opaline chert, strained quartz, or acidic volcanic glass present in some aggregates, an alkali‑silica reaction can develop, generating expansive gels that cause cracking and degrade performance. Consequently, durability depends on selecting aggregates with compatible mineralogy and low absorption, as high absorption increases the water required for the mix and can alter the effective water‑to‑cement ratio.</p>
+<p>Chemical admixtures are routinely employed to modify fresh and hardened behavior, improving workability, controlling setting time, and enhancing the paste‑aggregate bond. Their use also enables the incorporation of recycled concrete waste materials as aggregates without compromising performance, provided that the paste‑aggregate interaction remains adequate. Uniform mixing in a well‑maintained plant creates a homogeneous blend where the cement paste, aggregates, entrained air, and any fibers or other additives interact consistently, delivering the targeted fresh workability, hardened strength, and resistance to freeze‑thaw damage. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 91–456)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Long‑term performance of Portland‑cement concrete pavements is most sensitive to construction‑stage variations that disturb the uniformity of the mix. Inconsistent batch‑to‑batch proportions, deviations in the prescribed sequence of adding water, aggregates and cementitious materials, and either insufficient or excessive mixing time all produce non‑uniform fresh concrete, which translates into uneven strength, durability and freeze‑thaw resistance. Over‑mixing can damage the entrained air‑void system, while poor control of aggregate moisture or worn mixer blades can further upset the water‑cement balance, leading to premature deterioration. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 110–111)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>When specifying Portland cement concrete, designers begin by defining the mixture‑design objectives, which typically encompass economy, workability, strength, durability, and overall sustainability. A central consideration is the relatively high non‑renewable energy consumption and associated greenhouse‑gas emissions inherent in Portland cement manufacturing and in the production of traditional paving concrete, as well as the water use required for concrete production. Designers also evaluate the extent to which recycled concrete waste materials can replace natural aggregates without compromising performance, aiming for a lower cementitious content while ensuring long‑term durability. Workability is addressed by targeting a slump of about 0.5 to 1.5 inches, and the air‑void system is adjusted to provide an air content of roughly 5 to 7.5 percent, the exact level being dependent on freeze‑thaw exposure and de‑icing requirements. Strength requirements are expressed through a 28‑day flexural strength of 600 to 800 lb/in² (4.2 to 5.5 MPa), which guides the proportioning of cement, aggregates, water, and admixtures. These quantitative thresholds are then balanced against cost considerations and the broader sustainability goals to arrive at the final concrete specification. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 91–111)</small></p>
+<p>Improving the performance of Portland cement concrete can be achieved through a combination of material substitutions, admixture selection, mix design optimization, and rigorous plant‑level quality controls. Blending the hydraulic cement with supplementary cementitious materials such as fly ash, pozzolan, granulated blast‑furnace slag, hydrated lime, or ground limestone reduces the demand for Portland cement while preserving or enhancing strength and durability. The inclusion of these SCMs creates a more uniform hydraulic matrix, lowers the heat of hydration, mitigates alkali‑silica reaction, and contributes to long‑term strength development. Chemical admixtures are routinely employed to tailor both fresh and hardened behavior; air‑entraining agents establish a controlled air‑void system of typically 5.0 to 7.5 % air for freeze‑thaw exposure, while accelerators increase the rate of hydration and early strength gain. Optimizing aggregate grading to achieve an efficient particle‑size distribution further reduces cement content, improves workability, and supports long‑term performance. Recycled concrete waste materials can replace natural aggregates without compromising performance, addressing energy use, emissions, and material scarcity.</p>
+<p>At the plant, maintaining batch‑to‑batch consistency is essential. This requires dosing admixtures consistently, sequencing the addition of water, aggregates, and cement in a fixed order, and controlling mixing time so that it is sufficient to achieve uniformity but not excessive enough to damage the air‑void system. Batch size must remain within the mixer’s rated capacity, and the moisture condition of aggregates must be monitored and the mix proportions adjusted accordingly. Uniformity testing in accordance with AASHTO M 157 and ASTM C94 verifies that each batch meets the target workability, strength, and air content. When additional durability or sustainability is required, alternative concrete types such as roller‑compacted concrete, cement‑stabilized bases, or pervious concrete can be proportioned using the same stringent controls. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 91–456)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation begins in the laboratory where trial batches of the specified cement, aggregates, water, air‑entraining admixture and any other additives are prepared and tested for workability, typically measured by slump in the range of 0.5 to 1.5 in, for air content between 5 and 7.5 percent, and for 28‑day flexural strength using the third‑point loading method of AASHTO T 97, which commonly yields values of 600 to 800 lb/in² (4.2 to 5.5 MPa) [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. In addition, the laboratory program includes determination of the static (chord) modulus of elasticity and Poisson’s ratio on drilled pavement cores under longitudinal compression in accordance with ASTM C469‑02, with the cores sourced from Long‑Term Pavement Performance projects, and incorporates related AASHTO tests for compressive strength (T22‑88I), core extraction and preparation (T24‑86), testing‑machine verification (T67) and specimen capping (T231‑87I) [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Mixer uniformity is verified according to ASTM C94 to establish the minimum mixing time required for a consistent batch, providing a quantitative check on the ability of the plant to achieve the laboratory‑derived proportions [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Before full‑scale production a field trial is conducted in which the fresh concrete is evaluated for uniformity using AASHTO M 157 and the hardened properties are re‑tested to confirm that the concrete plant can reproduce the laboratory mix design under field conditions [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The combination of these laboratory measurements, the field trial verification, and the long‑term core data obtained from LTPP projects together constitute the performance evidence used to assess Portland cement concrete, covering fresh‑state workability, early‑age strength, mechanical properties of hardened concrete, and durability indicators derived from long‑term service exposure [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<p><small>[1] — Ch. 11 (pp. 110–111); [2] — App. D (p. 425)</small></p>
+<p>Portland cement concrete’s performance and durability are fundamentally linked to its constituent makeup and the way the mix behaves from batching through hardening. By selecting appropriate aggregates, cement, water, air, and admixtures, designers can tailor strength, shrink‑/expansion tendencies, and resistance to freeze‑thaw cycles. Incorporating recycled concrete waste materials as aggregates reduces demand for virgin resources while still meeting performance goals, provided the mix is proportioned correctly. Optimized aggregate grading yields a reduced cementitious content, improves workability, and promotes a dense, well‑bonded matrix that can be compacted with minimal voids. Chemical admixtures are routinely employed to modify fresh and hardened behavior; air‑entraining agents generate a system of minute bubbles that protect the paste from ice pressure, and other admixtures enhance placement, increase strength, and improve durability. For slip‑form paving the mix is kept relatively stiff, with a slump of 0.5 to 1.5 inches and an air content of 5.0 to 7.5 percent, delivering flexural strengths of 600 to 800 lb/in² (4.2 to 5.5 MPa) at 28 days. These properties provide the stiffness needed for load transfer while maintaining sufficient cohesion for finishability. Consistent batching, precise sequencing, controlled mixing time, and diligent plant maintenance are essential because any variation can produce non‑uniform concrete, leading to variable ride quality, surface texture, and ultimately reduced service life. Potential deleterious reactions such as alkali‑silica reaction must be mitigated by selecting compatible aggregates and controlling admixture content, as uncontrolled expansion and cracking can shorten service life. The resulting material characteristics dictate mix proportioning, placement techniques, required compaction, and later maintenance actions such as joint restoration or crack sealing, thereby influencing overall pavement design, construction efficiency, and long‑term performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 91–456)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="admixture.html">Admixture</a></li>
+<li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li>
+<li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li>
+<li><a href="durability.html">Durability</a></li>
+<li><a href="portland-cement.html">Portland Cement</a></li>
+<li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li><li id="ref-2">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

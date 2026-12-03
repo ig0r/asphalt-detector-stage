@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Preparation</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html" class="active" aria-current="page">Sample Preparation</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><span class="crumb-sep">›</span><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><span class="crumb-sep">›</span><span class="crumb-current">Sample Preparation</span></nav>
+<article><h1>Sample Preparation</h1>
+<div class="meta"><div class="part-of">Part of: <a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a> <span class="edge edge-taxonomic" title="Sample Preparation is a topic under LTPP Sampling and Laboratory Specimen Preparation.">is-subtopic-of</span></div><div class="edge-reading">Sample Preparation is a topic under LTPP Sampling and Laboratory Specimen Preparation.</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>Sample preparation for untreated subgrade soils and unbound granular materials is the laboratory‑controlled sequence that converts field‑collected bulk material into test specimens that are both sufficient in quantity and truly representative of the in‑field condition[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The protocol imposes aggregate‑size‑specific minimum bulk weights, scalps the material on a 4.75‑mm sieve, splits the passing fraction to obtain a 500‑1000 g test portion, washes and dries it to constant weight, and, for reconstituted specimens, matches moisture content within ±1 % (±0.5 % for Type 2) and wet density within ±3 % of the in‑situ values[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Visual limits such as a maximum of 25 % clay coating and adherence to AASHTO T27‑88I weight limits, together with documented comment codes for any deviation, provide the quantitative and qualitative acceptance criteria that guarantee reliable gradation, specific‑gravity, moisture‑content, and density results[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Sample Preparation”</strong> also include the following subtopics: <a href="lift-compaction-procedure.html">Lift compaction procedure</a> and <a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 358 192" width="358" height="192" role="group" aria-label="Concept map: Sample Preparation and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="74" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="179" y="40">Sample Preparation</tspan></text></g>
+    <path class="hd-edge" d="M179 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M179 64 V 96 H 267 V 128"/>
+    <g class="hd-child" data-slug="lift-compaction-procedure" data-desc="The lift compaction procedure is a controlled method for producing a compacted soil specimen that meets a target density and surface quality while limiting rebound by ensuring each 2‑inch (51 mm)…"><title>The lift compaction procedure is a controlled method for producing a compacted soil specimen that meets a target density and surface quality while limiting rebound by ensuring each 2‑inch (51 mm)…</title><a href="lift-compaction-procedure.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="144">Lift compaction</tspan> <tspan x="91" y="160">procedure</tspan></text></a></g>
+    <g class="hd-child" data-slug="unbound-granular-base-and-subbase-sample-preparation" data-desc="The unbound granular base and subbase sample‑preparation protocol is a systematic procedure for converting bulk field material into laboratory‑ready specimens that accurately represent the in‑place…"><title>The unbound granular base and subbase sample‑preparation protocol is a systematic procedure for converting bulk field material into laboratory‑ready specimens that accurately represent the in‑place…</title><a href="unbound-granular-base-and-subbase-sample-preparation.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">Unbound Granular</tspan> <tspan x="267" y="160">Base and Subbase…</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>The <a href="lift-compaction-procedure.html">lift compaction procedure</a> supplies the controlled layering method for soil specimens, while the <a href="unbound-granular-base-and-subbase-sample-preparation.html">unbound granular base and subbase sample preparation</a> protocol provides the specific bulk-weight and moisture-control inputs for granular materials. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (2)</summary><div class="subconcepts-body"><a href="lift-compaction-procedure.html">Lift compaction procedure</a> · <a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></div></details>
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>Sample preparation for untreated subgrade soils is intended to control the adequacy, representativeness, and key physical properties of the material that will be tested. By requiring that the bulk sample obtained from the field weigh at least 150 lb (68 kg) and that any portion used for a particular test meet the weight limits specified in Table 3.6, the laboratory ensures that sufficient material is available and that separate test samples are taken only when a sub‑section of the bulk sample exceeds 80 lb (36 kg). The material is first scalped on a 4.75‑mm (No. 4) sieve to discard oversize particles, then the passing fraction is split to produce a test portion of 500 to 1000 g, washed over a 150‑µm (No. 100) sieve, and dried to constant weight at 110 ± 5 °C, with the final mass recorded to the nearest 0.1 %. These steps guarantee that the particle‑size distribution obtained by dry sieving conforms to AASHTO T27‑88I and that the resulting gradation and classification are reliable. The same prepared portion is also used for specific‑gravity determination, with the specific‑gravity value reported as the weighted average of the fractions passing and retained on the 4.75‑mm sieve. For reconstituted laboratory‑compacted specimens, the preparation controls moisture content and wet density so that the specimen moisture is within ±1.0 % for Type 1 (±0.5 % for Type 2) of the in‑situ value and the wet density is within ±3 % of the field wet density, or, when field data are unavailable, meets the optimum‑moisture‑content and 95 % of maximum dry‑density targets. In this way, sample preparation governs the representativeness of the bulk material and the accuracy of the gradation, specific‑gravity, moisture‑content, and wet‑density characteristics that are subsequently measured. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 196–307), App. D (pp. 368–464)</small></p>
+<p>Sample preparation is intended to assure that every laboratory test on untreated subgrade material is performed on a specimen that is both sufficient in quantity and truly representative of the in‑field condition.  The procedure first checks that the bulk sample weight meets the minimum thresholds specified in Table 3.6 (for example, at least 80 lb for full testing, or 40 lb for limited testing) and, when the weight falls short, it mandates reuse of the same sample for multiple protocols, the addition of comment code 86, and storage of any remaining material to prevent the use of an insufficient or non‑representative sample.  It also limits the maximum aggregate size (2‑ and 3‑inch, 51‑ and 76‑mm) and requires that the material be scalped on a 4.75‑mm sieve, with oversize particles discarded, so that the test portion reflects the intended gradation.  The passing fraction must be split to obtain a test mass of 500 to 1,000 g (1.1 to 2.2 lb) for specific‑gravity testing, and the material is washed over a 150‑µm sieve, dried to constant weight, and conditioned with at least 4 % added moisture to eliminate surface dust, coatings, or moisture variations that could bias density and absorption results.  A visual inspection for clay coating on coarse aggregate must confirm that no more than 25 % of the surface is coated and that no clay lumps are present; otherwise a wet‑and‑dry sieving (Protocol P51) is required.  For reconstituted laboratory‑compacted specimens, the moisture content must match the field value within ±1.0 % for Type 1 material or ±0.5 % for Type 2 material, and the wet density must be within ±3 % of the in‑place wet density, ensuring that resilient‑modulus values derived in the lab can be reliably correlated with field deflection measurements.  Finally, if an adequate amount of material is not available to meet the AASHTO T‑100 mass requirement, the specific‑gravity portion of the test is omitted, preventing the generation of unreliable data. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 196–307), App. D (pp. 368–464)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The sample‑preparation protocol is applicable to any untreated subgrade soil and to all unbound granular materials that constitute the base, subbase, or subgrade layers of a pavement, as well as to the fine‑ and coarse‑aggregate fractions extracted from asphaltic‑concrete cores. It is invoked whenever laboratory tests required by the LTPP program—such as gradation (P51), classification (P52), moisture‑density (P42, P43), resilient‑modulus (P46), Atterberg limits, or specific‑gravity determinations—must be performed on material that has been field‑collected. For subgrade soils the procedure governs bulk samples obtained from 12‑inch boreholes or test pits; when the bulk sample weighs 80 lb (36 kg) or more the material is divided into separate test specimens, whereas lighter samples are combined or reused according to the weight‑based rules, and a 25 % clay‑coating limit determines whether a wet‑dry sieving alternative is required. If an undisturbed thin‑walled tube is available it may be used directly for resilient‑modulus testing; otherwise the same weight criteria are applied to reconstitute a specimen. The protocol also covers the preparation of reconstituted GPS laboratory‑compacted specimens for any unbound granular base, subbase, or subgrade material when undisturbed tubes cannot be obtained. Both Type 1 and Type 2 materials must be compacted to match the field‑measured in‑situ wet density within ±3 % and to match the in‑situ moisture content within ±1.0 % for Type 1 or ±0.5 % for Type 2, with a fallback to optimum moisture and 95 % of the maximum dry density if field data are unavailable. For aggregate taken from asphaltic‑concrete cores, the sample is first scalped on a 4.75‑mm (No. 4) sieve, the passing fraction is split to yield a 500‑ to 1000‑g test portion, washed over a 150‑µm (No. 100) sieve, and dried at 105 °C to constant weight before specific‑gravity testing. The same sieve‑splitting requirement applies to any unbound material whose specific gravity is to be measured, whether the sample contains both coarse and fine particles or only one size fraction. Finally, when the total bulk sample exceeds 150 lb (68 kg) for aggregates with a nominal maximum size of 2 inches or less, the test sample must meet the weight requirements of AASHTO T27‑88I; if the resulting test sample falls below the minimum, testing proceeds with a recorded deviation code. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 196–307), App. D (pp. 368–464)</small></p>
+<p>Sample preparation is required whenever subgrade bulk material must be tested for gradation, Atterberg limits, or specific‑gravity, and it is also mandatory for any unbound granular base, subbase, or subgrade soil that cannot be supplied as an undisturbed tube because a reconstituted, laboratory‑compacted specimen must be produced. The bulk subgrade sample must meet aggregate‑size‑specific weight minima—at least 80 lb for 1‑inch aggregates, 140 lb for 2‑inch aggregates, and so on—and if the bulk weight exceeds the larger thresholds a 30‑lb portion may be taken for future LTPP use, which is optional. When the bulk weight falls between the minimum required for a given size and the higher threshold (for example 40 lb to 80 lb for 2‑ and 3‑inch aggregates) the same gradation sample is reused for the remaining protocols and a comment code is applied to flag the deficiency; if the bulk weight is below 40 lb no testing is performed. The test‑sample weight must also obey the limits set out in AASHTO T27‑88I, not exceeding 50 lb for larger aggregates, not exceeding 40 lb when the bulk is between 100 lb and 150 lb, and must meet the minimum otherwise a standard comment is recorded. Preparation is inappropriate if material from different layers is mixed, if more than twenty‑five percent of the coarse‑aggregate surface is coated, or if a fraction lacks sufficient mass for a particular test, in which case that fraction is omitted. For reconstituted specimens the moisture content must be within ±1 percent of the field value for Type 1 material or ±0.5 percent for Type 2 material, and the wet density must be within ±3 percent of the in‑situ density; if field moisture or density data are unavailable, the specimen may be compacted at optimum moisture and 95 percent of the maximum dry density after supervisory approval, a procedure that is optional and limited to the GPS program, whereas the SPS program requires the optimum‑moisture/95 percent‑density method for all samples. Specific‑gravity testing also mandates thorough mixing, reduction to the required quantity, dry sieving and washing; each fraction must satisfy the minimum mass requirements of the applicable AASHTO standards, and if a fraction does not, that portion of the test is omitted. Throughout, any deviation from the prescribed weight, moisture, density, or coating limits must be documented with the appropriate comment code. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 306–307), App. D (pp. 368–464)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>Sample preparation for untreated subgrade soils begins with the reduction of the field‑collected bulk material to the required test sizes in accordance with AASHTO T248‑83.  When the maximum aggregate size is one inch (25 mm) a bulk weight of at least 80 lb (36 kg) is required to obtain separate test portions, and for two‑ and three‑inch aggregates the threshold is 140 lb (64 kg); a 30‑lb (14‑kg) representative portion is then set aside for future LTPP use.  If the bulk weight falls below these limits only dry sieving is performed for the gradation test (Protocol P51) and the same sample is reused for the remaining tests, with appropriate comment codes, while thin‑walled tube specimens may be employed directly for resilient‑modulus testing (P46) without reconstituting a bulk sample.  The reduced material is first scalped on a 4.75‑mm (No. 4) sieve to discard oversize particles, and the material that passes is split by a sample splitter or by quartering to produce a test portion weighing between 500 and 1 000 g (1.1–2.2 lb).  This portion is washed over a 150‑µm (No. 100) sieve to remove fine dust, then dried to constant weight in an oven at 105 °C (or, when following the AASHTO T87‑86 dry‑preparation procedure, at 110 ± 5 °C) and weighed to the nearest 0.1 % of its mass.  Moisture content is determined by Protocol P49 to estimate the dry test‑sample weight, and the dried sample is subsequently sieved through a series of nested sieves using the AASHTO T27‑88I dry‑sieving method, with agitation by hand or mechanical shaker until the adequacy criteria of Section 7.4 are satisfied; the percentages passing are recorded on Form T51A.</p>
+<p>For specific‑gravity determination the sample is first thoroughly mixed and reduced to the required mass following the quantity‑reduction guidance of AASHTO T‑248.  The material is dry‑sieved on the 4.75‑mm sieve and washed to eliminate dust.  The fine fraction that passes the sieve is tested in accordance with AASHTO T‑100‑95, which includes calibration of a pycnometer as described in section 7 of that standard, filling the pycnometer, and determining density by weighing the sample in water and after oven‑drying.  The coarse fraction retained on the sieve is tested per AASHTO T‑85‑91, which requires saturated‑surface‑dry and submerged weighing.  Results from the fine and coarse fractions are combined as a weighted average to represent the whole sample.  When ASTM C128 is used, the sample is first moistened to at least 4 % moisture, stirred, covered overnight, and then dried with warm flowing air to an approximate saturated‑surface‑dry condition before a 500‑600 g portion is placed in a pycnometer, agitated, allowed to stand for at least four hours in a controlled‑temperature environment, and weighed with water and after oven‑drying, all weights being recorded to the nearest one‑tenth gram.</p>
+<p>If reconstituted laboratory‑compacted specimens are required, the in‑situ moisture content and wet density are first measured with the nuclear methods AASHTO T238 and AASHTO T239.  When field values are unavailable, the material is compacted at the optimum moisture content and at 95 % of the maximum dry density as established by LTPP protocols P44 or P55.  The target moisture must be achieved within ±1.0 % for Type 1 material or ±0.5 % for Type 2 material, and the wet density must be within ±3 % of the target.  The material is reconstituted according to the guidelines in Appendix A before compaction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the typical apparatus used for the static compaction of Type 2 materials.</p>
+<!-- concept-compliance:begin fig=baca18e5 n=1 -->
+<figure class="cmp-figure" id="cmp-sample-preparation-1">
+<img src="assets/sample-preparation/baca18e596632e42fc70f7607edaff15837a55df3e5f4072bb0b2c87842aa8b2.jpg" alt="Typical apparatus for static compaction of Type 2 materials.">
+<figcaption>Typical apparatus for static compaction of Type 2 materials. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The figure displays the technical specifications for a static compaction device, including a specimen mold, extrusion mold, extrusion ram, and spacer plugs.</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 196–307), App. D (pp. 368–464)</small></p>
+<p>To achieve valid sample‑preparation results the pycnometer must be calibrated in accordance with the procedure set out in AASHTO T100. The test specimen should be allowed to equilibrate in a temperature‑controlled environment for a minimum of four hours before weighing. The material is then dried to a constant mass at 110 ± 5 °C (230 ± 9 °F) and the final mass recorded with a precision of either the nearest one‑tenth gram or to within 0.1 % of the sample weight. Pre‑weighed pans are employed to simplify the weighing and drying steps. The source does not impose any particular qualifications on the personnel performing the test, nor does it prescribe additional environmental controls beyond the temperature condition. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (p. 196), App. D (pp. 461–464)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>Sample preparation fixes testing locations by taking bulk subgrade samples from designated 12‑inch boreholes (identified as BA1, BA2, BA3, etc.) within a sampling area and assigning each a layer number; the quantity of material to be tested is governed by AASHTO T27‑88I weight limits that tie the test‑sample weight to the bulk‑sample weight and the nominal maximum aggregate size, with caps such as not exceeding 50 lb for larger aggregates, not exceeding 40 lb when the bulk sample is between 100 lb and 150 lb, and other limits based on a 150‑lb bulk‑sample threshold. The protocol does not prescribe a sampling frequency. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 368–372)</small></p>
+<p>To obtain a sample that truly represents the subgrade material, the bulk must be taken from a clearly defined layer and labeled with the appropriate layer number. Only bulk material from the same sampling area and the same layer may be combined; material from different layers is never mixed, even when the amount is insufficient for a test. The bulk is assumed to be homogeneous within that layer and is mixed thoroughly before a test specimen is extracted in accordance with the AASHTO T27‑88I procedure. The extraction follows the aggregate‑size weight rules: for 1‑inch aggregates a bulk weight of at least 80 lb (36 kg) requires separate test samples, while larger aggregates have comparable limits, such as 140 lb for 2‑inch and 3‑inch material. When the bulk weight falls short of the required total, a single portion is used for multiple tests, a comment code is applied, and a representative 30‑lb (14‑kg) sample is retained for possible future LTPP use. By adhering to these layer‑specific, weight‑based, and mixing guidelines, the resulting laboratory specimens accurately reflect the material, process, lot, or completed work they are intended to represent. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. D (pp. 368–372)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>Sample preparation is accepted only when a series of quantitative and visual limits are satisfied. The bulk sample must meet the minimum weight prescribed for its nominal maximum aggregate size: at least 80 lb for 1‑inch and 3‑inch material, at least 95 lb for 2‑inch material, and a full‑testing bulk of 140 lb or more. If the bulk weight falls short of the required amount, the laboratory records the appropriate comment code, with a weight under 80 lb invoking comment code 86 to flag a significant deficiency. When an undisturbed thin‑walled tube is available and suitable, resilient‑modulus testing may proceed without reconstituting a bulk sample, and a separate comment code documents the tube condition. For reconstituted laboratory specimens, the moisture content must be within the prescribed tolerance of the in‑situ value—no more than ±1.0 % for Type 1 material and ±0.5 % for Type 2 material—and the wet density must be within ±3 % of the in‑place wet density. In the absence of field moisture or density data, the specimen is compacted at the optimum moisture content to 95 % of the maximum dry density, and the same moisture‑content and density tolerances apply. Visual inspection of the coarse‑aggregate portion must show that no more than 25 % of its surface area is coated with clay. The weight of the test sample taken from the bulk must also obey the AASHTO T27‑88I limits: it may not exceed 50 lb for larger nominal maximum‑size aggregates, may not exceed 40 lb when the bulk sample weighs between 100 lb and 150 lb, and must conform to the specific requirements for 2‑inch or smaller aggregates when the bulk sample is 150 lb or more. Any deviation from these weight limits is recorded with the standard comment codes, but the test may still be performed if the minimum weight is not met. Together, these numerical thresholds, statistical tolerances, and visual criteria constitute the acceptance criteria for sample preparation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 306–307), App. D (pp. 368–372)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>To keep subgrade sample quality consistent throughout production and construction, the laboratory must keep a continuous check on both the bulk‑sample characteristics and the properties of any reconstituted, laboratory‑compacted specimens. The first control point is the weight of the bulk sample and the maximum aggregate size it contains. For sections where the largest particles are limited to 1‑inch (25 mm), a bulk sample weighing at least 80 lb (36 kg) is required before separate test specimens can be taken; for a 2‑inch (51 mm) limit the threshold rises to more than 140 lb (64 kg). If the total bulk weight received from the field falls short of the amounts listed in the applicable table, the sampling rules dictate how many test specimens may be derived from the available material, and a 30‑lb (14‑kg) portion must be retained as a storage sample for future verification. These weight and size criteria are recorded with comment codes that flag any deficiency, ensuring that only adequately sized, representative material proceeds to testing or re‑constitution.</p>
+<p>When the laboratory prepares reconstituted specimens, it must also monitor moisture content and wet density. The moisture of each compacted sample must match the in‑situ moisture measured in the field (using AASHTO T238) within ±1.0 % for Type 1 materials or within ±0.5 % for Type 2 materials. The wet density of the compacted specimen must stay within ±3 % of the in‑place wet density for the corresponding layer. If field moisture or density data are unavailable, the specimen is compacted to the optimum moisture and to 95 % of the maximum dry density, applying the same tolerances. Any deviation beyond these limits triggers corrective re‑compaction, thereby preserving the intended performance characteristics of the subgrade throughout the project. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 306–307)</small></p>
+<p>When the bulk sample weight received from the field does not meet the minimum required for the specified aggregate size, the laboratory must invoke the reduced‑sample rules and record the appropriate comment code. For example, any bulk weight under 80 lb for 1‑inch aggregates or under 95 lb for 2‑inch aggregates triggers the use of smaller test portions, possible reuse of the gradation sample, and the assignment of comment codes such as 82, 83, 84, or 86 to flag the deficiency. If only 40 lb to 80 lb of material is available for 2‑ or 3‑inch aggregates, the lab is limited to dry sieving, reuses the bulk for all other tests, and records comment code 86 to indicate the significant shortfall. A similar weight‑related deviation occurs when the test sample weight falls below the minimum prescribed by AASHTO T27‑88I; the test may still be performed, but the violation is logged with a standard comment code, signalling that the preparation does not meet tolerance and may require corrective action or repeat sampling. In addition, when a thin‑walled tube suitable for the resilient‑modulus test is unavailable or deemed unacceptable, the specimen must be reconstituted from the bulk material and reported with comment codes 87, 88, 89, or 90, prompting additional handling or testing. Visual inspection of the coarse‑aggregate portion also serves as a trigger: if more than twenty‑five percent of the aggregate surface is coated with clay, the laboratory must abandon visual grading and switch to the wet‑and‑dry sieving protocol (P51). Finally, the moisture content and wet density of reconstituted laboratory‑compacted specimens are monitored for compliance; any drift beyond ±1.0 % for Type 1 material or ±0.5 % for Type 2 material, or a wet‑density deviation greater than ±3 % from the target in‑place value, requires the laboratory to adjust the compaction approach—typically by adopting the alternative optimum‑moisture, 95 % maximum dry‑density method—and to document the change, with the Supervisory Engineer deciding case‑by‑case whether additional verification or testing is needed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 306–307), App. D (pp. 368–372)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>When the coarse‑aggregate portion of a subgrade bulk sample shows excessive clay coating—more than twenty‑five percent of the surface area—the visual inspection is halted and the sample must be subjected to the wet‑and‑dry sieving sequence prescribed in Protocol P51. Likewise, if the test sample weight is below the minimum required by AASHTO T27‑88I, the test is still performed but the shortfall is recorded as a standard comment code, thereby documenting the nonconformance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 368–372)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The Sample Preparation record must capture all inspection data such as the bulk and test sample weights, natural moisture content, and the visual assessment of clay coating, noting any deviation (e.g., a weight shortfall) with a standard comment code; it must include the test results for gradation and Atterberg limits; it must detail the sampling information – layer number, field set, sample area, location and LTPP sample numbers (with asterisks for combined samples); it must list the laboratory and test identifiers (lab code, region, state, SHRP ID, test designation, protocol number, test number and date) as certification data; and it must document corrective actions, such as switching to wet‑dry sieving when the clay coating exceeds 25 % or recording any standard‑code violations. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 368–372)</small></p>
+<p>Quality records for untreated subgrade soil preparation must document the exact test protocol, the weight of the bulk sample, the rule applied, and any comment code that signals a deviation, such as a sample‑size deficiency (code 86) or reuse of a test sample (codes 82‑90). Reviewers verify that the bulk‑sample weight falls within the thresholds defined in the rules (e.g., 80 lb, 140 lb, or 40 lb limits) and that the appropriate comment code is attached; any deficiency triggers the use of the designated code and may require sample reuse or storage rather than discarding. The stored representative samples (e.g., a 30‑lb portion) are retained for possible future LTPP use, providing a traceable reference that supports acceptance decisions and later performance evaluation of the subgrade material. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li>
+<li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

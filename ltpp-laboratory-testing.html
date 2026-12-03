@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTPP Laboratory Testing</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html" class="active" aria-current="page">LTPP Laboratory Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><span class="crumb-current">LTPP Laboratory Testing</span></nav>
+<article><h1>LTPP Laboratory Testing</h1>
+<div class="meta"><div class="part-of">Part of: <a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a> <span class="edge edge-taxonomic" title="LTPP Laboratory Testing is a topic under Asphalt Pavement Guides Wiki.">is-subtopic-of</span></div><div class="edge-reading">LTPP Laboratory Testing is a topic under Asphalt Pavement Guides Wiki.</div><div>Created 2026-11-25 · Updated 2026-12-02</div></div>
+<p>LTPP Laboratory Testing is a standardized program that evaluates and controls the material‑property data for every structural layer of the Long‑Term Pavement Performance test sections, from subgrade soils to concrete and asphalt cores. By requiring uniform procedures for sample receipt, visual inspection, preparation, and a suite of AASHTO/ASTM‑based tests—such as moisture‑density, Atterberg limits, compressive strength, resilient modulus, and coefficient of thermal expansion—the program ensures that the data entered into the Pavement Performance Database are accurate, reliable, and comparable across participating laboratories. The process is anchored by mandatory FHWA approvals, a documented QC/QA plan, calibrated equipment, and strict acceptance criteria (e.g., ≤5 % permanent strain in resilient‑modulus tests, prescribed geometry limits, and detailed comment‑code tracking), which together limit inter‑laboratory variation and preserve the integrity of long‑term performance analyses [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“LTPP Laboratory Testing”</strong> also include the following subtopics: <a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a>, <a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a>, <a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a>, <a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a>, <a href="ltpp-test-methods.html">LTPP test methods</a>, and <a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 1062 210" width="1062" height="210" role="group" aria-label="Concept map: LTPP Laboratory Testing and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="426" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="531" y="40">LTPP Laboratory Testing</tspan></text></g>
+    <path class="hd-edge" d="M531 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 267 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 443 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 619 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 795 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 971 V 128"/>
+    <g class="hd-child" data-slug="laboratory-sampling-and-specimen-preparation" data-desc="How LTPP field samples become laboratory test specimens."><title>How LTPP field samples become laboratory test specimens.</title><a href="laboratory-sampling-and-specimen-preparation.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="144">LTPP Sampling and</tspan> <tspan x="91" y="160">Laboratory Specime…</tspan></text></a></g>
+    <g class="hd-child" data-slug="core-visual-examination-and-thickness-measurement" data-desc="The LTPP laboratory procedures that inspect a pavement core and measure it before any other test."><title>The LTPP laboratory procedures that inspect a pavement core and measure it before any other test.</title><a href="core-visual-examination-and-thickness-measurement.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">Visual Examination</tspan> <tspan x="267" y="160">and Thickness…</tspan></text></a></g>
+    <g class="hd-child" data-slug="ltpp-data-and-layer-coding" data-desc="The record-keeping side of the LTPP laboratory program: how samples and tests are identified, how each pavement layer of a test section is numbered, coded and reconciled on Forms L05, L05A and L05B…"><title>The record-keeping side of the LTPP laboratory program: how samples and tests are identified, how each pavement layer of a test section is numbered, coded and reconciled on Forms L05, L05A and L05B…</title><a href="ltpp-data-and-layer-coding.html"><rect x="368" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="443" y="144">LTPP Data,</tspan> <tspan x="443" y="160">Identification and…</tspan></text></a></g>
+    <g class="hd-child" data-slug="laboratory-quality-assurance" data-desc="Laboratory Quality Assurance (QA) is a systematic program that evaluates and controls the accuracy and reliability of material‑property test results across the SHRP/FHWA laboratory portfolio."><title>Laboratory Quality Assurance (QA) is a systematic program that evaluates and controls the accuracy and reliability of material‑property test results across the SHRP/FHWA laboratory portfolio.</title><a href="laboratory-quality-assurance.html"><rect x="544" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="619" y="144">Laboratory Quality</tspan> <tspan x="619" y="160">Assurance</tspan></text></a></g>
+    <g class="hd-child" data-slug="ltpp-test-methods" data-desc="The LTPP laboratory test methods constitute a standardized, quality‑controlled suite of procedures that evaluate material properties, processes, workmanship, and performance attributes of…"><title>The LTPP laboratory test methods constitute a standardized, quality‑controlled suite of procedures that evaluate material properties, processes, workmanship, and performance attributes of…</title><a href="ltpp-test-methods.html"><rect x="720" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="795" y="152">LTPP test methods</tspan></text></a></g>
+    <g class="hd-child" data-slug="sps-materials-characterization-program" data-desc="In the reviewer’s assessment, the SPS Materials Characterization Program is a systematic effort to define pavement layer thicknesses and material types for SPS‑3 and SPS‑4 test sections by anchoring…"><title>In the reviewer’s assessment, the SPS Materials Characterization Program is a systematic effort to define pavement layer thicknesses and material types for SPS‑3 and SPS‑4 test sections by anchoring…</title><a href="sps-materials-characterization-program.html"><rect x="896" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="971" y="144">SPS Materials</tspan> <tspan x="971" y="160">Characterization…</tspan></text></a></g>
+    <path class="hd-stub" d="M91 176 V 194"/>
+    <path class="hd-stub" d="M267 176 V 194"/>
+    <path class="hd-stub" d="M443 176 V 194"/>
+    <path class="hd-stub" d="M795 176 V 194"/>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>LTPP Laboratory Testing incorporates <a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a> to inspect and dimension cores before testing, while <a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a> converts field samples into compliant test specimens. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The program utilizes <a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a> to reconcile layer documentation and applies <a href="ltpp-test-methods.html">LTPP test methods</a> to generate numerically-toleranced data for asphalt and concrete materials. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] <a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a> monitors the entire process to ensure reproducible results, and the <a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a> provides the specific layer characterization and visual inspection framework for SPS-3 and SPS-4 sections. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#relationship-to-long-term-performance">Relationship to long-term performance</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (6)</summary><div class="subconcepts-body"><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a> · <a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a> · <a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a> · <a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a> · <a href="ltpp-test-methods.html">LTPP test methods</a> · <a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></div></details>
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The LTPP laboratory program evaluates and controls a comprehensive set of material properties, processes, workmanship and performance characteristics for each structural layer of the pavement test sections. For subgrade soils the program determines particle‑size gradation, natural moisture content and classification, including Atterberg limits; liquid limit and plastic limit are recorded as whole‑percent values and the plasticity index is derived, with special handling when the limits are indeterminate or when the plastic limit equals or exceeds the liquid limit. Compaction characteristics are assessed with the moisture‑density test of Protocol P55 Method D using a sample of approximately 30 lb; the coarse‑fraction content must not exceed 5 % passing the 1½‑in sieve and retained on the ¾‑in sieve, and the optimum moisture content is located within three to five water‑addition increments, a comment code being entered if it cannot be found. Permanent deformation of recompacted and thin‑wall tube specimens is monitored by requiring a 5 % total vertical permanent strain during both the pre‑conditioning and cyclic loading phases; subsequent confined cyclic loading yields axial recoverable deformation, axial strain and the resilient modulus for the final five load cycles, with averages and standard deviations recorded together with moisture content, density and quick‑shear test results. The contact load applied to pavement sections follows the procedure of AASHTO T99‑86 Method C Sections 7 and 8 incorporated into Method D, with the 4‑inch mold omitted to ensure consistent load measurement.</p>
+<!-- concept-tabular:begin key=d78badab src=fhwa-hrt-07-052::tab:1#p401#2 -->
+<p>The table below specifies the classification of soil expansion potential based on liquid limit and plasticity index values.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-ltpp-laboratory-testing-1-cap" tabindex="0"><table class="ct-table" id="ct-ltpp-laboratory-testing-1" aria-describedby="ct-ltpp-laboratory-testing-1-sum">
+<caption id="ct-ltpp-laboratory-testing-1-cap">Potential for Expansion</caption>
+<thead>
+<tr><th scope="col">Degree of Expansion</th><th scope="col">Liquid Limit</th><th scope="col">Plasticity Index</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">High</th><td>&gt; 60</td><td>&gt;35</td></tr>
+<tr><th scope="row">Marginal</th><td>50-60</td><td>25-35</td></tr>
+<tr><th scope="row">Low</th><td>&lt;50</td><td>&lt;25</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-ltpp-laboratory-testing-1-sum">Rows list the degree of expansion, columns give the corresponding Liquid Limit and Plasticity Index ranges.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 1.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p>For treated base and subbase (OTB) layers the program evaluates compressive strength using 4‑inch (102‑mm) diameter cores taken from material at least 3 inches (76 mm) thick; results are reported to the nearest 10 psi after applying the appropriate length‑to‑diameter correction factor. Unbound base and subbase soils are also tested for permeability with a constant‑head permeameter; specimens are prepared with height equal to diameter, saturated, consolidated to a specified effective stress and tested by a falling‑head method, and the initial and final mass, dimensions, water contents, dry densities, back pressure, effective stresses, hydraulic gradients and the average hydraulic conductivity are reported to two significant figures.</p>
+<p>Portland cement concrete cores are examined for static modulus of elasticity, Poisson’s ratio, splitting tensile strength and compressive strength, while asphalt‑concrete cores undergo resilient‑modulus testing and are further characterized by creep, creep compliance, Poisson’s ratio, instantaneous and total resilient modulus and tensile strength. All cores are visually examined and their thickness measured in accordance with Protocol P01, and bulk specific‑gravity testing follows Protocol P02; both require an approved QC/QA plan and equipment that meets or exceeds the protocol specifications. The coefficient of thermal expansion of concrete is measured by the length change of a saturated concrete core subjected to a controlled temperature change, using precise length and temperature instrumentation as prescribed by AASHTO core‑extraction procedures. The polish value of aggregates used in chip seals is determined by the AASHTO T279‑83 accelerated polishing procedure with the British Wheel, and the results are recorded on the designated LTPP test sheet.</p>
+<p>Throughout the program a uniform set of procedures governs sample receipt, identification, layer numbering, handling, storage and testing. Each specimen is inspected for condition—recorded as good, cracked, loose, bag‑torn, spilled or otherwise compromised—and its material type (asphalt concrete, Portland cement concrete, base, subbase or subgrade) is documented before any property test is performed. The dynamic performance of the resilient‑modulus test system is verified to ensure that recorded loads, displacements and pressures truly reflect what is applied to each sample, and laboratory personnel are reviewed for adherence to test procedures and appropriate system settings. Start‑up procedures are performed prior to any resilient‑modulus testing, and inter‑laboratory variation is kept as small as possible by requiring all participating laboratories to follow the same protocols and meet defined acceptance criteria for the evaluated characteristics. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 1 (pp. 8–10), Ch. 2 (pp. 15–16), Ch. 3 (pp. 28–29), App. B (pp. 116–321), App. D (pp. 387–507)</small></p>
+<p>The LTPP laboratory testing program exists to guarantee that the material‑property data entered into the Pavement Performance Data Base are accurate, reliable and consistent, thereby preventing gaps, errors, and inconsistencies that would compromise the research. It therefore addresses a range of quality problems, including incomplete data sets when the expected number of tests per layer is not achieved, inaccurate results caused by unstandardized laboratory practices, equipment mis‑calibration, operator deviation, or insufficient sample verification, and inter‑laboratory variation. The program also guards against improper specimen substitution, geometric non‑conformance, excessive permanent strain in resilient‑modulus tests, excessive coarse‑fraction content in moisture‑density samples, missing or erroneous gradation or limit measurements, and other procedural deficiencies. To meet this requirement, laboratories must follow a uniform set of procedures, submit and obtain approval of a QC/QA plan, demonstrate that equipment meets or exceeds protocol specifications, and successfully complete FHWA start‑up and quality‑control procedures before testing begins. All results are recorded on standard LTPP test forms with every required field completed and the signatures of the laboratory chief and the LTPP representative, providing a traceable audit trail. Specific acceptance criteria are built into the protocols: resilient‑modulus specimens must not exceed five percent total vertical permanent strain during pre‑conditioning or testing; compressive‑strength specimens must have an L/D ratio between 1.80 and 2.10, end faces within 0.5° of perpendicularity, and a minimum thickness of three inches, with correction factors or comment codes applied when limits are violated; moisture‑density samples must contain no more than five percent coarse material passing the 1½‑in sieve, with larger fractions discarded and flagged by comment codes; subgrade gradation tests must be completed within twenty‑four hours, otherwise the finest‑fraction field is left blank and coded “48”; liquid‑ and plastic‑limit tests must report whole‑percent values and use designated comment codes when limits cannot be determined. Detailed forms capture sample identifiers, dates, weights, moisture contents, dimensions, and other parameters; personnel are observed and evaluated; an independent party reviews raw data; and automated checks verify reasonableness and consistency after database entry. These combined controls limit inter‑laboratory variation, preserve data integrity, and safeguard the overall quality of the LTPP material‑property database. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 1 (pp. 8–11), Ch. 2 (pp. 14–16), Ch. 3 (pp. 20–29), Ch. 4 (pp. 46–74), App. B (pp. 116–321), App. D (pp. 387–507)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The LTPP laboratory testing program is applicable to any structural material that forms a pavement layer in a test section, encompassing Portland‑cement concrete—including standard cores and 14‑, 28‑ and 365‑day specimens—jointed reinforced concrete and continuously reinforced concrete pavements, asphaltic‑concrete mixtures, treated or bound base and sub‑base, granular or unbound base/sub‑base, aggregates, and both Type 1 and Type 2 subgrade soils. Overlays placed on existing GPS sections are also covered. The program is invoked for any SPS or GPS experiment in which material properties must be documented, such as the SPS‑3 and SPS‑4 maintenance‑effectiveness studies and the action‑plan tests that populate the LTPP Pavement Performance Data Base.</p>
+<p>Laboratory testing follows the construction processes that produce these components. Jointed or continuously reinforced concrete slabs are placed and later sampled, while asphalt layers at least 25 mm thick are compacted and sampled with 102‑mm diameter C‑type cores as required by the sampling plan. Treated‑base, sub‑base or subgrade layers that are at least three inches (76 mm) thick are cored, capped and tested; non‑asphalt‑treated layers are evaluated for compressive strength under Protocol P32, whereas asphalt‑treated layers are evaluated for resilient modulus under Protocol P07. When a treated layer is thinner than three inches only the thickness determination of Protocol P31 is performed. Cores must have a length‑to‑diameter ratio between 1.80 and 2.10, and if the ratio falls below 1.0 a correction factor of 0.87 is applied together with the appropriate comment code. Very thin surface courses such as leveling or bond‑breaker layers are excluded and must be removed before testing.</p>
+<p>Specimens may be obtained as cores, blocks, pieces, chunks, bulk samples, moisture samples, split‑spoon specimens, thin‑walled tubes, molded beams or cylinders, each recorded with the appropriate material and sample‑type codes on the standard LTPP forms. Recompacted specimens from bulk material and thin‑wall tube specimens are documented on Form T46A or Form T46B respectively. For subgrade soils, moisture‑density testing follows Protocol P55 Method D with a target sample mass of about 30 lb; if the coarse‑fraction content is up to 5 % of material passing the 1½‑in. sieve and retained on the ¾‑in. sieve, the coarse fraction is retained, otherwise the sample is sieved to remove material larger than the 1½‑in. sieve. The test proceeds by adding water in three to five increments until the wet unit mass no longer decreases. Subgrade soils are also characterized by sieve analysis, Atterberg limits, classification and natural moisture content as required. Unbound base and sub‑base materials are tested for permeability under a constant head and for natural moisture content prior to construction.</p>
+<p>Portland‑cement concrete pavement elements are evaluated by testing drilled 100‑mm nominal‑diameter cores or cylinders of about 180 mm length for coefficient of thermal expansion; the specimens are kept saturated, subjected to a controlled temperature change with a tolerance of ±0.1 °C, and length changes are measured with a resolution of 0.00025 mm. Aggregates that form the chip‑seal surface in the SPS‑3 study sections are subjected to the accelerated polishing protocol (SC13) using the British Wheel method in accordance with AASHTO T279‑83 to determine their polish value.</p>
+<p>All testing adheres to modified AASHTO and ASTM methods, incorporates National Aggregate Association procedures for aggregate testing, and requires proficiency testing for key properties such as resilient modulus, moisture content, static modulus of elasticity, Poisson’s ratio, splitting tensile strength and compressive strength. Asphalt‑concrete cores also require FHWA COTR approval, visual inspection, layer‑thickness determination using Protocol P01, bulk specific‑gravity testing under Protocol P02, and compliance with the start‑up and quality‑control requirements of Protocol P07. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 1 (pp. 8–11), Ch. 2 (p. 15), Ch. 4 (pp. 46–74), App. B (pp. 116–321), App. D (pp. 387–507)</small></p>
+<p>For treated base or sub‑base layers, the LTPP laboratory protocol requires that any intact core that is at least three inches (76 mm) thick be subjected to the compressive‑strength test described in Protocol P32. The core must be sawed, a four‑inch (102 mm) diameter specimen prepared, and the result recorded with comment code 93. When the core is thinner than three inches, only the thickness determination of Protocol P31 is permitted; the compressive‑strength test becomes optional, and if it is not performed the report must contain comment code 91 or 92 to indicate that no P32 test was done. Testing is deemed inappropriate if the core is damaged, if very thin surface courses have not been removed, or if no intact cores are available, in which case comment code 92 is applied. Additional limitations govern the specimen geometry: the length‑to‑diameter (L/D) ratio must lie between 1.80 and 2.10, otherwise the specimen must be shortened or a correction factor applied, and any ratio below 1.0 triggers a correction factor of 0.87 together with comment code 95.</p>
+<p>For subgrade moisture‑density testing, Method D of Protocol P55 is required when the sample contains no more than five percent of material that passes the 1½‑inch (38 mm) sieve and is retained on the ¾‑inch (19 mm) sieve. In that case the coarse fraction is retained in the moisture‑density test and reported with comment code 77. If the coarse fraction exceeds five percent, the sample must be sieved to remove the excess coarse material; the discarded coarse fraction is noted with comment code 78. Any material larger than the 1½‑inch sieve is always inappropriate for the moisture‑density test and must be discarded with comment code 76. The moisture‑density procedure also limits the determination of optimum moisture content to be achieved within three to five water‑addition increments; failure to meet this range requires a comment code. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 252–256), App. D (pp. 387–388)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>LTPP laboratory testing begins only after the laboratory secures FHWA COTR approval and FHWA LTPP RCOC sign‑off on Form L04, then submits and receives approval for a QC/QA plan that satisfies the specifications of Protocol P07 and demonstrates that all equipment meets or exceeds the protocol requirements. Once these approvals are in place, a visual examination of asphaltic‑concrete cores is performed and layer thicknesses are determined according to Protocol P01, followed by bulk specific‑gravity testing in accordance with Protocol P02 to finalize layer assignments. For core‑based compressive strength testing, Protocol P32 dictates that 4‑inch (102‑mm) diameter specimens be taken from layers at least 3 inches (76 mm) thick, dried at room temperature, and machined to achieve a length‑to‑diameter ratio of approximately two by sawing or grinding the ends. Both ends are capped following the AASHTO T231‑87I procedure, and the dimensions are recorded with a caliper to the nearest 0.01 in and a length gauge to the nearest 0.1 in before and after capping. The capped specimens are then loaded on a standard compression testing machine in compliance with ASTM C39‑04a; the L/D ratio must fall between 1.80 and 2.10, and if it is below 1.0 a correction factor of 0.87 is applied. All results—including thickness, dimensions, applied load, compressive strength, fracture type and any comment codes—are entered on Form T32. Soil‑related testing follows a suite of AASHTO‑referenced protocols: Protocol P51 governs sieve analysis using the No. 40 (0.425 mm) and No. 200 (0.075 mm) sieves as prescribed in AASHTO T88‑00, while Protocol P43 addresses Atterberg limits and Protocol P52 provides soil classification. The hydrometer analysis required by Protocol P49 employs the apparatus specified in AASHTO T88‑00 and follows its Section 11 procedure, with the final reading taken at 1440 minutes. Moisture‑density testing of subgrade soils follows Protocol P55, which requires dry‑preparation of approximately 30 lb samples per AASHTO T87‑86, assessment of the coarse‑fraction content with 1½‑in and ¾‑in sieves against a 5 % threshold, and, when the coarse fraction is ≤5 %, execution of Method D of AASHTO T99‑86. Water is added in three to five increments until the wet unit mass no longer increases, and any failure to reach optimum moisture within the fifth increment is noted. All identification data are recorded on Form T55. Permeability testing of unbound base and subbase materials follows Protocol P48, which uses a rigid‑wall permeameter operated under Method B (falling‑head) with a constant tail‑water elevation. Specimens are extruded from tubes, must be at least as tall as their diameter, and have only their end faces planed; any disturbed material is trimmed and its water content measured according to Protocol P49. Saturation is verified by the B‑coefficient before consolidating the specimen to an effective vertical stress of 10 psi, after which the falling‑head test is run and hydraulic conductivity is estimated using published soil‑type relationships. The final moisture content, mass, height and diameter—recorded to the prescribed decimal precision—are reported on Form T57. Finally, aggregate polish values are obtained under the SC13 protocol, which requires the British Wheel apparatus to conduct an accelerated polishing test in accordance with AASHTO T279‑83. The aggregate intended for chip‑seal applications is prepared, subjected to the prescribed polishing cycles, and the resulting polish value is documented on LTPP Test Sheet H18. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 116–276), App. D (pp. 387–507)</small></p>
+<p>To obtain valid LTPP laboratory results, the testing system must first undergo a start‑up procedure that verifies its dynamic performance, confirming that the loads, displacements and pressures recorded are the actual values applied to the specimen and that each component of the system produces outputs within the expected ranges. Calibration of the measurement devices is required: the LVDT gauge head must be calibrated with a micrometer capable of at least 0.00025 mm resolution, the balance used for mass measurements must be accurate to 0.1 % of its 20 kg capacity, and dimensional instruments such as calipers must read to the nearest 0.1 mm. Temperature monitoring for coefficient‑of‑thermal‑expansion tests must employ four submersible probes that resolve temperature to 0.1 °C and are accurate to 0.2 °C. Operators must be qualified by on‑site evaluation; a member of the Technical Support contract team observes each step of the test procedure to ensure compliance with the prescribed protocol. Environmental controls are also specified: specimens for compressive‑strength testing are dried in ambient air at a controlled room temperature between 60 °F and 75 °F, and for CTE testing the specimen remains saturated while the water‑bath temperature is maintained within the limits monitored by the calibrated probes. No additional environmental controls are described for resilient‑modulus testing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 2 (p. 16), App. B (pp. 252–256), App. D (pp. 415–416)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>The LTPP program does not rely on a single universal rule for where and how often samples are taken; instead each experiment defines its own sampling plan. For the General Pavement Studies, the SHRP‑LTPP Guide for Field Materials Sampling, Testing, and Handling supplies a separate plan for each GPS experiment, while the Specific Pavement Studies create field‑sampling and laboratory‑testing plans for each SPS project that are derived from the general set of SPS experiment plans and the experiment‑specific guidelines. Within those plans the pavement is divided into layers, and for each layer a target number of laboratory tests is prescribed for each protocol and experiment type; the tables in the testing chapter list the expected number of tests per layer, which serves as the quantitative benchmark for sampling frequency, although actual test counts sometimes fall below the target. Sampling locations are first identified in the project’s materials‑sampling plan. Each area of an SPS project receives a two‑digit sampling‑area identifier (SA‑##), and the precise field position is recorded with a three‑digit alphanumeric location number taken from the field markings. The type and quantity of material taken from a location are captured by a laboratory‑test number, where the values 1 through 5 denote samples from stations 0‑, stations 5+, locations within the test section, combined material from different areas, or combined material from multiple test sections. The schedule for collecting samples is controlled by a field‑set number, which is applied to all material samples and field tests performed during a continuous 30‑day interval unless a construction event interrupts the sequence. All of these identifiers are entered on the standard LTPP laboratory test forms, ensuring that the chosen locations, the number of samples, and the testing frequency are documented consistently across the program. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 1 (pp. 8–10), Ch. 4 (pp. 46–74)</small></p>
+<p>Samples for LTPP laboratory testing are selected in strict accordance with the project’s materials sampling plan. Each sampling area is identified by a two‑digit number that links all specimens taken from that portion of the test section, and a field set number further defines the time period and location of collection. When a single location does not yield enough material, bulk samples from several field locations may be combined to form a single representative specimen, which is then labeled with the appropriate LTPP sample code that indicates both the material type and the source. For core specimens, the plan requires three distinct zones—approach, interior, and leave—each assigned a laboratory test number: “1” for cores taken before station 0+000 m (the approach end), “2” for cores taken after station 0+152 m (the leave end), and “3” for cores taken within the 0+000 m to 0+152 m interval (the interior). If a core from a designated zone is damaged or unsuitable, it may be replaced only by another core from the same zone and the same pavement layer, and the substitution is recorded with a comment code. For subgrade soil, a bulk sample from a single sampling area is first given a layer number, then a representative portion is taken for particle‑size analysis following AASHTO T87‑86 procedures. The test sample weight is chosen according to the classification requirements in AASHTO T88‑00, and only the fraction that passes the No. 10 (2 mm) sieve is retained; material retained on that sieve is discarded. The selected portion is processed immediately for hygroscopic moisture and hydrometer analysis as prescribed, ensuring that the laboratory test accurately reflects the original material, process, lot, or completed work. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 67–74), App. B (pp. 117–276)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>The LTPP laboratory determines acceptability through a combination of visual inspections, dimensional tolerances, and quantitative limits that are explicitly defined in the various test protocols.  Every sample first undergoes a visual examination recorded on the Sample Inspection Report, where the inspector notes whether the core or bulk material appears good, cracked, loose, has a torn bag, is spilled, or exhibits any other discrepancy; the observed condition must meet the acceptable descriptors before any further testing proceeds.  In addition, the laboratory must secure FHWA COTR approval and have Form L04 approved, after which a visual examination of the asphalt‑concrete cores is performed and layer thicknesses are determined according to Protocol P01, while bulk specific‑gravity testing follows Protocol P02.  The visual examination of the cores, together with the required approvals, constitutes the primary qualitative standard for acceptability.  For treated base or subbase cores, any layer that is three inches (76 mm) or thicker must be sawed into a separate specimen with smooth, parallel faces; the end faces of each test specimen may not deviate from perpendicular by more than 0.5°, the diameter is measured to the nearest 0.01 in, and the length to the nearest 0.1 in.  The resulting length‑to‑diameter ratio must fall between 1.80 and 2.10; specimens outside this range are trimmed or, if the ratio drops below 1.0, a correction factor of 0.87 is applied and comment code 95 is recorded.  Visual condition of each specimen is documented with the standard visual examination codes on Form T32, and comment codes 91, 92, 93 indicate whether thickness criteria were met or cores were unavailable.  In the compressive‑strength test sequence, a specimen is considered acceptable only if it does not exceed a 5 % total vertical permanent strain limit during both the pre‑conditioning stage and the subsequent testing stage; this outcome is recorded as a simple Yes/No flag.  Moreover, the last five load cycles are statistically evaluated by calculating their average and standard deviation, and these statistics must be reported for the data set to be deemed complete.  Moisture‑density testing under Protocol P55 Method D imposes quantitative limits: the subgrade sample must weigh approximately 30 lb (14 kg), the coarse‑fraction content passing the 1½‑in sieve and retained on the ¾‑in sieve must be 5 % or less, and the wet unit mass must reach a stable point within three to five water‑addition increments; failure to meet any of these thresholds is flagged on the test form.  Specimen geometry and reporting precision are also strictly controlled: each specimen must be at least as tall as its diameter, mass must be recorded to one decimal place, height and diameter to two decimal places, water contents, dry densities, pressures, stresses, hydraulic gradients, and degree of saturation to the nearest whole number, and the average hydraulic conductivity to two significant figures in cm/s.  For concrete cores, the required length is 180 ± 2 mm (7.0 ± 0.1 in) with flat, parallel ends, and all measuring equipment must satisfy the stated accuracies—balances accurate to 0.1 % of their range, length gauges to the nearest 0.1 mm (0.004 in), temperature control within 0.1 °C (0.2 °F), temperature sensors accurate to 0.2 °C, and LVDT displacement resolution of 0.00025 mm (0.00001 in).  When these numerical limits are met and the visual inspections reveal no defects, the laboratory work is deemed acceptable. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 28–29), App. B (pp. 116–321), App. D (pp. 387–416)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>To keep production and construction quality consistent, the LTPP laboratory records a comprehensive set of material and procedural characteristics for every sample. Each test form captures the sheet identifier, the performing laboratory and its code, the geographic region and state, the experiment number and SHRP ID, the sequential field‑set number that ties the sample to a specific 30‑day period, the crew that obtained the material, and the dates of sampling, submission and approval, as well as the pavement layer, sampling area, laboratory test number, location number, the alphanumeric LTPP sample number, and the signatures of the submitting chief and the approving LTPP representative. The physical properties monitored depend on the material type. For subgrade and base soils the laboratory evaluates particle‑size distribution, reporting percentages for particles larger than 2 mm, coarse sand (2.0–0.42 mm), fine sand (0.42–0.074 mm), silt (0.074–0.002 mm), clay (smaller than 0.002 mm) and, when obtainable, colloids (smaller than 0.001 mm). Hygroscopic moisture content is recorded, together with liquid limit, plastic limit and the derived plasticity index, each expressed as a whole‑percent value. During compaction testing the laboratory notes whether the specimen reaches the 5 % total vertical permanent strain threshold, records the specimen dimensions, compaction weight, the in‑situ moisture content and density used for recompaction, and the post‑test moisture content and density. Quick‑shear test results and the number of test sequences are also documented. Consolidation testing of base and sub‑base material requires measurement of the initial and final mass, height and diameter, the initial and final water contents, and the corresponding dry densities; the protocol further calls for back‑pressure values, the maximum and minimum effective consolidation stresses, the hydraulic gradients applied, the final degree of saturation and the average hydraulic conductivity, all reported to the prescribed precision. For Portland‑cement‑concrete cores the laboratory measures static modulus of elasticity, Poisson’s ratio, splitting tensile strength and compressive strength, and inspects the visual condition and thickness of each core. The coefficient of thermal expansion is determined by measuring the length change of a saturated cylindrical specimen subjected to a controlled temperature change, with length measured to the nearest 0.1 mm, temperature held within 0.1 °C, and the scale, caliper and LVDT required to meet accuracies of 0.1 % and 0.00025 mm. Asphalt‑concrete cores, whether field‑cored or laboratory‑molded, are evaluated primarily for resilient modulus, and throughout production and construction the resilient modulus of soils and of asphalt‑concrete cores is also tracked together with moisture content and in‑situ nuclear moisture/density for soils. In addition, during the production and construction phases the laboratory must monitor the polish value of the aggregates placed in chip‑seal sections; this property is measured with the accelerated polishing test defined in AASHTO T279‑83 and the resulting values are recorded on the LTPP test sheet, allowing any deviation from the specified aggregate performance to be identified and corrective actions taken to keep pavement quality uniform. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=1b4dcfb3 src=fhwa-hrt-07-052::tab:4.11 -->
+<p>The table below lists the specific LTPP protocol tests and layer requirements for the SPS-6 pre-construction program.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-ltpp-laboratory-testing-2-cap" tabindex="0"><table class="ct-table" id="ct-ltpp-laboratory-testing-2" aria-describedby="ct-ltpp-laboratory-testing-2-sum">
+<caption id="ct-ltpp-laboratory-testing-2-cap">Pre-Construction Testing Program for SPS-6, Rehabilitation of Jointed Concrete Pavements</caption>
+<thead>
+<tr><th id="ct-ltpp-laboratory-testing-2-h0-0" scope="col">Material Type, Test Designation</th><th id="ct-ltpp-laboratory-testing-2-h0-1" scope="col">LTPPProtocol</th><th id="ct-ltpp-laboratory-testing-2-h0-2" scope="col">Tests PerLayer</th></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h1-0" scope="col" colspan="3">I. Portland Cement Concrete</th></tr>
+</thead>
+<tbody>
+<tr><th id="ct-ltpp-laboratory-testing-2-h2-0" scope="row">PC01. Compressive Strength</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h2-0">P61</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h2-0">10</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h3-0" scope="row">PC02. Splitting Tensile Strength</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h3-0">P62</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h3-0">10</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h4-0" scope="row">PC03. PCC Coefficient of Thermal Expansion</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h4-0">P63</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h4-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h5-0" scope="row">PC04. Static Modulus of Elasticity</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h5-0">P64</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h5-0">6</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h6-0" scope="row">PC05. PCC Unit Weight</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h6-0">P65</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h6-0">10</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h7-0" scope="row">PC06. Visual Examination and Length Measurement of Cores</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h7-0">P66</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h7-0">23</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h8-0" scope="row">II. Bound (Treated) Base and Subbase</th><td></td><td></td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h9-0" scope="row">TB01. Type and Classification of Material and Treatment</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h9-0">P31</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h9-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h10-0" scope="row">TB02. Compressive Strength</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h10-0">P32</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h10-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h11-0" scope="row">III. Unbound Granular Base and Subbase</th><td></td><td></td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h12-0" scope="row">UG01. Particle Size Analysis</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h12-0">P41</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h12-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h13-0" scope="row">UG02. Sieve Analysis (washed)</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h13-0">P41</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h13-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h14-0" scope="row">UG04. Atterberg Limits</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h14-0">P43</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h14-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h15-0" scope="row">UG05. Moisture-Density Relations</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h15-0">P44</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h15-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h16-0" scope="row">UG07. Resilient Modulus (at in situ density, moisture)</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h16-0">P46</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h16-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h17-0" scope="row">UG08. Classification</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h17-0">P47</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h17-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h18-0" scope="row">UG09. Permeability</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h18-0">P48</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h18-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h19-0" scope="row">UG10. Natural Moisture Content</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h19-0">P49</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h19-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h20-0" scope="row">IV. Subgrade</th><td></td><td></td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h21-0" scope="row">SS01. Sieve Analysis</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h21-0">P51</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h21-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h22-0" scope="row">SS02. Hydrometer to 0.001 mm (0.04 mils)</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h22-0">P42</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h22-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h23-0" scope="row">SS03. Atterberg Limits</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h23-0">P43</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h23-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h24-0" scope="row">SS04. Classification</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h24-0">P52</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h24-0">6</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h25-0" scope="row">SS05. Moisture-Density Relations</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h25-0">P55</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h25-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h26-0" scope="row">SS07. Resilient Modulus (at in situ density, moisture)</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h26-0">P46</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h26-0">3</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h27-0" scope="row">SS08. Unit Weight</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h27-0">P56</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h27-0">6</td></tr>
+<tr><th id="ct-ltpp-laboratory-testing-2-h28-0" scope="row">SS09. Natural Moisture Content</th><td headers="ct-ltpp-laboratory-testing-2-h0-1 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h28-0">P49</td><td headers="ct-ltpp-laboratory-testing-2-h0-2 ct-ltpp-laboratory-testing-2-h1-0 ct-ltpp-laboratory-testing-2-h28-0">3</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-ltpp-laboratory-testing-2-sum">Rows list material types and specific tests, columns give the LTPP Protocol designation and the number of tests per layer.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.11.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 2 (p. 15), Ch. 3 (pp. 20–21), Ch. 4 (pp. 67–74), App. B (pp. 272–321), App. D (pp. 396–507)</small></p>
+<p>In the LTPP laboratory, any indication that a core specimen is damaged or otherwise unsuitable for the planned test automatically triggers a substitution process. The replacement must come from another core within the same grouping and layer, and a comment code is entered; cores cannot be exchanged between the approach, within‑section, or leave‑end areas. Similarly, when the treated‑layer thickness measured on an intact core falls below three inches (76 mm), the protocol limits the analysis to the thickness determination (Protocol P31) and omits compressive‑strength (P32) or resilient‑modulus (P07) testing. If no intact core can be recovered, thickness is estimated from field exploration logs and the strength tests are likewise omitted. Geometric criteria also drive adjustments: a length‑to‑diameter ratio greater than 2.10 requires the specimen to be shortened, while a ratio below the lower limit calls for a correction factor, and ratios under one invoke the special 0.87 factor together with a comment code. Specimens that become damaged during preparation are flagged with a comment code indicating they are unsuitable for thickness measurement.</p>
+<p>Particle‑size analysis imposes its own triggers. When the 24‑hour hydrometer test cannot produce a measurable percent of particles smaller than 0.001 mm, the field is left blank, code “48” is recorded, and the sample is marked for further review or repeat testing. Plasticity testing follows comparable rules: if the liquid limit or plastic limit cannot be determined, or if the plastic limit equals or exceeds the liquid limit, the plasticity index is reported as “NP” and the appropriate comment code (67 for undetermined limits, 68 for PL ≥ LL, 69 for a specimen slip) is entered. A slip of the specimen in the liquid‑limit cup also generates the “NP” designation.</p>
+<p>Gradation results can also force protocol changes. When more than 5 % of the coarse fraction passes the 1½‑in (38 mm) sieve but is retained on the ¾‑in (19 mm) sieve, the moisture‑density sample must be sieved through a ¾‑in sieve to remove that fraction, and a special comment code records the deviation. Any material larger than 1½ in is discarded and logged with a comment code. Finally, if the optimum moisture content is not reached by the fifth water‑addition increment during the moisture‑density test, a comment code is placed on Form T55 to indicate that additional testing or adjustment is required. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 117–280), App. D (pp. 387–388)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>LTPP laboratory testing documentation must capture a complete inspection record on each standard L‑type and T‑type form, beginning with the sample receipt form L01 and proceeding through the sample inspection, test assignment and result forms. Every form carries a sequential sheet number and records the laboratory performing the test, its LTPP identification code, the project region and two‑letter state abbreviation with state code, the experiment number, the four‑digit SHRP ID, the field‑set number, the crew that obtained the sample, the date the sample was taken, the pavement layer, the sampling‑area number, the location number and the LTPP sample number. Test identification includes the LTPP test designation, the protocol number, the laboratory test number and the test date. At the bottom of each form the laboratory chief signs and dates the submission and an LTPP representative signs, dates and approves the report, providing the required certification of the data.</p>
+<p>Sampling information must also note the core location within the test section: cores taken before the zero station are assigned laboratory test number 1, those taken after the far end are assigned number 2, and those taken within the 0+000 m to 0+152 m interval are assigned number 3. If a specimen is damaged or otherwise untestable, a substitute core from the same layer and grouping may be used, and the substitution is recorded with the appropriate LTPP comment code.</p>
+<p>Test results are entered on the specific T‑type forms that correspond to the protocol. For compressive‑strength testing on Form T32 the recorded items include layer thickness, visual examination code, specimen diameter and lengths before and after capping, the length‑to‑diameter ratio, any correction factor applied, cross‑sectional area, maximum load, calculated compressive strength and fracture type. When the length‑to‑diameter ratio is less than 1.0, code 95 is entered and a correction factor of 0.87 is applied. For gradation testing on Form T42 the percentages for each sieve size, the hygroscopic moisture content and the cumulative gradation curve are entered; if the 0.001 mm fraction cannot be determined within 24 hours, code 48 is entered in the comments field. For resilient‑modulus testing on Forms T46A and T46B the record includes whether the specimen reached the 5 % vertical permanent strain limit, specimen dimensions, compaction weights, in‑situ moisture‑density values, target density, distance from the subgrade surface for tube specimens, the quick‑shear test data, confining pressures, axial stresses, measured axial deformations, computed axial strains, resilient‑modulus values, averages and standard deviations, and moisture content before and after testing. Deviations such as insufficient sample size are flagged with comment codes 80‑83.</p>
+<p>Corrective actions are documented through the use of LTPP special comment codes on the result forms. Examples include codes 91‑93 for thickness or core‑availability problems, code 95 for low L/D ratio, code 48 for undetermined fine‑fraction content, codes 77‑78 for conditions described in Protocol P55, and codes 80‑83 for sample‑size issues. These comment codes, together with the signatures of the laboratory chief and the approving LTPP representative, constitute the corrective‑action and certification portion of the laboratory quality‑control record. In this way the LTPP laboratory testing record integrates inspection records, detailed sampling information, complete test results, certification signatures, and any corrective‑action documentation required by the program. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 20–21), Ch. 4 (pp. 67–74), App. B (pp. 117–321), App. D (pp. 387–388)</small></p>
+<p>Quality records are first transmitted promptly using the standard set of forms defined in the Lab Guide, establishing a uniform documentation framework for all participating laboratories. After transmission, the records are entered into the LTPP Performance and Project Database where they become subject to the laboratory’s internal quality‑control program. The entry triggers automated checks that assess the reasonableness of the data and its consistency with other database tables. An independent party then reviews the completed test data, and systematic reviews of both the test results and the associated layer information verify that sample identification, layer numbering, and test performance conform to the prescribed procedures. In addition, regional contractors and the technical support contractor provide further data review, creating multiple layers of verification. This comprehensive reporting and review process supplies the documented evidence required for accepting the laboratory results and establishes a reliable baseline that can be used to evaluate future pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 2 (pp. 14–16)</small></p>
+<h2 id="relationship-to-long-term-performance">Relationship to long-term performance</h2>
+<p>The LTPP laboratory program generates quantitative characterizations of the asphalt, concrete, aggregate and soil constituents that form each structural layer of the test sections. By obtaining accurate and repeatable measurements, analysts can translate those material properties into predictions of how long a pavement will remain functional and how it will resist typical distresses. For concrete, the coefficient of thermal expansion test uses saturated cores of 100 mm nominal diameter and a length of 180 ± 2 mm to determine the thermal strain that occurs with temperature changes. The resulting CTE values allow engineers to estimate the magnitude of joint opening, slab curling and the internal stresses that develop from uniform temperature shifts or through‑thickness gradients. Because excessive movement or stress accelerates cracking, joint deterioration and other failure mechanisms, the CTE data are directly incorporated into service‑life models. In the same way, the broader suite of material data—covering asphalt mix stiffness, aggregate gradation, soil strength, etc.—provides the inputs needed to relate measured characteristics to expected service life and distress resistance across the full pavement system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 1 (pp. 8–10), App. D (pp. 415–416)</small></p>
+<p>Following completion of a pavement test section, the LTPP program may require a suite of laboratory follow‑up activities to fill gaps in the material database and to evaluate the performance of the constructed layers. The primary effort is to conduct resilient‑modulus testing on the in‑place layers, and, when an overlay has been placed either during the original contract period or subsequently, to test that overlay material as well. In addition, for concrete pavements the program can call for extraction of cores of nominal 100‑mm diameter; each core is trimmed to a length of 180 ± 2 mm, kept saturated, and subjected to a coefficient‑of‑thermal‑expansion test. The specimens are immersed in a temperature‑controlled water bath that can be set anywhere between 10 °C and 50 °C and maintains temperature stability within 0.1 °C. Length change is recorded with a submersible linear‑variable‑differential‑transformer having a resolution of at least 0.00025 mm, and the corrected change divided by the temperature interval and the original specimen length yields the CTE, which is used to assess post‑construction joint opening and slab curling potential. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 1 (pp. 8–10), App. D (pp. 415–416)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a></li>
+<li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a></li>
+<li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a></li>
+<li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li>
+<li><a href="ltpp-test-methods.html">LTPP test methods</a></li>
+<li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concrete Pavement Reuse</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html" class="active" aria-current="page">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><span class="crumb-sep">›</span><span class="crumb-current">Concrete Pavement Reuse</span></nav>
+<article><h1>Concrete Pavement Reuse</h1>
+<div class="meta"><div class="part-of">Part of: <a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a> <span class="edge edge-taxonomic" title="Concrete Pavement Reuse is a topic under Recycling and Reuse of Pavement.">is-subtopic-of</span></div><div class="edge-reading">Concrete Pavement Reuse is a topic under Recycling and Reuse of Pavement.</div><div>Created 2026-11-25 · Updated 2026-12-02</div></div>
+<p>Concrete pavement reuse is the systematic decision to retain and incorporate an existing concrete slab into a new pavement structure—typically as a uniform base or sub‑base for an asphalt overlay—by applying minimal processing, in‑place rubblization, or crushing to produce reclaimed concrete aggregate. The approach evaluates the slab’s structural soundness, uniform support, and drainage condition against project‑specific needs, sustainability goals, and life‑cycle cost and performance analyses, following the “highest‑use” principle that seeks the greatest environmental and economic payback. When the existing pavement meets these performance criteria, it can replace virgin aggregate, reduce disposal and transportation impacts, and create a durable, recyclable foundation for future pavement layers[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#timing-and-implementation">Timing and implementation</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>Concrete pavement reuse is intended to support the decision of whether and how to retain and incorporate existing concrete pavement into a new pavement structure. The decision determines if the existing slab can provide a uniform, adequate base or sub‑base for an overlay—most often an asphalt overlay—or if it should be placed directly, processed minimally such as by rubblization, or crushed and used as reclaimed aggregate in fresh concrete or asphalt mixes. Agencies evaluate the option by applying project‑specific needs, agency sustainability goals, and a cost‑benefit analysis that incorporates life‑cycle, life‑cycle cost, and pavement performance analyses, while following the “highest‑use” principle that seeks the greatest sustainability payback. The assessment examines the uniformity of support, any material‑related distress, and compares reuse against alternatives such as interlayer materials, thicker overlays, or disposal, using the sustainability assessment techniques outlined in the report. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 8 (p. 28), Ch. 11 (pp. 364–370)</small></p>
+<p>Concrete pavement reuse addresses the twin problems of dwindling high‑quality natural aggregate supplies and the growing burden of disposing large volumes of demolished concrete. Aggregate costs represent 20‑30 % of highway construction material expenses, and the rapid depletion of conveniently located sources, compounded by environmental regulations, land‑use constraints and longer haul distances, makes virgin aggregate a major cost driver. Simultaneously, landfills are becoming scarce; disposal of concrete incurs demolition, transportation and tipping fees, and only about 50‑60 % of the roughly 200 million tons of concrete debris generated each year is currently reclaimed, leaving a substantial waste stream. The need, therefore, is for an economical, sustainable alternative that conserves scarce resources, reduces disposal and transportation impacts, lowers energy use and greenhouse‑gas emissions, and moves the highway system toward a zero‑waste, “highest‑use” application of recycled concrete waste materials. The performance goal of concrete pavement reuse is to process demolished pavement—often through rubblization or controlled breaking that yields suitably sized aggregate with minimal fines—into a durable base or sub‑base that can support new pavement layers, while ensuring that any structural or drainage deficiencies are corrected so the reclaimed material retains sufficient strength and durability for future reuse. Achieving this goal enables agencies to increase the reuse rate toward full recovery, shorten construction duration, avoid geometric and safety issues from added pavement elevation, and ultimately create a long‑lived pavement structure that can be recycled again at the end of its service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 8 (p. 28), Ch. 11 (pp. 346–375)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Concrete pavement reuse is most appropriate for projects where the existing concrete slab can serve directly as a base or sub‑base for a new surface, especially when the new surface is an asphalt overlay or another pavement structure that depends on a uniform, stable foundation. The pavement must be fundamentally sound—free of major structural or drainage deficiencies—and must display relatively uniform quality, without extensive joint deterioration, soft spots, D‑cracking, or joint spalling. Under these conditions the slab can remain in place or be lightly processed, such as by in‑place rubblization to reduce reflection cracking, without the need for extensive crushing or additional interlayers. Reuse offers the greatest economic, environmental, and societal benefits during rehabilitation or reconstruction phases where rapid construction, reduced disposal costs, and favorable life‑cycle cost, environmental, and performance analyses outweigh any modest reduction in service life. The design must also be able to accommodate any increase in pavement thickness without creating clearance or drainage conflicts, and any geometric or safety issues arising from the added elevation should be addressed. When the existing pavement exhibits non‑uniform conditions that would require extensive rubblization, interlayer fabrics, or other treatments, or when underlying foundation problems are present, reuse becomes less sustainable and alternative end‑of‑life options should be considered. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates typical cross sections of rehabilitated concrete pavement structures.</p>
+<!-- concept-compliance:begin fig=5c18364f n=1 -->
+<figure class="cmp-figure" id="cmp-concrete-pavement-reuse-1">
+<img src="assets/concrete-pavement-reuse/5c18364f158e4bdf6e496ec6852ce07e87866167211e1dde48a078ca4d4ba2aa.jpg" alt="Comparison of two concrete pavement rehabilitation cross-sections: structural asphalt overlay versus structural bonded or unbonded concrete overlay." aria-describedby="cmp-concrete-pavement-reuse-1-ld">
+<figcaption>Cross sections of rehabilitated concrete pavement structures (not to scale). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-concrete-pavement-reuse-1-ld" hidden>
+<p>The diagram displays two vertical cross-sections of rehabilitated concrete pavement structures side-by-side. Both sections share a common foundation consisting of a Compacted Subgrade at the bottom, a Granular Subbase Layer above it, and an Asphalt, Cement Treated or Granular Base Layer on top of the subbase.</p>
+<p>The left column illustrates a Structural Asphalt Concrete Overlay. The layers from bottom to top are: Compacted Subgrade, Granular Subbase Layer, Asphalt, Cement Treated or Granular Base Layer, Intact Distressed Concrete Pavement or Rubblized Concrete Pavement, and finally a Structural Asphalt Overlay at the surface.</p>
+<p>The right column illustrates a Structural (Bonded/Unbonded) Concrete Overlay. The layers from bottom to top are: Compacted Subgrade, Granular Subbase Layer, Asphalt, Cement Treated or Granular Base Layer, Existing Concrete Pavement, and a Bonded or Unbonded Concrete Overlay at the surface.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The diagram displays two vertical cross-sections of rehabilitated concrete pavement structures side-by-side. Both sections share a common foundation consisting of a Compacted Subgrade at the bottom, a Granular Subbase Layer above it, and an Asphalt, Cement Treated or Granular Base Layer on top of the subbase.</p>
+<p>The left column illustrates a Structural Asphalt Concrete Overlay. The layers from bottom to top are: Compacted Subgrade, Granular Subbase Layer, Asphalt, Cement Treated or Granular Base Layer, Intact Distressed Concrete Pavement or Rubblized Concrete Pavement, and finally a Structural Asphalt Overlay at the surface.</p>
+<p>The right column illustrates a Structural (Bonded/Unbonded) Concrete Overlay. The layers from bottom to top are: Compacted Subgrade, Granular Subbase Layer, Asphalt, Cement Treated or Granular Base Layer, Existing Concrete Pavement, and a Bonded or Unbonded Concrete Overlay at the surface.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays two cross-sectional diagrams of pavement structures: a structural asphalt overlay and a structural bonded or unbonded concrete overlay. Both diagrams show the existing concrete pavement retained as a layer within the new structure, sitting above the asphalt, cement treated or granular base layer.</p>
+<p><small>[1] — Ch. 11 (pp. 364–370)</small></p>
+<p>Concrete pavement reuse should be rejected when the project’s specific requirements, site conditions, or agency objectives indicate that reclaimed concrete will not deliver the greatest sustainability payback. High transportation or processing costs that outweigh the benefits, or an inability of the reclaimed aggregate to satisfy the quality and performance criteria for the intended pavement layer, make reuse unattractive. Quality concerns arise when the material is contaminated, when the existing slab exhibits non‑uniform conditions such as extensive joint deterioration, soft spots, high deflections, D‑cracking, or joint spalling, or when the slab’s strength, durability, or overall uniformity falls below the standards needed for a base or surface layer. In such cases the pavement often must be rubblized, treated with interlayer systems, or discarded in favor of new material or a different recycling pathway. Reuse is also inappropriate when the underlying foundation suffers major structural or drainage deficiencies that would be transferred to the new pavement, shortening its service life or increasing maintenance frequency. The added thickness of a reused slab can create clearance, sight‑line, or drainage geometry problems that require redesign, further eroding the sustainability advantage. When life‑cycle cost, life‑cycle assessment, or pavement performance analyses show that reconstruction would provide a longer‑lasting, lower‑maintenance solution, a full‑depth demolition and reconstruction is preferable. The availability of suitable recycling technology is another limiting factor. If on‑site or off‑site crushing equipment cannot handle the volume of fines generated by certain breaking methods, the resulting reclaimed aggregate may be of poor quality, prompting a change in demolition technique or a shift to on‑site processing. When the pavement includes asphalt overlays or patches, a site‑specific cost‑and‑sustainability comparison may favor separating the asphalt for reclaimed asphalt pavement recycling rather than combining it with the concrete. In all of these situations—excessive transport or processing costs, failure to meet quality standards, significant distress or non‑uniformity of the existing slab, foundation or drainage problems, geometric constraints, or lack of appropriate recycling technology—a different end‑of‑life strategy such as central‑plant recycling for other uses, full‑depth reclamation, disposal, or new construction should be selected. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 8 (p. 28), Ch. 11 (pp. 347–373)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>Concrete pavement reuse decisions must be grounded in a comprehensive accounting of all costs associated with the recycling pathway. This includes the expense of demolishing the existing slab, hauling the material, any landfill tipping fees, and the specific costs of crushing, screening, backhauling and quality‑assurance for the reclaimed concrete aggregate (RCA). The cost of RCA is typically compared with virgin aggregate, which represents 20 to 30 percent of total material and supply budgets; the 2005 USGS data show an average RCA price of $6.93 per ton, with a low of $3.41 per ton in New Jersey and highs above $8.09 per ton in California, Louisiana and Hawaii. Transportation distance and mode also influence both economic and environmental outcomes, as longer hauls increase the environmental burden of the recycled material.</p>
+<p>In addition to cost, the physical condition of the existing pavement must be evaluated. Engineers need detailed data on any structural or drainage deficiencies in the underlying foundation, the quality, strength and durability of that foundation, and the uniformity of support across the slab. Material‑related distress such as D‑cracking, joint spalling, or the presence of asphalt overlays and patches must be identified, because non‑uniform conditions may require interlayer treatments, rubblization, or a thicker overlay, which can diminish the sustainability benefits. The intended crushing operation—choice of equipment, crack pattern, and desired product yield and gradation—must be matched to the slab characteristics to avoid excessive fines that reduce salvage value, especially for off‑site processing.</p>
+<!-- concept-tabular:begin key=8141cbef src=fhwa-hif-15-002::tab:8-7 -->
+<p>Table: Recommended RCA subbase quality tests and threshold values for various applications (Saeed and 2008).</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-concrete-pavement-reuse-1-cap" tabindex="0"><table class="ct-table" id="ct-concrete-pavement-reuse-1" aria-describedby="ct-concrete-pavement-reuse-1-sum">
+<caption id="ct-concrete-pavement-reuse-1-cap">Recommended RCA subbase quality tests and threshold values for various applications (Saeed and 2008).</caption>
+<thead>
+<tr><th scope="col">Tests and Test Parameters</th><th scope="col">Medium-High Traffic Low or High Moisture Freeze climate</th><th scope="col">Low, Medium or High Traffic Low-High Moisture Freeze or Non-freeze climate</th><th scope="col">Low-Medium Traffic High Moisture Non-freeze climate</th><th scope="col">Low Traffic Low Moisture Non-freeze climate</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Micro-Deval test(percent loss)</th><td>&lt; 5 percent</td><td>&lt; 15 percent</td><td>&lt; 30 percent</td><td>&lt; 45 percent</td></tr>
+<tr><th scope="row">Tube Suction test(dielectric constant)</th><td>≤7</td><td>≤ 10</td><td>≤ 15</td><td>≤ 20</td></tr>
+<tr><th scope="row">Static Triaxial Test (Max. Deviator Stress) OMC, sc = 5 psi (35 kPa)</th><td>&gt;100 psi(0.7 MPa)</td><td>&gt;60 psi(0.4 MPa)</td><td>&gt;25 psi(170 kPa)</td><td>Not required</td></tr>
+<tr><th scope="row">Static Triaxial Test (Max. Deviator Stress) Sat., sc = 15 psi (103 kPa)</th><td>≥180 psi(1.2 MPa)</td><td>≥135 psi(0.9 MPa)</td><td>≥60 psi(410 kPa)</td><td>Not required</td></tr>
+<tr><th scope="row">Repeated Load Test (Failure Deviator Stress) OMC, sc = 15 psi (103 kPa)</th><td>≥180 psi(1.2 MPa)</td><td>≥160 psi(1.1 MPa)</td><td>≥90 psi(620 kPa)</td><td>Not required</td></tr>
+<tr><th scope="row">Repeated Load Test (Failure Deviator Stress) Sat., sc = 15 psi (103 kPa)</th><td>≥180 psi(1.2 MPa)</td><td>≥160 psi(1.1 MPa)</td><td>≥60 psi(410 kPa)</td><td>Not required</td></tr>
+<tr><th scope="row">Stiffness Test (Resilient Modulus)</th><td>≥60 ksi(0.4 MPa)</td><td>≥40 ksi(275 kPa)</td><td>≥25 ksi(170 kPa)</td><td>Not required</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-concrete-pavement-reuse-1-sum">Rows list various subbase quality tests and parameters, while columns provide threshold values for different traffic, moisture, and climate conditions.</p>
+<p class="ct-notes">Notes: Note: Low traffic: &lt; 100,000 ESALs/year, Medium traffic: 100,000 to 1,000,000 ESALs /year, High traffic: 1,000,000 ESALs/year</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 8-7.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p>Site‑specific geometric and safety considerations arise from the higher elevation of a new pavement layer built with RCA. Overhead clearances, foreslope and ditch‑bottom locations, and guardrail positioning may need adjustment to maintain safety standards. These site factors, together with the agency’s project goals and broader stakeholder objectives, shape the selection of the appropriate application for the reclaimed material, whether as a base layer, surface layer, or fill.</p>
+<p>Environmental information is also required to quantify the benefits of reuse. Data on the amount of natural aggregate conserved, landfill space saved, energy reductions, greenhouse‑gas emission cuts and CO₂ capture support the sustainability assessment that underpins the decision. While traffic volume data are not explicitly required, the overall analysis integrates cost, condition, site, environmental and stakeholder inputs to determine whether concrete pavement reuse is the most appropriate and sustainable option for a given project. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 8 (p. 28), Ch. 11 (pp. 347–373)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>When assessing concrete pavement reuse, the analyst should compare a spectrum of alternatives that differ in processing intensity, end‑use application, and material substitution. At the simplest level, the existing concrete slab can be retained in place and used as a base or sub‑base with little or no processing, providing immediate support for an overlay. Where the slab exhibits joint deterioration or soft spots, options that improve uniform support become relevant, such as rubblizing the concrete to lower its stiffness, inserting interlayer fabrics or membranes, or constructing a thicker overlay structure. Beyond direct reuse of the slab, the demolished concrete can be crushed and screened to produce reclaimed concrete aggregate (RCA). This RCA may replace virgin aggregate in new concrete mixes, serve as aggregate in new asphalt mixtures, or be incorporated as aggregate in base‑layer constructions. Ancillary uses such as fill, riprap, or ballast also constitute viable pathways for the reclaimed material. The choice between on‑site recycling methods—cold‑in‑place, hot‑in‑place, or full‑depth reclamation—and off‑site processing at a central plant, which involves demolition, crushing, screening, and stockpiling, must be evaluated alongside the baseline option of disposal in a landfill, where demolition, haulage, and tipping fees apply. Cost comparisons should include the limited expenses of producing RCA (crushing, screening, backhauling) against the full demolition and hauling costs incurred whether the material is recycled or discarded, and should weigh the potential savings from on‑site production against the price of virgin aggregate. Finally, the analyst should consider the recycling pathway for mixed pavement layers: processing asphalt and concrete separately to maximize reclaimed asphalt pavement use versus combining them into a single reclaimed aggregate stream, recognizing that equipment selection (impact versus compression crushers) and slab cracking patterns influence product size distribution, yield, and overall cost. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates an on-site concrete recycling operation.</p>
+<!-- concept-compliance:begin fig=06e2fea3 n=2 -->
+<figure class="cmp-figure" id="cmp-concrete-pavement-reuse-2">
+<img src="assets/concrete-pavement-reuse/06e2fea35f92f44a2a749ef89619f071572ecad6912499c5b815a7ad6b10cb82.jpg" alt="A portable concrete crushing plant operating at a construction site with trucks and piles of aggregate.">
+<figcaption>On-site concrete recycling operation [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image displays a large industrial setup featuring a tall silo labeled &ldquo;AMERICAN OWNED AND OPERATED&rdquo; and a conveyor belt system transporting aggregate. Several heavy vehicles, including trucks and a mobile crusher, are positioned around the processing equipment on a dirt lot. This setup illustrates the strategy of on-site processing, where reclaimed concrete aggregate is produced at the construction site to reduce fuel consumption and emissions compared to off-site facilities.</p>
+<p><small>[1] — Ch. 8 (p. 28), Ch. 11 (pp. 346–373)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>The controlling criteria for deciding whether to reuse a demolished concrete pavement are primarily economic and environmental. The analysis must first compare the total cost of recycling—including demolition, crushing, screening, hauling, and any transportation differentials with virgin aggregate—to the cost of new material. Because aggregate represents a major share of highway construction budgets, the savings that can be realized from reclaimed concrete aggregate, which in documented cases have reached as much as $5 million on a single project, often outweigh the additional handling expenses. At the same time, the environmental payoff—reduction of landfill demand, conservation of virgin aggregate, energy savings, and measurable cuts in greenhouse‑gas emissions—provides the sustainability justification that FHWA guidance treats as the primary lens for reuse decisions. Performance considerations act as a prerequisite filter. The existing slab must be capable of delivering uniform structural support; non‑uniform conditions that would require costly interlayers, rubblization, or thicker overlays undermine both the economic advantage and the sustainability claim. When the uniform‑support requirement is satisfied, life‑cycle, life‑cycle cost, and pavement‑performance analyses are used to confirm that the reclaimed material will meet the required strength, durability, and service life. If the slab exhibits significant structural or drainage deficiencies, or if geometric changes such as reduced clearances create safety hazards, the reuse option is rejected regardless of its cost or environmental benefits. Schedule benefits, typically a shorter construction duration because the existing pavement can serve as a base, reinforce the economic case but are secondary to cost and sustainability. Public‑impact factors such as accessibility and community disruption are also considered, yet they do not dominate the decision unless they are directly affected by safety or performance constraints. Consequently, the decision hierarchy places cost and sustainability at the top, with performance (uniform support, structural integrity, durability) serving as a mandatory gate, and safety, schedule, accessibility, and public impact influencing the final judgment only when they become limiting conditions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 8 (p. 28), Ch. 11 (pp. 346–373)</small></p>
+<p>When evaluating options for reusing demolished concrete pavement, the foremost consideration should be the overall sustainability payoff measured against the full spectrum of costs—including recycling, transportation, and disposal.  This primary sustainability‑cost balance captures the economic, environmental, and societal advantages that typically make concrete‑pavement reuse the most favorable end‑of‑life alternative.  Quantitative tools such as life‑cycle assessment, life‑cycle cost analysis, and pavement‑performance modeling are employed to rank these benefits and to reveal any potential offsets arising from a shortened service life or higher maintenance frequency.  Once the option that delivers the greatest net sustainability benefit at the lowest life‑cycle expense is identified, project‑specific factors act as secondary filters.  These include the functional requirements of the new pavement, local context, and the goals of the overseeing agency, which together fine‑tune the selection of the exact reuse application.  After the primary criteria are satisfied, attention shifts to the technical characteristics of the reclaimed aggregate: the crushing method and equipment are chosen to achieve the desired product yield and gradation while deliberately avoiding processes that generate excessive fines, which would diminish the usable material.  In this way, sustainability and cost form the dominant weighting criteria, followed by performance‑life considerations, and finally by yield, gradation, and equipment suitability as subordinate priorities. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 8 (p. 28), Ch. 11 (pp. 364–373)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>Concrete pavement reuse is evaluated primarily through life‑cycle assessment (LCA), life‑cycle cost analysis (LCCA), and pavement performance analyses, which together gauge the economic, environmental, and functional implications of reusing existing concrete versus alternative options. These tools help determine if the anticipated material savings, reduced energy use, and shorter construction duration outweigh any potential reductions in service life or increased maintenance needs. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (p. 364)</small></p>
+<p>The projected outcomes for concrete‑pavement reuse are built on a series of interrelated assumptions that, if not met, introduce considerable uncertainty into both the economic and environmental results. It is assumed that the demolished slab is structurally sound, free of major drainage problems, and possesses sufficient quality, strength and durability to provide uniform support for a new surface. The analysis also presumes that reclaimed concrete is fully recyclable and that national FHWA initiatives together with the new AASHTO specification for reclaimed concrete aggregate will lift recycling rates well above the historic 50 to 60 percent of the roughly 200 million tons (181 million mt) of concrete debris generated each year. A further assumption is that the highest‑use placement of the reclaimed material—whether as a base, as aggregate in new concrete, or in asphalt—will deliver the greatest sustainability payback, provided that project‑specific needs, context sensitivity and agency goals align with that placement. The choice of recycling technology, on‑site versus off‑site, is taken as a determinant of cost and quality, and it is assumed that the reclaimed aggregate will meet local specifications after processing, storage and handling. Cost assumptions include reliable estimates of material‑transportation expenses relative to virgin material delivery and predictable landfill tipping fees, even though these fees can vary widely from $10 to $70 per ton ($11 to $78 per mt) over short distances. Uncertainties arise from the variability of transport distances, fluctuating disposal costs, and the diminishing availability of landfill capacity, all of which can alter the overall environmental burden. Additional uncertainty stems from potential contamination or material‑related distress such as D‑cracking or joint spalling, which may necessitate interlayer treatments, rubblization or thicker overlay structures, thereby eroding the sustainability advantage. Hidden structural or drainage deficiencies, as well as the need to accommodate the increased elevation of a reused slab—requiring redesign of clearances, slopes, ditches or guardrails—can shorten service life and raise maintenance frequency, partially or wholly offsetting anticipated material and energy savings and the generally shorter construction duration. Because these performance and durability factors are not guaranteed, life‑cycle assessment, life‑cycle cost analysis and pavement‑performance modeling are required to determine whether reuse is appropriate for a given case. In sum, the results depend on a cascade of assumptions about material quality, technology choice, cost inputs, structural integrity and policy‑driven recycling rates, each of which carries its own uncertainty that can significantly influence the projected benefits of concrete‑pavement reuse. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 8 (p. 28), Ch. 11 (pp. 347–375)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>The choice to reuse an existing concrete pavement is bounded by a set of design criteria and by national specifications and agency policies. First, the pavement must be in a condition that can provide a uniform support layer; any significant material distress such as D‑cracking, joint spalling, extensive joint deterioration, soft spots, or areas of high deflection must be addressed. When such defects are present, the design may require in‑place treatments such as rubblization, the placement of geotextile or engineered interlayers, or the use of a thicker overlay, and these additional measures can make reuse unattractive. The underlying foundation must also be free of major structural or drainage problems, and the reclaimed slab must meet strength, durability, and quality levels comparable to a newly placed base. Because the reclaimed slab raises the pavement profile, the design must accommodate changes in vertical clearance, adjust the foreslope and ditch‑bottom locations, and possibly relocate guardrails to preserve safety. The size of the broken concrete pieces is another design constraint: fragments are typically limited to a diameter of 18 to 24 inches to allow handling and primary crushing, and breaking methods that generate excessive fines are discouraged because they reduce the usable reclaimed aggregate and affect the target gradation. All of these technical requirements are framed by the AASHTO specification that governs the use of reclaimed concrete aggregate in new concrete, and by FHWA policy initiatives that promote recycling; compliance with these standards and policies is required before reclaimed material can be selected for a project. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=0dda83f6 src=fhwa-hif-15-002::tab:8-5 -->
+<p>The table presents design recommendations for concrete pavements using reclaimed concrete aggregate.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-concrete-pavement-reuse-2-cap" tabindex="0"><table class="ct-table" id="ct-concrete-pavement-reuse-2" aria-describedby="ct-concrete-pavement-reuse-2-sum">
+<caption id="ct-concrete-pavement-reuse-2-cap">Design recommendations for RCA concrete pavements (ACPA 2009).</caption>
+<thead>
+<tr><th scope="col">Concrete Pavement Design Element</th><th scope="col">Design Recommendations</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Pavement Type</th><td>Use JPCP with panel length of 15 ft (4.6 m) or less to minimize potential for midpanel cracking.JRCP and CRCP may be considered if aggregate interlock is enhanced withlarger aggregate top size or blending virgin and recycled, coarse aggregate.Additional reinforcement may be desirable to ensure that cracks are held tight.</td></tr>
+<tr><th scope="row">Slab Thickness</th><td>Generally the same as for conventional concrete pavement provided that the RCAconcrete mixture design provides adequate strength.For two-course construction using RCA concrete, the overall slab thickness mightneed to be greater than what is required for a conventional concrete pavementdesign, depending on the materials and mixture proportions used in each lift.</td></tr>
+<tr><th scope="row">Joint Spacing</th><td>Panel length should be selected to minimize the incidence of mid panel cracks inJPCP or to keep crack width to a minimum in JRCP.</td></tr>
+<tr><th scope="row">Load Transfer</th><td>The criteria used for using dowels in RCA concrete pavements should beidentical to those used for pavements constructed using virgin aggregate.Reinforcing steel recommendations for crack load transfer are presented below.</td></tr>
+<tr><th scope="row">Joint SealantReservoir Design</th><td>Dimensions must consider both the selected sealant material and expected jointmovements caused by temperature and shrinkage effects, which may be higherfor RCA concrete.</td></tr>
+<tr><th scope="row">Subbase Type</th><td>Subbase material should be selected in consideration of the structuralrequirements of the pavement type selected (as for conventional concretedesigns). Free-draining subbase layers should be considered for RCA concretepavements produced from D-cracked or ASR-damaged concrete.</td></tr>
+<tr><th scope="row">Reinforcement</th><td>Higher amounts of longitudinal steel reinforcing may be required in JRCP andCRCP to hold cracks tight so that aggregate interlock load transfer can bemaintained.</td></tr>
+<tr><th scope="row">Shoulder Type</th><td>Same as for conventional concrete pavement.</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-concrete-pavement-reuse-2-sum">Rows list concrete pavement design elements, columns give design recommendations for RCA concrete pavements.</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 8-5.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 364–375)</small></p>
+<h2 id="timing-and-implementation">Timing and implementation</h2>
+<p>Action to reuse a concrete pavement is set in motion when the condition assessment uncovers problems that would jeopardize the performance of a new surface. If the underlying foundation exhibits significant structural or drainage deficiencies that cannot be remedied, the resulting risk to quality, strength and durability signals that reuse is not viable. Likewise, the presence of material‑related distress—such as pronounced D‑cracking or joint spalling—or a pavement condition that is sufficiently non‑uniform to require additional treatments also triggers a decision point. In those cases the engineer must evaluate options such as installing interlayer materials (for example, geotextile fabrics or constructed interlayers), rubblizing the existing slab, or designing a thicker overlay, and then apply the sustainability assessment to determine whether reuse remains appropriate. Moreover, any geometric or safety concerns arising from the increased surface elevation, such as reduced overhead clearances or altered slopes, must be addressed before proceeding. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (p. 370)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Success for concrete pavement reuse is realized when the reclaimed concrete becomes a high‑performing, durable base or sub‑base that can be fully reclaimed again at the end of its service life, thereby moving the highway construction system toward a zero‑waste stream. The hallmark of success is that virtually all demolition debris is captured and processed as reclaimed aggregate, with the recycling rate climbing from the historic 50‑60 % of the roughly 200 million tons generated each year to near‑100 % and landfill disposal kept below one percent. Quantitatively, success is measured by the proportion of reclaimed concrete incorporated into new pavement layers, the total tonnage of recycled concrete placed—already on the order of 140 million tons nationally in 2014—and the diversion rate from landfills. Economic performance is demonstrated when recycled concrete aggregate (RCA) costs less per ton than virgin aggregate, producing overall project savings that can reach multi‑million‑dollar levels, such as reported savings of up to $5 million on a single project, and when the greater bulk of RCA (5‑20 % more volume per ton) displaces natural aggregate. Environmental success is captured through documented reductions in energy consumption and greenhouse‑gas emissions, and through life‑cycle assessment, life‑cycle cost analysis, and pavement performance analyses that quantify material and energy savings, shorter construction periods, and lower societal impacts. Technical success is confirmed by verifying that the reused concrete provides uniform, undistressed support—free of significant cracking, joint spalling, or soft spots—so that deflection values remain within acceptable limits and no additional interlayer fabrics, rubblization, or thicker overlays are required. Where existing distresses exceed these limits, in‑place processing such as rubblization must be applied, and any structural or drainage deficiencies must be corrected to ensure the foundation meets required strength, durability, and geometric clearance criteria. Together, these performance indicators—recycling rate, tonnage placed, landfill diversion, cost savings, energy and emissions reductions, uniformity of support, and compliance with structural and safety standards—constitute the measurable definition of success for concrete pavement reuse. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 346–375)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

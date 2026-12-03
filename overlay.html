@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html" class="active" aria-current="page">Overlay</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><span class="crumb-sep">›</span><a href="structural-rehabilitation.html">Structural Rehabilitation</a><span class="crumb-sep">›</span><span class="crumb-current">Overlay</span></nav>
+<article><h1>Overlay</h1>
+<div class="meta"><div class="part-of">Part of: <a href="structural-rehabilitation.html">Structural Rehabilitation</a> <span class="edge edge-taxonomic" title="Overlay is a topic under Structural Rehabilitation.">is-subtopic-of</span></div><div class="edge-reading">Overlay is a topic under Structural Rehabilitation.</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>An overlay is a structural rehabilitation technique that places a new dense‑graded asphalt or concrete layer, typically more than two inches (51 mm) thick, over an existing pavement whose structural capacity has been compromised[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Its purpose is to rebuild lost structural capacity, eliminate surface distresses such as rutting and cracking, and extend the pavement’s functional service life while shielding underlying (often recycled) layers from weathering; this is achieved through surface preparation—milling, bonding or unbonded separation layers, rubblization—and the use of stiff, polymer‑modified or rubberized mixes that keep tensile strain below cracking thresholds[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Defining characteristics include the required minimum thickness, dense‑graded composition, optional stress‑absorbing membrane or separation interlayer, and the incorporation of recycled aggregates, all designed to provide a durable, long‑life pavement system[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Overlay”</strong> also include the following subtopics: <a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 192" width="242" height="192" role="group" aria-label="Concept map: Overlay and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="40">Overlay</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="bonded-concrete-overlay-ultra-thin-whitetopping" data-desc="A bonded concrete overlay, also called ultra‑thin whitetopping, is a thin (2‑to‑6 in, 51‑to 152 mm) concrete slab placed directly on a sound existing asphalt or concrete pavement, forming a…"><title>A bonded concrete overlay, also called ultra‑thin whitetopping, is a thin (2‑to‑6 in, 51‑to 152 mm) concrete slab placed directly on a sound existing asphalt or concrete pavement, forming a…</title><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Bonded Concrete</tspan> <tspan x="121" y="160">Overlay (Ultra-Thi…</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay</a> (Ultra-Thin Whitetopping) serves as a specialized application of the general overlay technique, utilizing a thin concrete slab to restore ride quality and seal underlying layers through a monolithic shear bond. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The method requires the existing pavement to retain good structural capacity and undergo cold milling to ensure the composite action remains intact. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] By placing the concrete in short panels with proper joint layout, the treatment corrects surface distresses while extending the pavement’s service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-treatment-objectives">Purpose and treatment objectives</a></li><li><a href="#distress-characterization-and-causes">Distress characterization and causes</a></li><li><a href="#applicability-and-treatment-selection">Applicability and treatment selection</a></li><li><a href="#condition-assessment-and-timing">Condition assessment and timing</a></li><li><a href="#materials-and-repair-details">Materials and repair details</a></li><li><a href="#treatment-procedures">Treatment procedures</a></li><li><a href="#quality-and-workmanship">Quality and workmanship</a></li><li><a href="#performance-and-service-life">Performance and service life</a></li><li><a href="#monitoring-and-follow-up">Monitoring and follow-up</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></div></details>
+<h2 id="purpose-and-treatment-objectives">Purpose and treatment objectives</h2>
+<p>Overlay treatments are employed when an existing pavement has lost sufficient structural capacity or exhibits functional distresses that threaten its performance. Typical indications include surface rutting, top‑down or bottom‑up cracking, low‑temperature cracking, and reflection cracking that can propagate from underlying layers, as well as extensive cracking, delamination, moisture damage, or unbound base conditions that render the current structure inadequate. In concrete pavements, advanced deterioration such as widespread cracking, patches, or material defects that cannot be feasibly repaired also triggers the use of an overlay, often unbonded, to regain structural capacity and improve ride quality. When only certain lanes—commonly the outer truck lanes—have deteriorated while adjacent lanes remain serviceable, a thick asphalt or concrete overlay restores the lost capacity and matches the pavement elevation. The overlay typically consists of a new dense‑graded asphalt layer more than two inches (51 mm) thick, or a concrete layer, placed over the existing surface; the deteriorated surface may be milled, recycled, or fully reclaimed, and in some cases the existing concrete is rubblized to an aggregate‑like base. Material choices such as rubberized, polymer‑modified, or open‑graded mixes, and the inclusion of stress‑absorbing membrane interlayers or separation layers, are used to increase bending stiffness, fatigue resistance, and to limit reflection cracking. For recycled pavements, the overlay also serves to shield the underlying layers from direct weather exposure, thereby slowing deterioration. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 144–362)</small></p>
+<p>The overarching objective of an overlay is to return the pavement to its intended functional condition while simultaneously prolonging its useful service life. By placing a new asphalt or concrete layer that is typically thicker than two inches, the structural capacity that has been lost is rebuilt and surface characteristics such as rutting and top‑down cracking are eliminated. When the existing surface is milled, bonding is improved, the desired elevation is achieved, and existing distress is removed. In situations where the underlying concrete is severely deteriorated, an unbonded overlay provides a fresh structural surface, and techniques such as crack‑and‑seat or rubblization break the slab into smaller pieces to slow the development of reflection cracking. The use of polymer‑modified asphalt in longer‑life structural overlays further increases resistance to rutting and cracking, thereby extending the pavement’s life and reducing the frequency of future maintenance. For recycled pavements, the overlay shields the underlying layers from direct weather exposure, slowing the rate of further deterioration and contributing to environmental benefits through appropriate selection of overlay type and thickness. Across single‑lane rehabilitations the same principles apply: the overlay restores functional performance and matches the elevation of adjacent lanes, ensuring the treated lane can resume service. In sum, the primary purpose of an overlay is to restore functionality and extend service life, with the added effect of slowing ongoing deterioration. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 144–362)</small></p>
+<h2 id="distress-characterization-and-causes">Distress characterization and causes</h2>
+<p>The need for an overlay is typically traced to a combination of moisture‑related and structural deficiencies that together erode the pavement’s ability to resist traffic loads. Water that infiltrates through cracks, delaminations or inadequate surface seals accumulates in the granular base and subgrade, especially when drainage layers lack sufficient cross‑slope or are not maintained, allowing hydraulic pressures to develop under traffic. These pressures, together with insufficient compaction of existing or newly placed layers, reduce the effective bearing capacity of the subgrade and promote the migration of fine particles into the base, further weakening support. Moisture damage also accelerates oxidation of the binder, which ages the asphalt and makes it more brittle, while unbound base soils that are too weak fail to distribute loads, leading to surface rutting and top‑down cracking. In concrete pavements, extensive cracking, patches, and material deterioration create a loss of structural continuity; when the subgrade is soft, even rubblization may be limited, and without a separation interlayer the new overlay can suffer reflection cracking. Traffic‑induced tensile strains at the bottom of the asphalt structure are another critical driver; if the pavement thickness is insufficient or compaction is poor, these strains exceed the fatigue limit, producing bottom‑up cracking. Surface‑initiated distresses such as low‑temperature cracking, rutting, and top‑down cracking are amplified by temperature fluctuations and repeated loading, and they can be mitigated by incorporating a fatigue‑resistant bottom layer and a polymer‑modified binder in the upper layers. The overlay itself—typically a structural asphalt layer more than two inches thick or an unbonded concrete slab—restores structural capacity, shields underlying recycled materials from direct weathering, and, when designed as a longer‑life or perpetual pavement, keeps tensile strains below critical thresholds. By addressing water infiltration, drainage failure, inadequate compaction, weak support, material aging, and excessive tensile strains, the overlay interrupts the cascade of mechanisms that would otherwise accelerate cracking, rutting, and loss of service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 142–362)</small></p>
+<h2 id="applicability-and-treatment-selection">Applicability and treatment selection</h2>
+<p>Overlay is suitable when an existing asphalt pavement still has adequate structural support but needs additional capacity or functional improvement; milling the surface to improve bonding, remove rutting, and eliminate top‑down cracking is often done before placing a structural asphalt overlay of more than two inches. It is not the preferred treatment when the pavement is heavily cracked, shows significant delamination, has moisture damage through the layers, or rests on unbound base material, conditions that favor full‑depth reclamation instead. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 144–146)</small></p>
+<p>When the existing pavement cannot support an additional structural layer of at least two inches, or when its structural condition is poor—such as being heavily cracked, delaminated, moisture‑damaged, or resting on an unbound base that lacks adequate support—an overlay is unsuitable. In those situations the agency should consider reconstruction, which entails removing some or all of the existing structural layers and rebuilding a new pavement structure, with the decision guided by a comparison of rehabilitation alternatives against the pavement’s condition and the owner’s objectives. For bonded concrete overlays on asphalt or semi‑rigid pavement, the underlying layers must be in relatively good structural condition; if they are not, alternative treatments such as an unbonded concrete overlay, a structural asphalt overlay, or full‑depth reclamation should be pursued. Likewise, bonded concrete overlays on existing concrete pavement require the concrete to be in good to excellent condition, and when it is not, an unbonded overlay or another rehabilitation method is required. Rubblization, often used to prepare a base for a structural asphalt overlay, is inappropriate if the subgrade is too soft or if the pavement does not exhibit the specific distresses that rubblization is intended to address, prompting the use of other preservation or repair approaches. When only the outer (truck) lanes of a multi‑lane highway need structural rehabilitation, a thick overlay across the entire width is unsuitable because the inner lanes would also have to receive the same treatment to maintain roadway elevation; in such cases a lane‑specific reconstruction of the outer lane—matching or slightly raising the elevation to allow a thin overlay later on the inner lanes—is preferred, and the removed material can be recycled on site. These conditions define when overlay treatments are inappropriate and when other maintenance, preservation, rehabilitation, or repair strategies should be employed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 142–160)</small></p>
+<h2 id="condition-assessment-and-timing">Condition assessment and timing</h2>
+<p>Overlay is indicated when the existing pavement has lost enough structural capacity that surface distresses such as rutting, top‑down cracking, oxidation, or deteriorated sealants are evident, yet the underlying layers remain sufficiently sound to permit milling or recycling for a proper bond. In those situations a structural asphalt overlay of more than 2 inches (51 mm) is placed to restore capacity and improve function. If the asphalt layers are heavily cracked throughout, delamination is significant, moisture damage is present at various depths, or the base is unbound and unable to provide adequate support, a full‑depth reclamation is preferred over a simple overlay. For concrete pavements, a structural asphalt overlay can be placed directly on an intact but distressed slab using a tack coat, provided the slab remains in good to excellent structural condition; a bonded concrete overlay is similarly limited to pavements in good to excellent condition so that a thin monolithic concrete layer can be bonded. When the concrete slab is in poor condition with extensive patches or material problems, an unbonded concrete overlay with a separation layer is required, often after rubblization or crack‑and‑seat to reduce the slab to an aggregate‑base condition. Additionally, on multi‑lane highways where the outer truck lanes have deteriorated to the point that structural rehabilitation or reconstruction is needed while the inner lanes remain relatively sound, a thick asphalt or concrete overlay may be applied to the truck lanes, with the inner lanes receiving a matching thin overlay or reconstruction to maintain consistent elevations. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The figure below illustrates cross sections of rehabilitated concrete pavement structures.</p>
+<!-- concept-compliance:begin fig=5c18364f n=1 -->
+<figure class="cmp-figure" id="cmp-overlay-1">
+<img src="assets/overlay/5c18364f158e4bdf6e496ec6852ce07e87866167211e1dde48a078ca4d4ba2aa.jpg" alt="Comparison of two concrete pavement rehabilitation cross-sections: structural asphalt overlay versus structural bonded or unbonded concrete overlay." aria-describedby="cmp-overlay-1-ld">
+<figcaption>Cross sections of rehabilitated concrete pavement structures (not to scale). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-overlay-1-ld" hidden>
+<p>The diagram displays two vertical cross-sections of rehabilitated concrete pavement structures side-by-side. Both sections share a common foundation consisting of a Compacted Subgrade at the bottom, a Granular Subbase Layer above it, and an Asphalt, Cement Treated or Granular Base Layer on top of the subbase.</p>
+<p>The left column illustrates a Structural Asphalt Concrete Overlay. The layers from bottom to top are: Compacted Subgrade, Granular Subbase Layer, Asphalt, Cement Treated or Granular Base Layer, Intact Distressed Concrete Pavement or Rubblized Concrete Pavement, and finally a Structural Asphalt Overlay at the surface.</p>
+<p>The right column illustrates a Structural (Bonded/Unbonded) Concrete Overlay. The layers from bottom to top are: Compacted Subgrade, Granular Subbase Layer, Asphalt, Cement Treated or Granular Base Layer, Existing Concrete Pavement, and a Bonded or Unbonded Concrete Overlay at the surface.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The diagram displays two vertical cross-sections of rehabilitated concrete pavement structures side-by-side. Both sections share a common foundation consisting of a Compacted Subgrade at the bottom, a Granular Subbase Layer above it, and an Asphalt, Cement Treated or Granular Base Layer on top of the subbase.</p>
+<p>The left column illustrates a Structural Asphalt Concrete Overlay. The layers from bottom to top are: Compacted Subgrade, Granular Subbase Layer, Asphalt, Cement Treated or Granular Base Layer, Intact Distressed Concrete Pavement or Rubblized Concrete Pavement, and finally a Structural Asphalt Overlay at the surface.</p>
+<p>The right column illustrates a Structural (Bonded/Unbonded) Concrete Overlay. The layers from bottom to top are: Compacted Subgrade, Granular Subbase Layer, Asphalt, Cement Treated or Granular Base Layer, Existing Concrete Pavement, and a Bonded or Unbonded Concrete Overlay at the surface.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays two vertical cross-sections illustrating the layering of structural asphalt overlays and structural concrete overlays on existing concrete pavements. The left diagram shows a structural asphalt overlay placed over intact distressed or rubblized concrete pavement, while the right diagram depicts a bonded or unbonded concrete overlay placed over existing concrete pavement. Both structures share a common foundation consisting of an asphalt, cement treated or granular base layer, a granular subbase layer, and a compacted subgrade. These diagrams illustrate the structural rehabilitation strategies for concrete surfaced pavements, specifically detailing the composition of structural asphalt overlays and structural bonded and unbonded concrete overlays.</p>
+<p><small>[1] — Ch. 11 (pp. 144–160)</small></p>
+<h2 id="materials-and-repair-details">Materials and repair details</h2>
+<p>An overlay must be at least two inches (51 mm) thick, and most structural asphalt overlays are placed as dense‑graded mixes of that minimum thickness or greater. The design typically begins with a fatigue‑resistant base layer that is compacted to very low air voids—between zero and three percent—and may contain a slightly richer asphalt binder to enhance durability. Above this, a stiffer intermediate layer is often used, incorporating a higher proportion of reclaimed asphalt pavement (RAP) to increase bending stiffness, while the surface layer is commonly a polymer‑modified asphalt concrete or stone‑matrix asphalt (SMA) that resists top‑down cracking and rutting. An optional sacrificial top course of one to two inches (25‑51 mm) of high‑quality polymer‑ or rubber‑modified open‑graded or gap‑graded mix can be placed to provide a replaceable surface that can be milled and recycled after about ten years.</p>
+<p>Recycled materials are integrated throughout the overlay system. Granular base or subbase layers may include recycled concrete aggregate (RCA) and RAP, and the asphalt‑stabilized layers can incorporate rubber, RAP, and reclaimed asphalt shingle (RAS). When the existing pavement is concrete, the slabs may be rubblized so that the broken concrete functions as an aggregate base beneath the new asphalt, or a tack coat may be applied directly to the intact concrete before placing the overlay. For unbonded concrete overlays, a separation interlayer—typically one to two inches (25‑51 mm) of asphalt material or a non‑woven geotextile—is installed between the existing slab and a new concrete layer that is generally six to twelve inches (152‑305 mm) thick. Bonded concrete overlays consist of a thinner three‑to‑four‑inch (76‑102 mm) concrete layer that is bonded directly to a sound concrete surface, often with a thin asphalt interlayer of less than two inches when required. Concrete overlay slabs are sized according to support conditions, with unbonded sections commonly 7‑10 inches thick and joint spacing about fifteen feet, while bonded slabs are typically four to six feet long.</p>
+<p>Prior to overlay placement, the existing surface is frequently milled to remove rutting, top‑down cracking, sealants, patching material, and oxidized asphalt; the reclaimed millings can be reused as RAP in the new mix. In cases of severe cracking or moisture damage, full‑depth reclamation may be performed, stabilizing the reclaimed material with cement, cement‑foamed asphalt, emulsions, or other stabilizers before the overlay is applied. For outer truck lanes that require a thick overlay—concrete or asphalt—the adjacent inner lanes are usually treated to maintain consistent roadway elevation, and in‑laid reconstructed lanes may be built using the removed material, which can be recycled on‑site.</p>
+<p>Storm‑water management can be addressed by incorporating open‑graded drainage layers beneath the asphalt, designed with proper cross‑slope and filtration to allow water passage while protecting underlying granular layers. The selection of asphalt type and overlay thickness also influences the environmental impact of construction; a properly designed overlay shields underlying recycled layers from weathering, slowing deterioration. Life‑cycle cost analysis (LCCA) and life‑cycle assessment (LCA) are employed to evaluate the benefits of various overlay alternatives and to support environmentally responsible decision‑making. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 142–362)</small></p>
+<p>The durability of an overlay is governed by the interaction of the new material’s properties, the condition of the existing pavement, and the degree to which the two are compatible.  A structural asphalt overlay is normally defined as having a thickness greater than two inches (51 mm), and when a concrete slab is involved the overlay is often placed directly on the existing surface with a tack coat, provided the concrete is in good to excellent structural condition.  If the concrete is heavily deteriorated, rubblization can be used to convert the slab into an aggregate base, but only when the subgrade is capable of supporting the rubblizing action and the pavement exhibits the appropriate distress.  For bonded concrete overlays the same structural soundness is required, whereas unbonded concrete overlays rely on a one‑to‑two‑inch separation layer—commonly an asphalt film or a non‑woven geotextile—to allow the new slab to act independently and to mitigate reflection cracking.</p>
+<p>Material selection must address stiffness, viscoelastic behavior, and air‑void content.  Stiffer, less viscoelastic binders, especially when used in the middle layer, help keep tensile strain at the bottom of the overlay below the cracking threshold, and limiting air voids to between zero and three percent further reduces the risk of fatigue.  Incorporating polymer‑modified or rubber‑modified mixes, including recycled tire rubber, improves rutting resistance and reduces both bottom‑up and top‑down cracking.  Stress‑absorbing membrane interlayers may also be employed to slow reflection cracking.  Recycled aggregates such as reclaimed asphalt pavement (RAP), reclaimed concrete aggregate (RCA), and rubber can be placed in any layer, and the overlay itself shields these recycled bases from direct weathering, thereby slowing their deterioration.</p>
+<p>Compatibility with the existing pavement is achieved through proper surface preparation and bonding.  Milling or removing oxidized, rutting, or cracked surface layers is often required to obtain a sound bond, to establish the desired surface elevation, and to eliminate old sealants or patching material.  Effective compaction of all layers—including the granular base, any cement‑stabilized subbase, or rubblized concrete—must be achieved to minimize density variability and to support the overlay without transmitting shrinkage cracks.  Drainage provisions, adequate cross‑slope, filtration, and confinement are essential to keep water from damaging the granular layers.</p>
+<p>When the existing asphalt structure is heavily cracked, delaminated, or moisture‑damaged, or when unbound base layers provide insufficient support, full‑depth reclamation may be the preferred treatment.  In mixed‑pavement situations, the new overlay—whether asphalt or concrete—must be compatible with adjacent lanes, maintaining the same surface elevation and avoiding the creation of maintenance issues.  Finally, the choice of overlay thickness (typically more than two inches for structural asphalt, three to six inches for bonded concrete) and the inclusion of sacrificial or open‑graded surface layers are dictated by the existing tensile strain levels and the need for long‑life, perpetual pavement designs. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 142–362)</small></p>
+<h2 id="treatment-procedures">Treatment procedures</h2>
+<p>The first step in any structural overlay is a thorough evaluation of the existing pavement to determine its condition and the appropriate preparation method. For asphalt pavements, the surface is commonly milled to eliminate rutting, oxidized material, sealants, and cracked layers, which creates a clean, level base and yields reclaimed asphalt pavement that can be incorporated into the new mix. When the upper portion of the asphalt pavement is still usable, the top two to four inches (approximately 51 to 102 mm) may be recycled in‑place, either by cold or hot in‑place recycling, before the overlay is placed. The new asphalt overlay is then placed as a dense‑graded or rubberized/polymer‑modified mix that is thicker than two inches (about 51 mm); any millings removed during preparation can be blended into this layer as reclaimed asphalt pavement. If a concrete overlay is required over an asphalt base, the asphalt is milled and a thin asphalt interlayer less than two inches thick is installed when the existing surface shows distress, after which a concrete slab is placed. For concrete pavements, the existing slab is first inspected; if it is in poor condition, it is broken into smaller pieces using crack‑and‑seat or rubblization techniques to mitigate future reflection cracking, otherwise it is left intact. A tack coat is applied to the prepared concrete surface to promote bonding. The overlay material—either asphalt or concrete—is then placed to the specified thickness. Unbonded concrete overlays incorporate a separation layer, such as a thin asphalt film or geotextile, between the old and new concrete, while bonded overlays rely on a thin concrete layer, typically three to six inches (76 to 152 mm) thick, that is directly bonded to the existing slab to form a monolithic system. The procedures emphasize surface preparation, removal of defective material, and proper placement of the new layer; specific finishing or curing operations are not detailed in the source material. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The figure below illustrates the construction process for a bonded concrete overlay.</p>
+<!-- concept-compliance:begin fig=0bf5b56e n=2 -->
+<figure class="cmp-figure" id="cmp-overlay-2">
+<img src="assets/overlay/0bf5b56eec16cb5b17c0fbf2db15aff45880667e6be9863ad9b46ca7470adb35.jpg" alt="A large concrete paver machine placing a fresh concrete overlay on a roadway.">
+<figcaption>A large concrete paver machine placing a fresh concrete overlay on a roadway. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image displays a heavy-duty concrete paver machine with a screed extending across the width of the road to smooth a newly placed layer of concrete. This equipment is used for the construction of bonded concrete overlays, which are characterized by the placement of a relatively thin concrete layer over an existing concrete pavement.</p>
+<p><small>[1] — Ch. 11 (pp. 144–149)</small></p>
+<h2 id="quality-and-workmanship">Quality and workmanship</h2>
+<p>A satisfactory long‑life overlay must be designed so that the tensile strain at the bottom of the asphalt layers stays below the cracking threshold, which is achieved either by providing sufficient total thickness or by a highly compacted “rich‑bottom” layer. The overlay’s compaction is verified by limiting air voids to the 0‑3 % range and, when required, using stiffer or polymer‑modified mixes with higher RAP content to increase bending stiffness and fatigue resistance. Meeting these strain and compaction limits, together with the appropriate material selection, indicates that the overlay will perform as a perpetual or long‑life pavement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates how compaction levels influence the predicted fatigue life of asphalt mixtures.</p>
+<!-- concept-compliance:begin fig=235e051f n=3 -->
+<figure class="cmp-figure" id="cmp-overlay-3">
+<img src="assets/overlay/235e051fa0f6c099519e1e9706d78c61d32ec138ae47a55c47fef6fff2564071.jpg" alt="Line chart showing that fatigue life increases with asphalt concrete thickness for various air void and binder content levels." aria-describedby="cmp-overlay-3-ld">
+<figcaption>Effect of AV, AC on fatigue life [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-overlay-3-ld" hidden>
+<p>A line chart plots Fatigue Life on a logarithmic vertical axis (ranging from 1.00E+06 to 1.00E+11) against Total AC thickness in millimeters on a linear horizontal axis (ranging from 200 to 500). Four data series represent different mixture conditions using AR4000c binder, all showing a positive correlation where fatigue life increases as thickness increases. The series are: a blue line with diamond markers for 8% air voids and 5% binder content; a pink line with square markers for 5% air voids and 5% binder content; a yellow line with triangle markers for 5% air voids and 2% binder content; and a black line with cross markers for 5% air voids and 5.5% binder content. Two horizontal reference lines indicate Traffic Index 17 (solid black line) and Traffic Index 15 (dashed black line).</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A line chart plots Fatigue Life on a logarithmic vertical axis (ranging from 1.00E+06 to 1.00E+11) against Total AC thickness in millimeters on a linear horizontal axis (ranging from 200 to 500). Four data series represent different mixture conditions using AR4000c binder, all showing a positive correlation where fatigue life increases as thickness increases. The series are: a blue line with diamond markers for 8% air voids and 5% binder content; a pink line with square markers for 5% air voids and 5% binder content; a yellow line with triangle markers for 5% air voids and 2% binder content; and a black line with cross markers for 5% air voids and 5.5% binder content. Two horizontal reference lines indicate Traffic Index 17 (solid black line) and Traffic Index 15 (dashed black line).</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots predicted fatigue life against total asphalt concrete thickness for specimens with varying air void and binder content levels. The data demonstrates that reducing air voids from 8% to 5% significantly increases the fatigue life of the mixture.</p>
+<p><small>[1] — Ch. 11 (pp. 157–158)</small></p>
+<h2 id="performance-and-service-life">Performance and service life</h2>
+<p>A structural asphalt overlay that is placed at a thickness greater than two inches (51 mm) adds new material over the existing pavement, thereby restoring lost structural capacity and improving the overall condition of the pavement. When the overlay is compacted to the specified density, the performance of the asphalt, granular layers, and subgrade is enhanced, which raises the pavement’s functional characteristics such as friction, ride quality, and noise levels. Prior to placement, milling the deteriorated surface removes rutting, oxidized asphalt, and top‑down cracking, creating a clean bond and allowing the desired surface elevation to be achieved. The overlay mix can be formulated with rubberized or polymer‑modified binders, which increase resistance to both bottom‑up reflection cracking and top‑down cracking, while a stress‑absorbing membrane interlayer or an unbonded separation layer can be incorporated to further slow crack propagation. For concrete pavements, rubblization reduces the existing slabs to an aggregate‑base condition that serves as a stable foundation for the overlay, and optional open‑graded drainage or sacrificial surface layers can be used to manage storm‑water and provide a replaceable wearing course. By keeping tensile strain low at the bottom of the structure, using stiffer, well‑compacted layers, and protecting the underlying recycled or existing layers from direct weather exposure, the overlay gains greater fatigue resistance and durability. These design features enable the rehabilitated section to function as part of a long‑life or perpetual pavement system, typically targeting a service life of thirty to fifty years, with the sacrificial surface layer refreshed approximately every ten to fifteen years to further extend the system’s life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 142–362)</small></p>
+<p>Overlay treatments frequently encounter a suite of recurring distresses that stem from the interaction between the new surface and the existing pavement structure. The most pervasive problem is reflection cracking, which can arise from cracks already present in the underlying layers and propagate upward (bottom‑up) or from new surface cracks that grow downward (top‑down). The likelihood of this cracking is amplified when the original pavement is heavily cracked, oxidized, or saturated, and when the overlay is bonded directly to a deteriorated concrete slab that contains extensive patches or material deficiencies. In such cases, the use of an unbonded overlay with a separation layer—often a stress‑absorbing membrane interlayer—allows the two slabs to act independently and reduces the potential for reflection cracking. For concrete overlays, a thin bonded layer typically 3 to 4 inches (76 to 102 mm) thick is applied, but if the existing concrete is in poor condition, rubblization may be employed to break the slab into an aggregate‑like base, provided the subgrade can support the process and the pavement exhibits the appropriate distresses.</p>
+<p>Other common failures include surface rutting, top‑down cracking, low‑temperature cracking, and delamination between old and new asphalt layers. These distresses are governed by tensile strain at the bottom of the overlay, the stiffness and compaction of the mix, traffic loading, and climatic influences. When tensile strain exceeds the material’s cracking limit, bottom‑up fatigue cracking and subsequent reflection cracking become likely. Moisture damage within reclaimed or milled base materials further compromises performance, especially in saturated environments.</p>
+<p>Design and construction practices that mitigate these failures focus on improving the structural and material properties of the overlay. Incorporating a “rich‑bottom” layer with air voids limited to 0‑3 % and a slightly higher asphalt content raises bending stiffness and lowers tensile strain, thereby curbing bottom‑up cracking. Increasing overall overlay thickness and selecting stiffer, polymer‑modified or rubberized binders—often with higher reclaimed asphalt pavement (RAP) content—enhances resistance to rutting and top‑down cracking while also diminishing reflection cracking. A sacrificial open‑graded or stone‑matrix asphalt surface placed over a rut‑resistant base can absorb abrasion and noise, but it typically requires renewal after roughly ten to fifteen years. When these long‑life design measures are applied correctly, the overlay can achieve a service life on the order of thirty to fifty years. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates a perpetual pavement cross section that embodies these long-life design principles.</p>
+<!-- concept-compliance:begin fig=4a0d3448 n=4 -->
+<figure class="cmp-figure" id="cmp-overlay-4">
+<img src="assets/overlay/4a0d3448cead1d4ada9753b85bafd9222e22ea58502d716224400d18c5c78253.jpg" alt="Diagram of a perpetual pavement cross-section showing six distinct layers and their respective thicknesses." aria-describedby="cmp-overlay-4-ld">
+<figcaption>Cross-section of a perpetual pavement structure showing distinct asphalt layers and subgrade. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-overlay-4-ld" hidden>
+<p>The image displays a vertical cross-section of a perpetual pavement structure, organized into six horizontal layers stacked from bottom to top. Each layer is labeled with its function and has a corresponding thickness specification listed to its right.</p>
+<p>The bottom layer is the Compacted or Lightly Compacted Subgrade. Above this is an Optional Granular Base as a Working Platform for Asphalt Layers. The next layer up is the Fatigue and Bending Resistant Asphalt Layer, with a specified thickness of 2 to 3 in (51 to 76 mm). Above that is the High Modulus Asphalt Layer, where the thickness is dependent on structural design requirements. The fifth layer is the Rut and Top-Down Crack Resistant Asphalt or SMA Layer, with a thickness of 1.5 to 4 in (38 to 102 mm). The top layer is the Optional Wearing Surface, with a thickness of 1 to 2 in (25 to 51 mm).</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The image displays a vertical cross-section of a perpetual pavement structure, organized into six horizontal layers stacked from bottom to top. Each layer is labeled with its function and has a corresponding thickness specification listed to its right.</p>
+<p>The bottom layer is the Compacted or Lightly Compacted Subgrade. Above this is an Optional Granular Base as a Working Platform for Asphalt Layers. The next layer up is the Fatigue and Bending Resistant Asphalt Layer, with a specified thickness of 2 to 3 in (51 to 76 mm). Above that is the High Modulus Asphalt Layer, where the thickness is dependent on structural design requirements. The fifth layer is the Rut and Top-Down Crack Resistant Asphalt or SMA Layer, with a thickness of 1.5 to 4 in (38 to 102 mm). The top layer is the Optional Wearing Surface, with a thickness of 1 to 2 in (25 to 51 mm).</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a layered pavement structure labeled as a perpetual pavement cross section, consisting of a subgrade, optional granular base, fatigue-resistant layer, high modulus layer, rut-resistant layer, and an optional wearing surface. The design incorporates a &ldquo;rich-bottom&rdquo; layer with high stiffness to increase bending stiffness and lower tensile strain, which is a key practice for mitigating structural failures in overlays. The upper layers are designed to resist surface-initiated distresses such as top-down cracking and rutting, utilizing materials like SMA or polymer-modified asphalt to extend the pavement&rsquo;s functional service life.</p>
+<p><small>[1] — Ch. 11 (pp. 144–158)</small></p>
+<h2 id="monitoring-and-follow-up">Monitoring and follow-up</h2>
+<p>When the pavement beneath an overlay begins to exhibit extensive distress—such as pervasive cracking through all existing asphalt layers, pronounced delamination between layers, moisture damage at multiple depths, or an unbound base that cannot sustain the structural demands—the overlay alone no longer suffices and a more intensive intervention is required. The presence of top‑down cracking, oxidized asphalt, aged sealants, or patching material further signals that the surface condition has deteriorated beyond the remedial capacity of a simple overlay, prompting actions such as milling, recycling, or deeper reconstruction. In addition, the sacrificial surface layer that provides abrasion resistance and noise reduction typically loses its effectiveness after roughly ten to fifteen years; once its performance declines, it should be removed, recycled, and replaced. For long‑life pavements designed for a 30‑ to 50‑year service life, the overlay is considered ineffective when measured tensile strains at the bottom of the asphalt structure approach the cracking‑initiation limit, indicating that the structural capacity is being exhausted. Moreover, a disparity in lane condition—where the outer truck lane displays clear structural distress while adjacent inner lanes remain relatively sound—highlights the need for a structural rehabilitation, which may involve a thick asphalt or concrete overlay, or even full reconstruction of the affected lane, with the inner lanes receiving a matching thin overlay to maintain consistent surface elevation. In such cases, recycling the removed pavement material into the new lane structure is often incorporated into the rehabilitation strategy. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 144–160)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

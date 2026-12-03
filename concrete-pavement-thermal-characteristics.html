@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concrete Pavement Thermal Characteristics</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html" class="active" aria-current="page">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="pavement-materials.html">Pavement Materials</a><span class="crumb-sep">›</span><a href="portland-cement-concrete.html">Portland Cement Concrete</a><span class="crumb-sep">›</span><span class="crumb-current">Concrete Pavement Thermal Characteristics</span></nav>
+<article><h1>Concrete Pavement Thermal Characteristics</h1>
+<div class="meta"><div class="part-of">Part of: <a href="portland-cement-concrete.html">Portland Cement Concrete</a> <span class="edge edge-taxonomic" title="Concrete Pavement Thermal Characteristics is a topic under Portland Cement Concrete.">is-subtopic-of</span></div><div class="edge-reading">Concrete Pavement Thermal Characteristics is a topic under Portland Cement Concrete.</div><div>Created 2026-11-25 · Updated 2026-11-25</div></div>
+<p>Concrete pavement thermal characteristics are the set of material properties—chiefly the coefficient of thermal expansion (CTE) of the coarse aggregate, surface albedo, thermal conductivity, specific heat, and thermal emittance—that govern how a concrete slab expands, contracts, and exchanges heat with its environment [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The CTE, dominated by the aggregate type (e.g., limestone ≈4 × 10⁻⁶ in/in/°F versus quartz ≈6.6 × 10⁻⁶ in/in/°F), determines the magnitude of temperature‑induced tensile stresses and curling, while albedo, set by cement iron content and aggregate color, controls the amount of solar energy absorbed and thus the temperature gradient across the slab [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Together these characteristics feed mechanistic‑empirical design tools to predict thermal distress, guide aggregate and mix selection, and mitigate pavement cracking, joint faulting, and urban‑heat‑island effects [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Concrete pavement thermal characteristics encompass the set of material properties that govern how a concrete slab responds to temperature variations. The primary property is the coefficient of thermal expansion (CTE), which quantifies the change in length per degree of temperature change and is dominated by the coarse aggregate because it constitutes most of the concrete volume. Typical CTE values range from about 4 × 10⁻⁶ in/in/°F for limestone‑aggregate concrete to roughly 6.6 × 10⁻⁶ in/in/°F for quartz‑aggregate concrete. When a temperature gradient exists between the slab surface and its base, the CTE determines the magnitude of the induced tensile stresses; higher CTE leads to greater curling, increased cracking potential in jointed plain and continuously reinforced concrete pavements, and heightened risk of joint faulting and surface roughness. Consequently, the CTE is a critical input to mechanistic‑empirical pavement design, allowing engineers to predict thermal distress and to select aggregates or surface treatments that limit those stresses. In addition to expansion behavior, concrete’s thermal performance is defined by its albedo, thermal emittance, conductivity, and specific heat. Albedo, the fraction of solar radiation reflected, is chiefly controlled by the cement‑sand matrix and the color of the coarse aggregate. New concrete can exhibit albedo as high as 0.69, while typical values for standard concrete lie between 0.18 and 0.35. Light‑colored cement and aggregates raise reflectance, keeping the slab and the adjacent air cooler, which reduces near‑surface temperatures and mitigates urban heat‑island effects. Over time, traffic abrasion and surface soiling modify the exposed aggregate and cleanliness, potentially altering albedo upward when light aggregate is revealed or downward when dark aggregate or grime dominates, thereby influencing the thermal stresses that develop in the slab. Together, these thermal characteristics enable the pavement system to accommodate temperature‑induced movements, preserve structural integrity, and contribute to a more favorable microclimate in urban settings. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Concrete pavement thermal characteristics are defined by a set of material constituents and physical properties that together control how the slab expands, contracts, and exchanges heat with its environment. The dominant factor governing dimensional change with temperature is the coefficient of thermal expansion (CTE), which quantifies the fractional length change per degree of temperature variation. Because coarse aggregate occupies the majority of the slab volume, its own CTE largely determines the concrete’s overall CTE; limestone aggregates produce values near 4 × 10⁻⁶ in/in/°F (7 × 10⁻⁶ mm/mm/°C) whereas quartz aggregates yield values around 6.6 × 10⁻⁶ in/in/°F (11 × 10⁻⁶ mm/mm/°C). A higher aggregate CTE amplifies curling when the slab top and bottom experience different temperatures, generating tensile stresses that increase the likelihood of cracking in both jointed plain and continuously reinforced pavements and promote joint faulting and surface roughness. Surface temperature response is primarily governed by albedo, the proportion of incident solar radiation reflected rather than absorbed. Albedo is set by the cement matrix, sand, and any exposed aggregate, and is strongly influenced by the iron‑oxide content of the cement; low‑iron (white) cement can achieve albedos as high as 0.87, while ordinary cement with about 3.5 % iron oxide exhibits an albedo near 0.32. Typical concrete pavements display albedos between 0.18 and 0.35, whereas asphalt ranges from 0.04 to 0.16. Supplementary cementitious materials such as fly ash or slag, as well as pigments, can raise or lower the albedo depending on their intrinsic reflectance. Surface condition—wear, soiling, or grinding—modifies the exposed aggregate and therefore the albedo over the pavement’s service life. Secondary thermal properties—thermal conductivity, specific heat, and thermal emittance—modulate the rate at which heat is conducted through the slab and stored within it. These properties are functions of the pavement’s density, which is controlled by mixture porosity, aggregate type and gradation, the amount of cement binder, and the moisture content. Voids characteristic of permeable concrete reduce conductivity and specific heat, leading to more rapid heating and cooling cycles. Together, albedo determines the magnitude of the temperature gradient across the slab, while conductivity, heat capacity, and emittance shape the gradient’s distribution, influencing the development of thermal stresses and associated distress. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<p>Variations in the composition, source, processing, or proportioning of concrete pavement constituents exert a direct influence on its thermal behavior. Because coarse aggregate occupies the majority of the concrete volume, any change that modifies the aggregate’s coefficient of thermal expansion (CTE) translates into a change in the slab’s overall CTE. Aggregates such as limestone produce a CTE near 4 × 10⁻⁶ in/in/°F, whereas quartz can raise the value to about 6.6 × 10⁻⁶ in/in/°F; recycled concrete or blast‑furnace slag may also shift the CTE depending on their own expansion characteristics. Higher CTE aggregates increase the tendency of the slab to curl when the top surface is hotter than the bottom, generating tensile stresses that accelerate joint cracking, faulting, punchouts, and surface roughness, especially in climates with large diurnal temperature swings. Selecting aggregates with appropriate CTE and controlling grading and mix proportions are therefore essential for limiting thermal stresses. The cementitious matrix also contributes to thermal performance through its effect on albedo and density. Cement iron content dominates albedo: low‑iron white cement can achieve an albedo of 0.87, while typical Portland cement with about 3.5 % iron oxide yields an albedo near 0.32. Supplementary cementitious materials modify this further; fly ash may raise or lower albedo, whereas slag cement markedly increases reflectance. Pigments such as lamp black deliberately darken the surface, reducing albedo. Processing actions that expose fresh aggregate—traffic abrasion, diamond grinding, or surface cleaning—alter the visible color of the pavement and thus its solar reflectance. Because albedo governs the fraction of solar energy absorbed, these compositional and processing variations produce measurable differences in pavement surface temperature and the temperature of the air immediately above, influencing the pavement’s contribution to urban heat islands. Mix design parameters that affect density, such as aggregate type and gradation, binder proportion, and porosity introduced during mixing, also affect secondary thermal properties. Higher density generally raises thermal conductivity, thermal emittance, and specific heat, which modestly changes the rate at which heat is conducted through the slab or radiated away. Although albedo remains the dominant factor controlling surface temperature swings, these density‑related changes can influence heat storage and release, thereby affecting the magnitude of temperature‑induced stresses and the likelihood of cracking or joint faulting. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>The performance of concrete pavement under thermal loading is controlled by a set of interrelated physical, mechanical, chemical and thermal properties. The dominant thermal property is the coefficient of thermal expansion (CTE), which is set mainly by the coarse aggregate because the aggregate occupies the bulk of the slab volume. Aggregates such as limestone produce lower CTE values than quartz, and a higher CTE leads to larger tensile stresses when a temperature gradient exists across the slab, promoting curling, joint cracking and faulting in both jointed plain and continuously reinforced pavements. Surface albedo, determined by the reflectivity of the cement paste, sand and aggregates, governs the amount of solar energy absorbed; lighter‑colored cement and aggregates raise albedo, while darker constituents and surface soiling lower it, causing the albedo to drift over the service life. Together with albedo, the concrete’s thermal conductivity, specific heat capacity and thermal emittance dictate how quickly heat is conducted through the slab, stored, and radiated, influencing the magnitude and duration of temperature differentials. Physical attributes such as aggregate grading, particle shape, texture, specific gravity, density and mixture porosity affect workability, strength, volumetric stability and the thermal properties mentioned above. Mechanical durability factors, notably freeze‑thaw resistance and susceptibility to alkali‑silica reaction, determine whether the pavement can retain its integrity through repeated thermal cycles. Chemical aspects, including the iron content of the cement and any supplementary cementitious materials or pigments, also modify albedo and thus the thermal response. Balancing these properties in mixture design is essential to limit thermal stresses, prevent cracking, reduce joint faulting, and mitigate the pavement’s contribution to urban heat islands. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<p>The thermal characteristics of concrete pavement are quantified through a set of material properties that are measured with standardized laboratory tests and field observations. The coefficient of thermal expansion (CTE) is determined by the AASHTO T 336 procedure applied to the concrete mixture; the resulting CTE, expressed as the change in unit length per degree Fahrenheit, is entered directly into the AASHTOWare Pavement ME Design model. Because the coarse aggregate controls the CTE, values are typically around 4 × 10⁻⁶ in/in/°F for limestone‑based mixes and about 6.6 × 10⁻⁶ in/in/°F for quartz‑based mixes, and aggregates are classified as low, high, or very high expansion, with the latter requiring special design provisions in climates that experience large temperature swings. Solar reflectance, or albedo, is measured on both fresh and weathered slabs using reflectance instruments; ordinary concrete exhibits albedo between 0.18 and 0.35, while white‑cement mixes can reach 0.69, and the values are governed primarily by the albedo of the cement and sand, with exposed aggregate modifying the result as traffic abrasion or maintenance treatments alter the surface. Instrumented pavement sections equipped with temperature sensors record peak pavement temperature and the near‑surface air temperature measured about two inches above the slab over seasonal cycles, allowing the thermal performance to be classified by albedo level, constituent makeup, and moisture condition, and necessitating periodic re‑measurement as surface conditions evolve. Additional thermal properties are characterized by laboratory determinations of emittance, thermal conductivity, and specific heat. Emittance is expressed as a dimensionless ratio between 0.80 and 0.95, thermal conductivity is reported in watts per meter‑kelvin and typically ranges from roughly 0.8 to 2.0 W/m·K for dense‑graded concrete, and specific heat is about 900 J/kg·K. These properties are influenced by density, porosity, aggregate type, binder content, and moisture, and together they provide the basis for assessing thermal stresses, cracking, joint faulting, and the contribution of concrete pavements to urban heat islands. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>Concrete pavement’s thermal response is dominated by the coefficient of thermal expansion (CTE) of its coarse aggregate, which governs how the slab deforms when the top and bottom experience different temperatures. High‑CTE aggregates cause greater curling under a thermal gradient, generating elevated tensile stresses that increase the likelihood of cracking in both jointed plain and continuously reinforced pavements and can lead to joint faulting and surface roughness. When moisture is present, freeze‑thaw cycles can damage susceptible aggregates, reducing overall durability, while chemically reactive aggregates can undergo alkali‑silica reaction (ASR), producing deleterious expansion that further compromises the thermal strain capacity. These interactions must be considered in mixture design, grading, and specification to ensure the pavement can tolerate the combined effects of temperature swings, moisture, and chemical exposure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–105)</small></p>
+<p>The thermal response of a concrete pavement is governed by a set of intertwined physical, chemical, and mechanical mechanisms. The primary physical control is the coefficient of thermal expansion (CTE) of the coarse aggregate, which dominates the slab CTE because the aggregate occupies the majority of the concrete volume. Depending on the aggregate type, CTE values range from about 4 × 10⁻⁶ in/in/°F (7 × 10⁻⁶ mm/mm/°C) for limestone‑based mixes to roughly 6.6 × 10⁻⁶ in/in/°F (11 × 10⁻⁶ mm/mm/°C) for quartz‑rich mixes. When a temperature gradient exists between the hot surface and the cooler slab base, the differential expansion causes the slab to curl, generating tensile stresses that promote cracking in jointed plain concrete pavement (JPCP) and continuously reinforced concrete pavement (CRCP) and increase the likelihood of joint faulting and surface roughness.</p>
+<p>The magnitude of the temperature gradient itself is a physical function of the pavement’s albedo, thermal conductivity, specific heat, and thermal emittance, together with convective and evaporative cooling at the surface. Albedo, defined as the fraction of incident solar radiation reflected, varies for concrete from roughly 0.18 to 0.35, with higher values associated with low‑iron‑oxide cement (for example, 0.32 for cement containing 3.5 % Fe₂O₃ versus 0.87 for white cement with 0.2 % Fe₂O₃). The albedo is further modified chemically by pigments, supplementary cementitious materials, and oxidation, and mechanically by traffic abrasion, grinding, and surface treatments that expose or cover coarse aggregate. Lower albedo increases absorbed solar energy, raising surface temperature, while higher thermal conductivity and specific heat moderate the rate at which heat is conducted through the slab and stored, influencing the depth of the thermal gradient.</p>
+<p>Chemical mechanisms also affect thermal behavior. Alkali‑silica reaction and other deleterious expansions within the aggregate can add to the thermally induced expansion, amplifying stresses and reducing durability. Moreover, chemical changes such as oxidation and soiling gradually alter the albedo, while maintenance actions—diamond grinding, reflective chip seals, or application of low‑iron‑oxide surface layers—can intentionally raise albedo to mitigate temperature rise.</p>
+<p>The mechanical consequence of these combined physical and chemical influences is the development of stresses that drive pavement distress. High CTE combined with steep temperature differentials produces greater curling and tensile stresses, leading to cracking, joint faulting, punchouts, and increased surface roughness. These stresses also contribute to the pavement’s role in urban heat islands, as surfaces with low albedo and high heat storage release more long‑wave radiation to the environment. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>Concrete pavement thermal behavior is dominated by the coefficient of thermal expansion (CTE) of the coarse aggregate. When the aggregate possesses a high CTE, temperature differences between the top and bottom of a slab generate pronounced curling, which in turn creates tensile stresses that promote cracking in both jointed plain concrete pavement and continuously reinforced concrete pavement. In jointed systems these stresses increase the likelihood of joint faulting and surface roughness, while in reinforced slabs they manifest as punchouts and additional roughness. Measured CTE values illustrate the range of influence: limestone‑based mixes typically exhibit about 4 × 10⁻⁶ in/in/°F (7 × 10⁻⁶ mm/mm/°C), whereas quartz‑based mixes can reach roughly 6.6 × 10⁻⁶ in/in/°F (11 × 10⁻⁶ mm/mm/°C). Because higher CTE values amplify stress development under temperature gradients, agencies control aggregate selection and mix design to limit thermal‑induced damage. Durability of the aggregate itself further affects thermal performance. Aggregates that are vulnerable to freeze‑thaw cycling in a saturated condition lose strength, diminishing the concrete matrix’s capacity to absorb thermal stresses. Likewise, alkali‑silica reaction (ASR) degrades the paste‑aggregate bond, accelerating loss of service life and exacerbating thermally driven cracking. The pavement’s albedo, which governs solar heat gain, evolves as traffic abrasion exposes the underlying aggregate. Light‑colored aggregates can maintain or even increase reflectance, whereas dark aggregates reduce it. Over time, deposition of grime, oil, and tire rubber darkens the surface regardless of aggregate hue, lowering albedo and raising pavement temperature. Maintenance interventions such as diamond grinding remove the contaminated layer and can restore reflectance, while seal coats or overlay applications alter the solar reflectance of the new surface. These changes in albedo directly influence thermal stresses and the long‑term effectiveness of any reflective treatments intended to mitigate heat buildup, thereby constituting additional durability concerns for concrete pavements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<p>Concrete pavements become more susceptible to thermal‑induced deterioration when the coarse aggregate possesses a high coefficient of thermal expansion (CTE) and when the slab experiences large diurnal or seasonal temperature variations. High‑CTE aggregates, such as quartz with a CTE of about 6.6 × 10⁻⁶ in/in/°F, generate larger differential expansions between the heated top surface and the cooler bottom, producing pronounced curling, elevated tensile stresses, and consequently greater incidences of cracking, joint faulting and surface roughness. In contrast, aggregates with lower CTE values, exemplified by limestone at roughly 4 × 10⁻⁶ in/in/°F, reduce these stress gradients and improve resistance to thermal damage. The surface albedo of the pavement further modulates thermal susceptibility. Albedo is chiefly governed by the cement’s iron content and the color of the exposed aggregate; low‑iron, white or slag cements can raise albedo to values near 0.87, whereas high‑iron cements yield albedos around 0.32. Light‑colored aggregates help maintain high reflectivity, while dark aggregates or darkening supplementary cementitious materials such as certain fly ashes lower albedo, allowing more solar energy to be absorbed and increasing the temperature differential across the slab. Because the temperature gradient is also influenced by the concrete’s thermal conductivity and heat capacity, low‑albedo surfaces combined with low conductivity amplify stress development, whereas high‑albedo pavements reflect more sunlight and thereby mitigate the thermal gradients that drive cracking and joint faulting. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>The thermal response of a concrete pavement is not an isolated property of the slab; it is governed by the interaction of the aggregate, cementitious binder, supplementary materials, and moisture. Because coarse aggregate occupies the majority of the concrete volume, its coefficient of thermal expansion (CTE) dominates the slab CTE. Aggregates with a high CTE cause greater curling when the top and bottom of the slab experience different temperatures, which raises tensile stresses in the surrounding paste and makes cracking, joint faulting, and surface roughness more likely. This mechanical coupling forces mixture designers to consider aggregate grading: a well‑graded skeleton reduces the volume of cement paste required, enabling lower water‑cement ratios that increase paste density and durability, while any change in particle shape or grading must be balanced against workability and the need for admixtures. Density, which is controlled by aggregate type, gradation, and overall porosity, also dictates the pavement’s thermal conductivity, emittance and specific heat. The amount of binder present modifies these properties, and moisture content further influences them. Consequently, selecting a denser aggregate or increasing cement content raises the slab’s ability to conduct and store heat, altering temperature gradients and the resulting stress development. Solar reflectance, or albedo, is the dominant factor in how the pavement exchanges heat with the environment. The base albedo is set primarily by the cement and sand, with cement’s iron oxide content exerting a disproportionate effect; cement containing about 3.5 % iron oxide exhibits an albedo near 0.32, whereas a low‑iron white cement (≈0.2 % iron oxide) can reach an albedo of 0.87. Supplementary cementitious materials such as fly ash can either increase or decrease albedo depending on their own reflectance, thereby influencing heat absorption. As the surface wears or is diamond‑ground, the exposed aggregate color becomes increasingly important: light‑colored aggregates tend to raise albedo after grinding, while dark aggregates can lower it. Thus, the thermal characteristics of concrete pavement are a product of continuous interaction among aggregate CTE, binder proportioning, density‑controlled thermal properties, moisture, and surface reflectance. Adjustments to any one component—aggregate grading, cement composition, supplementary materials, or surface treatment—cascade through the thermal‑mechanical behavior, affecting stress development, durability, and even contributions to urban heat islands. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<p>High‑CTE aggregates can create large tensile stresses when temperature gradients develop, increasing the likelihood of curling, cracking, joint faulting and surface roughness in both jointed and continuously reinforced concrete pavements. Reactive aggregates that are susceptible to alkali‑silica reaction also pose a compatibility risk because the deleterious expansion they generate compounds thermal stresses and can accelerate pavement deterioration. The source does not discuss compatibility issues related to sulfates, organics, clays, other contaminants, dissimilar materials, corrosion, shrinkage restraint, or chemical attack. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–105)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Finishing actions that alter the concrete surface have a direct impact on its thermal behavior because they change the pavement’s albedo.  Diamond grinding strips away a thin skin of rubber, oil and grime and exposes the underlying aggregate; when that aggregate is light‑colored the pavement’s solar reflectance rises, whereas dark aggregate exposure lowers reflectance.  Likewise, applying an overlay replaces the top layer with a new material whose color and composition set a new albedo, thereby modifying how much heat the pavement absorbs and re‑radiates.  The source does not discuss how mixing, placement, compaction, or curing affect thermal characteristics, so their influence is not covered. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 262–268)</small></p>
+<p>The construction choices that most strongly dictate the long‑term thermal response of concrete pavements are those that set the slab’s coefficient of thermal expansion and its surface albedo, together with the density‑related properties that govern thermal conductivity, heat capacity and emittance. Because coarse aggregate occupies the majority of the slab volume, the aggregate’s CTE dominates the concrete CTE. Aggregates such as limestone produce a CTE near 4 × 10⁻⁶ in/in/°F (7 × 10⁻⁶ mm/mm/°C), whereas quartz can raise the value to about 6.6 × 10⁻⁶ in/in/°F (11 × 10⁻⁶ mm/mm/°C). When a high‑CTE aggregate is used, temperature gradients between the slab top and bottom generate greater curling, elevated tensile stresses, and consequently a higher incidence of slab cracking in jointed‑plain concrete, joint faulting, and punch‑out type roughness in continuously reinforced concrete. Selecting aggregates with lower CTE, controlling gradation, and avoiding excessive quartz content are therefore essential to limit these thermal‑induced distresses. Equally critical is the albedo established at placement. The reflectance of the fresh surface is governed primarily by the color of the cement and the coarse aggregate, with low‑iron, light‑colored cement providing the greatest baseline reflectance. Use of dark pigments, low‑albedo supplementary cementitious materials, or dark‑colored aggregate reduces solar reflectance, increasing absorbed heat and amplifying temperature swings. Finishing operations such as diamond grinding can modify albedo: exposing a light aggregate raises reflectance, whereas exposing a dark aggregate lowers it. Because albedo directly controls the amount of solar energy absorbed, even modest deviations in surface color or finish can dominate the pavement’s temperature response, accelerating cracking, joint faulting, and contributing to urban heat‑island effects. Finally, the mix‑design parameters that determine slab density—porosity, aggregate type and gradation, cement content, and moisture condition at placement—affect thermal conductivity, specific heat and emittance. Errors that increase density or create non‑uniform porosity alter the heat‑capacity balance of the slab and the underlying layers, modifying the temperature gradient through the pavement and further influencing stress development over the service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>The selection of thermal characteristics for a concrete pavement begins with an assessment of the site’s temperature regime, both diurnal and seasonal. Because the coarse aggregate constitutes the majority of the concrete volume, its coefficient of thermal expansion (CTE) dominates the slab’s overall CTE and therefore controls the magnitude of temperature‑induced stresses, curling, cracking, joint faulting, and punchouts. Engineers therefore choose aggregates whose CTE matches the anticipated thermal gradients; for example, limestone aggregates, which typically exhibit a CTE near 4 × 10⁻⁶ in/in/°F (7 × 10⁻⁶ mm/mm/°C), are preferred when a lower expansion is required, whereas quartz aggregates, with values around 6.6 × 10⁻⁶ in/in/°F (11 × 10⁻⁶ mm/mm/°C), are used only when higher expansion can be accommodated. The measured CTE must be obtained with the AASHTO T 336 laboratory method and entered into the AASHTOWare ME Design model to verify that the pavement design satisfies the performance thresholds for the given climate and traffic loading. A second, equally critical, criterion is the surface albedo, which governs the amount of solar energy absorbed versus reflected. Concrete pavements typically display albedo values between 0.18 and 0.35, but fresh mixes can reach as high as 0.69 when low‑iron cements, slag, or white cement are employed. The albedo of the finished surface is strongly influenced by the color of the cement, sand, and exposed aggregate; light‑colored aggregates and high‑reflectance supplementary cementitious materials raise the solar reflectance, while dark pigments lower it. Because traffic abrasion and surface soiling progressively expose aggregate and deposit grime, designers must anticipate the long‑term reduction in albedo and specify maintenance actions—such as diamond grinding or reflective seal coats—that can restore or enhance reflectance over the pavement’s service life. The chosen albedo also contributes to urban‑heat‑island mitigation and interacts with the thermal stresses that drive cracking and joint faulting. Secondary thermal properties—thermal emittance, conductivity, and specific heat—fine‑tune the temperature response but are of lesser magnitude than CTE and albedo. These properties are functions of the mix design, including density, porosity, aggregate type and gradation, binder content, and moisture condition. Consequently, the specification must consider the pavement’s density and permeability, expected moisture environment, and the long‑term maintenance strategy to ensure that the combined thermal behavior meets the project’s performance objectives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<p>Improving the thermal behavior of concrete pavements can be achieved through a combination of material selection, admixture use, and rigorous quality‑control procedures. The most direct way to limit thermal‑induced curling and tensile stresses is to lower the slab’s coefficient of thermal expansion (CTE) by specifying coarse aggregates that exhibit modest expansion. Limestone aggregate, for example, yields a CTE of roughly 4 × 10⁻⁶ in/in/°F, whereas quartz can reach about 6.6 × 10⁻⁶ in/in/°F, so choosing limestone or other low‑CTE rocks reduces predicted slab stresses. When high‑CTE or potentially reactive aggregates must be employed, the mix can be balanced with supplementary cementitious materials such as Class F fly ash or slag cement, which mitigate deleterious expansion and enhance durability. Alternative coarse aggregates that meet AASHTO M 6 and M 80 specifications—air‑cooled blast‑furnace slag, properly moisture‑conditioned recycled concrete aggregate, or fractionated reclaimed asphalt pavement—also provide viable options while reducing the binder volume and associated heat absorption. Consistent quality control is essential: the mixture’s CTE should be verified with the AASHTO T 336 test, freeze‑thaw durability testing and ASR screening per PP65‑11 should be performed, and stockpiled RCA must be wetted before batching to prevent moisture‑related variability. In parallel, raising the pavement’s solar reflectance lessens heat gain and contributes to urban‑heat‑island mitigation. Selecting cements with low iron content or using white cement dramatically increases albedo; a cement containing 0.2 % iron oxide can achieve an albedo of 0.87 compared with 0.32 for a cement with 3.5 % iron. Slag cement similarly provides higher solar reflectance than ordinary Portland cement or fly ash. Light‑colored aggregates and the avoidance of dark pigments or lamp‑black additives preserve this reflectivity, and high‑albedo interlocking pavers or infrared‑reflective surface coatings can be applied to existing slabs. Maintenance practices such as diamond grinding expose clean, light aggregate and further boost reflectance, provided the underlying aggregate is not dark. Any overlay or rehabilitation should employ the same high‑albedo mix, and quality control of cement iron content, aggregate color, and surface cleanliness must be maintained throughout the pavement’s service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation of concrete pavement thermal characteristics draws on a combination of laboratory tests, field observations, and long‑term performance monitoring. In the laboratory, the primary metric is the coefficient of thermal expansion (CTE), defined as the change in unit length per degree of temperature change, and it is measured according to the AASHTO T 336 protocol. Because coarse aggregate constitutes the bulk of the concrete volume, its CTE dominates the mixture’s overall expansion behavior, and the test captures this influence directly. Laboratory work also quantifies the solar reflectance of the individual concrete constituents—cement, sand, and coarse aggregate—showing that cement albedo exerts a disproportionately strong control on the pavement’s overall albedo, which for new concrete can reach as high as 0.69, while typical concrete albedo values range from 0.18 to 0.35. Field evidence is obtained from instrumented pavement sections; nine 13.1‑ft squares of asphalt, concrete and interlocking paver were equipped with temperature sensors and monitored for more than a year, demonstrating that peak surface temperatures track measured albedo values. In addition, field and long‑term performance data link higher CTE values to increased slab cracking and joint faulting in jointed plain concrete pavements and to a greater incidence of punchouts and surface roughness in continuously reinforced concrete pavements. These observed performance trends are incorporated as inputs to the AASHTOWare Pavement ME Design procedure. Long‑term monitoring further reveals that concrete albedo evolves as traffic abrasion, oxidation and surface soiling darken the surface, while maintenance actions such as diamond grinding or overlay placement can restore higher reflectance by removing deposited materials and a thin surface layer. Together, these laboratory measurements, field monitoring programs, and long‑term performance observations provide the evidence base for assessing concrete pavement thermal behavior. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<p>Concrete pavement’s thermal behavior is governed primarily by the coefficient of thermal expansion (CTE) of its coarse aggregate, because the aggregate occupies the majority of the concrete volume. When aggregates with a high CTE are used, especially in climates that experience large diurnal or seasonal temperature swings, the slab tends to curl under a temperature gradient between its top and bottom surfaces. This curling generates elevated tensile stresses that increase the probability of cracking in both jointed plain concrete pavement (JPCP) and continuously reinforced concrete pavement (CRCP). In jointed systems the same stresses promote joint faulting and surface roughness, while in CRCP they can lead to punchouts and associated roughness. Consequently, designers must incorporate the aggregate CTE into structural specifications, select low‑CTE aggregates such as limestone (CTE ≈ 4 × 10⁻⁶ in/in/°F) rather than quartz (CTE ≈ 6.6 × 10⁻⁶ in/in/°F), and verify the property through testing (e.g., AASHTO T 336) for use in design tools such as AASHTOWare ME. The pavement’s albedo, or solar reflectance, is the next most influential thermal property because it controls how much incident solar radiation is absorbed. Albedo is determined chiefly by the iron content of the cement, the type of supplementary cementitious material, and the color of the exposed aggregate. Low‑iron or slag‑based cements can produce albedos as high as 0.69, whereas dark aggregates can depress the value toward 0.18. Typical concrete albedos range from 0.18 to 0.35, compared with 0.04 to 0.16 for asphalt. A higher albedo keeps surface and near‑surface air temperatures lower, thereby reducing the thermal stresses that cause joint faulting, top‑down cracking, and rutting, and it also diminishes the pavement’s contribution to urban heat islands. Secondary thermal properties—thermal conductivity, specific heat, and thermal emittance—are affected by mix density, aggregate gradation, binder content, and moisture. Concrete and dense‑graded asphalt exhibit similar conductivities, generally between 0.8 and 2.0 W/m·K, so designers rely on high‑albedo mixes and control of mixture density to achieve the desired thermal response. Construction and maintenance practices that modify surface characteristics directly influence albedo and, consequently, durability. Diamond grinding a pavement with light‑colored aggregate tends to raise solar reflectance, while grinding a dark‑aggregate mix can lower it. As traffic abrades the surface, the aggregate’s color becomes increasingly important; light aggregates can maintain or even improve albedo over time, whereas dark aggregates cause the pavement to absorb more heat and accelerate deterioration. Overlay placement and other maintenance actions therefore need to consider aggregate color and cement composition to preserve or enhance reflectance, limit thermal stresses, and extend service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 104–268)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

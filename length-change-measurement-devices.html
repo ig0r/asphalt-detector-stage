@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Length Change Measurement Devices</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html" class="active" aria-current="page">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><span class="crumb-sep">›</span><a href="ltpp-test-methods.html">LTPP test methods</a><span class="crumb-sep">›</span><span class="crumb-current">Length Change Measurement Devices</span></nav>
+<article><h1>Length Change Measurement Devices</h1>
+<div class="meta"><div class="part-of">Part of: <a href="ltpp-test-methods.html">LTPP test methods</a> <span class="edge edge-taxonomic" title="Length Change Measurement Devices is a topic under LTPP test methods.">is-subtopic-of</span></div><div class="edge-reading">Length Change Measurement Devices is a topic under LTPP test methods.</div><div>Created 2026-11-25 · Updated 2026-12-01</div></div>
+<p>Length‑change measurement devices are submersible, spring‑loaded LVDT gauge systems used to evaluate the dimensional (length or thickness) change of asphaltic‑concrete core specimens under loading and temperature variation, thereby providing the data needed to calculate the material’s coefficient of thermal expansion [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The apparatus employs a contact tip bonded to the specimen, operates in a temperature‑controlled water bath, and records vertical and horizontal deformations with a resolution of 0.00025 mm (horizontal) and 0.0005 mm (vertical) while maintaining mechanical stability and deflection below 0.01 in, with calibration of the LVDT and extensometers at least every two weeks and a temperature‑based correction factor derived from three or more calibration runs [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. By ensuring equilibrium readings to the nearest 0.00025 mm before each temperature step and applying the calibrated correction factor, the device delivers repeatable, high‑resolution length‑change data that meet the specified tolerances for coefficient of thermal expansion agreement (within 0.3 µstrain/°C) [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#relationship-to-long-term-performance">Relationship to long-term performance</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>Length‑change measurement devices are used to evaluate the dimensional change of asphaltic‑concrete core specimens, i.e., the change in length (thickness) that occurs under loading and temperature variation, thereby controlling the key performance characteristic of the material’s deformation and thermal‑expansion behavior. The devices must be calibrated and remain mechanically stable so that any distortion or deflection does not exceed 0.01 in (0.25 mm); measurements are recorded to the nearest 0.1 in (2.5 mm) and, for high‑resolution readings, to the nearest 0.00025 mm (0.00001 in). They employ submersible spring‑loaded LVDT gauges or comparable transducers whose contact tip is securely bonded to the specimen. The system records both vertical and horizontal deformations with a resolution of 0.00025 mm (0.000010 in) using 25 mm gauge‑point extensometers that are calibrated at least every two weeks. By maintaining equilibrium readings within the stated resolution before each temperature step, the devices provide the data needed to calculate the coefficient of thermal expansion (CTE) as micro‑strain per degree Celsius. In addition, the apparatus itself is evaluated for thermal dimensional stability; three or more calibration runs are performed to determine a correction factor based on the measured length change of the device over a known temperature shift, using the known CTE of a calibrated specimen. The resulting correction factor is applied to subsequent concrete tests to ensure accurate assessment of the specimen’s length‑change performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 75–78), App. B (pp. 124–125), App. D (pp. 416–421)</small></p>
+<p>Length‑change measurement devices must provide highly accurate, repeatable, high‑resolution deformation data for asphaltic concrete cores so that the coefficient of thermal expansion can be determined reliably. The system must be capable of recording horizontal changes as small as 0.00025 mm and vertical changes as small as 0.0005 mm, with recording noise kept below the accuracy of the devices. The LVDT must remain within its calibrated linear travel range, and the apparatus must be submersible and calibrated—using a micrometer, for example—to translate its output into actual length change. To avoid sticking and misalignment, the specimen must be firmly seated with a very thin film of silicon grease, and the contact tip must be bonded to the specimen with a suitable adhesive to prevent loosening during testing. Because the measuring apparatus itself expands or contracts with temperature, a correction factor must be derived from at least three calibration tests on a known specimen, and the average of those factors applied to all subsequent measurements. These requirements prevent errors arising from insufficient resolution, lack of calibration, loose contact, misalignment, or uncorrected thermal expansion of the measurement device. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 124–125), App. D (pp. 416–421)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>The FHWA procedure specifies that length change of an asphaltic concrete core shall be measured with a submersible, spring‑loaded LVDT gauge head that can be placed in a temperature‑controlled water bath. The LVDT must be linked to appropriate signal‑conditioning hardware, and if the conditioner does not provide a digital display a voltmeter or computer‑based data‑acquisition system is added. Prior to testing the LVDT is calibrated with a micrometer so that its voltage or arbitrary‑unit output can be converted to actual length change, and the contact tip is bonded to the transducer with a suitable adhesive to prevent loosening. To avoid sticking at the points of contact, a very thin film of silicon grease is applied to the support buttons and the LVDT tip. The measuring apparatus, with the LVDT attached, is placed in the water bath, which is filled with cold tap water, and the specimen’s room‑temperature length is recorded to the nearest 0.1 mm before the core is seated against the support buttons and LVDT tip. The bath temperature is set to 10 ± 1 °C and held until thermal equilibrium is indicated by LVDT readings that are consistent to the nearest 0.00025 mm for three consecutive ten‑minute intervals (a half‑hour period), with temperature logged to the nearest 0.1 °C. The temperature is then raised to 50 ± 1 °C and the same equilibrium condition is required before recording the second reading; the cycle is repeated back to 10 ± 1 °C for a final reading. Length changes are calculated from the recorded LVDT values after applying a correction factor for apparatus expansion, which is obtained from calibration runs. Calibration uses a known specimen; the apparent length change measured at room temperature and the temperature change during the test are used to compute the actual length change via the specimen’s coefficient of thermal expansion, and the correction factor C_f is derived as ΔL_f divided by the product of specimen length and temperature change, where ΔL_f equals the difference between actual and measured changes. At least three separate calibration runs are performed, and the average correction factor is applied to all subsequent core measurements to compensate for temperature‑induced drift. The coefficient of thermal expansion is accepted only when two successive segment values agree within 0.3 microstrain/°C; otherwise additional cycles are conducted until this criterion is satisfied. The final results are reported on Form T63. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 416–421)</small></p>
+<!-- formulas-check:begin fhwa-hrt-07-052::f:8eece1d40af9 x length-change-measurement-devices -->
+
+<p>The actual length change of the specimen depends on the measured length change and the length change of the measuring apparatus:</p>
+<!-- gaps: 1896eac9f3d58c5b -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-2 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-2" role="region" aria-label="Formula 1" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="\Delta L _ { a } = \Delta L _ { m } + \Delta L _ { f }"><mrow><mi>&#x00394;</mi><msub><mi>L</mi><mrow><mi>a</mi></mrow></msub><mo>&#x0003D;</mo><mi>&#x00394;</mi><msub><mi>L</mi><mrow><mi>m</mi></mrow></msub><mo>&#x0002B;</mo><mi>&#x00394;</mi><msub><mi>L</mi><mrow><mi>f</mi></mrow></msub></mrow></math></div>
+<p>The formula computes the actual length change of a specimen during temperature change from the measured length change of the specimen and the length change of the measuring apparatus. As the measured length change grows, the actual length change rises. As the length change of the measuring apparatus grows, the actual length change rises.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-1" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-1">Symbols: Actual length change from measured and apparatus changes ([1] Eq. 2)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\Delta L_a"><mrow><mi>&#x00394;</mi><msub><mi>L</mi><mi>a</mi></msub></mrow></math></td><td>actual length change of specimen during temperature change</td><td>mm</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\Delta L_m"><mrow><mi>&#x00394;</mi><msub><mi>L</mi><mi>m</mi></msub></mrow></math></td><td>measured length change of specimen during temperature change</td><td>mm</td><td>input</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\Delta L_f"><mrow><mi>&#x00394;</mi><msub><mi>L</mi><mi>f</mi></msub></mrow></math></td><td>length change of the measuring apparatus during temperature change</td><td>mm</td><td>input</td><td></td></tr>
+</table></div>
+
+<p><small>[1] — Eq. 2 (p. 411; PDF p. 419)</small></p>
+<details class="fc-calc"><summary>Calculator: Actual length change from measured and apparatus changes ([1] Eq. 2)</summary><iframe src="_apps/fhwa-hrt-07-052-2.html" title="Calculator: Actual length change from measured and apparatus changes ([1] Eq. 2)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-2.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<!-- formulas-check:begin fhwa-hrt-07-052::f:d18c20d11804 x length-change-measurement-devices -->
+
+<p>The length change of the measuring apparatus during temperature change is calculated as follows:</p>
+<!-- gaps: c556de4d43067f14 -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-3 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-3" role="region" aria-label="Formula 2" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="\Delta L _ { f } = C _ { f } \times L _ { o } \times \Delta T"><mrow><mi>&#x00394;</mi><msub><mi>L</mi><mrow><mi>f</mi></mrow></msub><mo>&#x0003D;</mo><msub><mi>C</mi><mrow><mi>f</mi></mrow></msub><mo>&#x000D7;</mo><msub><mi>L</mi><mrow><mi>o</mi></mrow></msub><mo>&#x000D7;</mo><mi>&#x00394;</mi><mi>T</mi></mrow></math></div>
+<p>This formula computes the length change of the measuring apparatus during temperature change. The result rises as the correction factor accounting for the change in length of the measurement apparatus with temperature increases. The result also rises as the measured length of the specimen at room temperature increases. Additionally, the result rises as the temperature change increases.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-2" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-2">Symbols: Delta L f ([1] Eq. 3)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="ΔL_f"><mrow><mi>Δ</mi><msub><mi>L</mi><mi>f</mi></msub></mrow></math></td><td>length change of the measuring apparatus during temperature change</td><td>mm</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="C_f"><mrow><msub><mi>C</mi><mi>f</mi></msub></mrow></math></td><td>not stated near this formula</td><td>in-6/in/°C</td><td>coefficient</td><td>not stated near this formula</td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="L_o"><mrow><msub><mi>L</mi><mi>o</mi></msub></mrow></math></td><td>measured length of specimen at room temperature, mm</td><td>mm</td><td>input</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="ΔT"><mrow><mi>Δ</mi><mi>T</mi></mrow></math></td><td>measured temperature change (average of the 4 sensors)</td><td>°C</td><td>input</td><td></td></tr>
+</table></div>
+
+<p><small>[1] — Eq. 3 (p. 411; PDF p. 419)</small></p>
+<p>See also:</p>
+<ul>
+<li><a href="specimen-measuring-apparatus.html#eq-fhwa-hrt-07-052-3">Specimen Measuring Apparatus</a></li>
+</ul>
+<!-- formulas-check:end -->
+
+<!-- formulas-check:begin fhwa-hrt-07-052::f:8fe03821559a x length-change-measurement-devices -->
+
+<p>The guide provides the average coefficient of thermal expansion as the mean of the two segment values:</p>
+<!-- gaps: f8e2873c6fbd619c -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-4 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-4" role="region" aria-label="Formula 3" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="C T E = ( C T E _ { 1 } + C T E _ { 2 } ) / 2"><mrow><mi>C</mi><mi>T</mi><mi>E</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>C</mi><mi>T</mi><msub><mi>E</mi><mrow><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mi>C</mi><mi>T</mi><msub><mi>E</mi><mrow><mn>2</mn></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></div>
+<p>The formula computes the average coefficient of thermal expansion from the CTE value from the first test segment and the CTE value from the second test segment. As the CTE value from the first test segment grows, the average coefficient of thermal expansion rises. As the CTE value from the second test segment grows, the average coefficient of thermal expansion rises.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-3" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-3">Symbols: Average CTE from two test segments ([1] Eq. 4)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="CTE"><mrow><mi>C</mi><mi>T</mi><mi>E</mi></mrow></math></td><td>CTE values</td><td>not stated near this formula</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="CTE_1"><mrow><mi>C</mi><mi>T</mi><msub><mi>E</mi><mn>1</mn></msub></mrow></math></td><td>not stated near this formula</td><td>not stated near this formula</td><td>input</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="CTE_2"><mrow><mi>C</mi><mi>T</mi><msub><mi>E</mi><mn>2</mn></msub></mrow></math></td><td>not stated near this formula</td><td>not stated near this formula</td><td>input</td><td></td></tr>
+</table></div>
+
+<p><small>[1] — Eq. 4 (p. 411; PDF p. 419)</small></p>
+<details class="fc-calc"><summary>Calculator: Average CTE from two test segments ([1] Eq. 4)</summary><iframe src="_apps/fhwa-hrt-07-052-4.html" title="Calculator: Average CTE from two test segments ([1] Eq. 4)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-4.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<!-- formulas-check:begin fhwa-hrt-07-052::f:23a7fa03a6dd x length-change-measurement-devices -->
+
+<p>The correction factor for apparatus expansion is calculated using the apparatus length change, specimen length, and temperature change:</p>
+<!-- gaps: a4912bf932b6d978 -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-a-1 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-a-1" role="region" aria-label="Formula 4" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="C _ { f } = \Delta L _ { f } / L _ { c s } / \Delta T"><mrow><msub><mi>C</mi><mrow><mi>f</mi></mrow></msub><mo>&#x0003D;</mo><mi>&#x00394;</mi><msub><mi>L</mi><mrow><mi>f</mi></mrow></msub><mo>&#x0002F;</mo><msub><mi>L</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub><mo>&#x0002F;</mo><mi>&#x00394;</mi><mi>T</mi></mrow></math></div>
+<p>This formula computes the correction factor from the length change of the measuring apparatus during temperature change, the measured length of the calibration specimen at room temperature, and the measured temperature change. As the length change of the measuring apparatus during temperature change grows, the correction factor rises. As the measured length of the calibration specimen at room temperature grows, the correction factor falls. As the measured temperature change grows, the correction factor falls.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-4" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-4">Symbols: Correction factor from apparatus length change and temperature ([1] Eq. A.1)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="C_f"><mrow><msub><mi>C</mi><mi>f</mi></msub></mrow></math></td><td>correction factor</td><td>not stated near this formula</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\varDelta L_{f}"><mrow><mi>&#x1D6E5;</mi><msub><mi>L</mi><mrow><mi>f</mi></mrow></msub></mrow></math></td><td>length change of the measuring apparatus during temperature change</td><td>mm</td><td>input</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="L_{cs}"><mrow><msub><mi>L</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub></mrow></math></td><td>measured length of calibration specimen at room temperature, mm</td><td>mm</td><td>input</td><td></td><!-- gaps: f35db71814459319 --></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="ΔT"><mrow><mi>Δ</mi><mi>T</mi></mrow></math></td><td>measured temperature change</td><td>°C</td><td>input</td><td></td></tr>
+</table></div>
+
+<p><small>[1] — Eq. A.1 (p. 414; PDF p. 422)</small></p>
+<details class="fc-origin">
+<summary>Origin</summary>
+<p>a definition, as the guide states: “the correction factor <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="C _ { f }"><mrow><msub><mi>C</mi><mrow><mi>f</mi></mrow></msub></mrow></math> is defined as:”</p>
+</details>
+<details class="fc-calc"><summary>Calculator: Correction factor from apparatus length change and temperature ([1] Eq. A.1)</summary><iframe src="_apps/fhwa-hrt-07-052-a-1.html" title="Calculator: Correction factor from apparatus length change and temperature ([1] Eq. A.1)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-a-1.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<!-- formulas-check:begin fhwa-hrt-07-052::f:896236fadc6c x length-change-measurement-devices -->
+
+<p>The correction factor for apparatus expansion is derived from the difference between the actual length change of the calibration specimen and its measured length change:</p>
+<!-- gaps: ca9654e04cd26e8b -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-a-2 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-a-2" role="region" aria-label="Formula 5" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="\Delta L _ { f } = \Delta L _ { a } - \Delta L _ { m }"><mrow><mi>&#x00394;</mi><msub><mi>L</mi><mrow><mi>f</mi></mrow></msub><mo>&#x0003D;</mo><mi>&#x00394;</mi><msub><mi>L</mi><mrow><mi>a</mi></mrow></msub><mo>&#x02212;</mo><mi>&#x00394;</mi><msub><mi>L</mi><mrow><mi>m</mi></mrow></msub></mrow></math></div>
+<p>This formula computes the length change of the measuring apparatus during temperature change. It uses the actual length change of the calibration specimen and the measured length change of the calibration specimen. As the actual length change grows, the result rises. As the measured length change grows, the result falls.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-5" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-5">Symbols: Correction factor from actual and measured length changes ([1] Eq. A.2)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="ΔL_f"><mrow><mi>Δ</mi><msub><mi>L</mi><mi>f</mi></msub></mrow></math></td><td>length change of the measuring apparatus during temperature change</td><td>mm</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="ΔL_a"><mrow><mi>Δ</mi><msub><mi>L</mi><mi>a</mi></msub></mrow></math></td><td>actual length change of calibration specimen during temperature change</td><td>mm</td><td>input</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="ΔL_m"><mrow><mi>Δ</mi><msub><mi>L</mi><mi>m</mi></msub></mrow></math></td><td>measured length change of calibration specimen during temperature change</td><td>mm</td><td>input</td><td></td></tr>
+</table></div>
+
+<p><small>[1] — Eq. A.2 (p. 414; PDF p. 422)</small></p>
+<details class="fc-calc"><summary>Calculator: Correction factor from actual and measured length changes ([1] Eq. A.2)</summary><iframe src="_apps/fhwa-hrt-07-052-a-2.html" title="Calculator: Correction factor from actual and measured length changes ([1] Eq. A.2)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-a-2.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<!-- formulas-check:begin fhwa-hrt-07-052::f:bd7c2766c928 x length-change-measurement-devices -->
+
+<p>The actual length change of the calibration specimen is determined by the measured length, the coefficient of thermal expansion, and the temperature change:</p>
+<!-- gaps: bd237e43df75e6d6 -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-a-3 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-a-3" role="region" aria-label="Formula 6" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="\Delta L _ { _ a } = L _ { _ { c s } } \times \alpha _ { _ c } \times \Delta T"><mrow><mi>&#x00394;</mi><msub><mi>L</mi><mrow><msub><mi /><mi>a</mi></msub></mrow></msub><mo>&#x0003D;</mo><msub><mi>L</mi><mrow><msub><mi /><mrow><mi>c</mi><mi>s</mi></mrow></msub></mrow></msub><mo>&#x000D7;</mo><msub><mi>&#x003B1;</mi><mrow><msub><mi /><mi>c</mi></msub></mrow></msub><mo>&#x000D7;</mo><mi>&#x00394;</mi><mi>T</mi></mrow></math></div>
+<p>This formula computes the actual length change of a calibration specimen during a temperature change. The result rises as the measured length of the calibration specimen at room temperature increases. It also rises as the coefficient of thermal expansion of the calibration specimen increases. Additionally, the result rises as the temperature change increases.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-6" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-6">Symbols: Actual length change from calibration specimen properties ([1] Eq. A.3)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="ΔL_a"><mrow><mi>Δ</mi><msub><mi>L</mi><mi>a</mi></msub></mrow></math></td><td>not stated near this formula</td><td>mm</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="L_{cs}"><mrow><msub><mi>L</mi><mrow><mi>c</mi><mi>s</mi></mrow></msub></mrow></math></td><td>measured length of calibration specimen at room temperature, mm</td><td>mm</td><td>input</td><td></td><!-- gaps: efb936bab09c7d20 --></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="α_c"><mrow><msub><mi>α</mi><mi>c</mi></msub></mrow></math></td><td>not stated near this formula</td><td>/°C</td><td>coefficient</td><td>not stated near this formula</td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="ΔT"><mrow><mi>Δ</mi><mi>T</mi></mrow></math></td><td>measured temperature change</td><td>°C</td><td>input</td><td></td></tr>
+</table></div>
+
+<p><small>[1] — Eq. A.3 (p. 414; PDF p. 422)</small></p>
+<!-- formulas-check:end -->
+
+<p>The length‑change measurement system must be calibrated before any core is measured. Calibration is performed with suitable gauges or a micrometer so that the linear range of the LVDT or extensometer is defined and a calibration factor (volts per millimetre) is recorded. Mechanical errors greater than 0.01 in (0.25 mm) must be corrected in the reported values. Calibration must be repeated at least every two weeks, or after every fifty resilient‑modulus tests, and a temperature‑based calibration involving at least three separate temperature change tests is required; the correction factor from each test is calculated and the average applied to subsequent measurements. The load cell used with the device must be verified monthly with a calibrated proving ring or an independent load cell. The device must operate within the temperature range prescribed for the test procedure. Measurements are taken in a water bath whose temperature is controlled to 10 ± 1 °C (or the equivalent 50 ± 1 °C) and monitored by four sensors whose readings are recorded to the nearest 0.1 °C. Thermal equilibrium must be confirmed before recording length changes to the nearest 0.00025 mm. The LVDT or extensometer must provide the required resolution—0.00025 mm horizontally and 0.0005 mm vertically—and the recording system noise must remain below the device accuracy. The apparatus must be submersible, and the contact tip is coated with a very thin film of silicon grease and bonded to the specimen with a suitable adhesive to prevent sticking or loosening. The procedure does not prescribe specific operator qualifications; it assumes the operator can accurately record temperature and length changes, apply the calibration factors, and perform the required calculations. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 75–78), App. B (pp. 124–125), App. D (pp. 416–421)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>Length‑change measurement of asphaltic‑concrete cores begins with the selection of every core recovered from the C‑type and A1/A2 pavement sections. For each core the device is placed so that the lower end rests on support buttons while the upper end contacts the LVDT tip, and sensors are mounted on both faces to capture horizontal and vertical deformation. Four deformation channels are thus defined, one at the centre of the upper face and three equally spaced around the circumference, and the same arrangement on the opposite face provides the required test locations. In addition, four temperature probes are positioned in the water bath to represent the average bath temperature. During a temperature plateau the LVDT reading is taken after the specimen has reached thermal equilibrium, which is confirmed by obtaining repeatable LVDT values at ten‑minute intervals for at least thirty minutes; at each of these checks the four temperature probes are read to the nearest tenth of a degree. The quantity of data collected for each equilibrium check therefore consists of a single LVDT measurement, four temperature readings, and the simultaneous recording of load, time and the four deformation channels. The data‑acquisition system must sample the deformation channels at a minimum of five hundred points per second, providing a high‑frequency real‑time stream, while the equilibrium checks are performed once every ten minutes. The four deformation measurements for a core are averaged and reported to the nearest one‑tenth of an inch as the core’s thickness, representing essentially one complete set of measurements per core. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 75–78), App. B (pp. 124–125), App. D (pp. 416–419)</small></p>
+<p>Samples for length‑change measurement should consist of every asphaltic‑concrete core taken from the designated C‑type and A1/A2 locations of the pavement section, provided the core is intact and free of abnormal defects; any damaged or atypical core is excluded and its condition recorded, thereby ensuring the measurements represent the material, construction process, lot, or completed work. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 75–78)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>The length‑change measurement system is considered acceptable only when it satisfies a set of calibrated error limits, resolution thresholds, temperature controls, and visual condition checks. The device must be calibrated so that any mechanical error does not exceed 0.01 in (0.25 mm); if a larger error is observed a correction must be applied. During operation the apparatus may not deflect more than 0.01 in, and the scale must be graduated at 0.1 in or finer, with each reading taken to the nearest 0.1 in. Horizontal deformation must be recorded with a resolution of at least 0.00025 mm and vertical deformation with at least 0.0005 mm, while load cells must resolve forces of 5 N or better. Extensometers must have a 25 mm gauge length and a full‑scale travel of 0.5 mm, and they are required to be calibrated at least every two weeks or after fifty tests; load cells are verified monthly against a calibrated proving ring or an independent cell. The water bath temperature must be maintained within ±1 °C of the specified target (10 °C or 50 °C), and the LVDT must provide a stable reading to the nearest 0.00025 mm for a continuous thirty‑minute period, with readings logged every ten minutes. Specimen length is recorded to the nearest 0.1 mm and bath temperature to the nearest 0.1 °C, and the specimen must remain firmly seated as confirmed by the LVDT. After each temperature cycle the coefficient of thermal expansion is calculated, and the two values obtained from the expansion and contraction phases must agree within 0.3 microstrain/°C; if they differ, additional cycles are run until two successive values meet this agreement criterion. Finally, the core must be free of damage or abnormal defects, providing a visual confirmation that the specimen is suitable for measurement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 75–78), App. B (pp. 124–125), App. D (pp. 416–419)</small></p>
+<p>For each asphaltic concrete core the length‑change measurement is first expressed as a coefficient of thermal expansion (CTE) for the test segment. Two temperature cycles are run and the resulting CTE values are compared; they must be within 0.3 microstrain per degree Celsius (equivalent to 0.2 microstrain per degree Fahrenheit). If the two values exceed this tolerance, additional cycles are performed until two successive CTEs satisfy the agreement criterion. The final reported result for that specimen is the average of the two acceptable CTE values, thereby reflecting the individual measurement while enforcing the allowable variability. No separate lot‑average of the CTE results is required by the procedure. To control variability across the lot, the measurement system is calibrated at least three times. Each calibration yields a correction factor derived from the measured length change of the apparatus, the known calibration specimen length, and the temperature change. The average of these individual correction factors is then applied to all concrete test calculations, providing a lot‑level adjustment that implicitly manages variability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 416–421)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>To keep length‑change measurements consistent throughout production and construction, the devices must continuously record the specimen’s horizontal and vertical deformations, the applied load, and the specimen temperature together with the elapsed time. Horizontal deformation must be captured with a resolution of at least 0.00025 mm and vertical deformation with a resolution of at least 0.0005 mm, while load readings should be resolved to about 5 N. The acquisition system is required to sample at a minimum of 500 points per second and to keep measurement noise below the stated device accuracy. Temperature monitoring must be performed with four sensors whose average is reported to the nearest 0.1 °C, and the test bath must be held at the prescribed temperature (for example 10 ± 1 °C or 50 ± 1 °C) until thermal equilibrium is achieved. Equilibrium is confirmed when LVDT readings remain stable to the nearest 0.00025 mm for a series of measurements taken every ten minutes over a half‑hour period. Throughout the test the specimen must remain firmly seated against the support buttons and the LVDT tip must stay in contact, with the LVDT travel staying well within its calibrated linear range. Calibration of the deformation sensors is required at least every two weeks or after fifty tests, and the load cell must be verified each month with a calibrated proving ring. By monitoring these characteristics—high‑resolution deformation and load data, precise temperature control, stable specimen positioning, and regular calibration—the system delivers reproducible, high‑quality length‑change results during both production and construction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 124–125), App. D (pp. 416–419)</small></p>
+<p>When the measurement system records errors larger than the allowable 0.01 in (0.25 mm), corrective action is required. If, during measurement, any point on the core surface is found to be a projection or depression that makes it unrepresentative of the overall plane, the core must be rotated slightly about its axis and a complete set of four measurements repeated in the new orientation. Any core that is damaged, exhibits abnormal defects, or breaks during the removal of bonded aggregate must be excluded from length‑change measurement and its condition documented. In parallel, successive coefficient‑of‑thermal‑expansion (CTE) calculations must agree within 0.3 µstrain/°C (0.2 µstrain/°F); differences beyond this threshold indicate the test is out of control and additional temperature‑change segments must be run until two consecutive CTE values fall within the tolerance, with early‑cycle discrepancies often pointing to minor misalignment or improper initial seating of the specimen. LVDT readings must remain stable to the nearest 0.00025 mm over the half‑hour equilibrium period, and the LVDT travel must stay well within its calibrated linear range; instability or travel approaching the calibrated range requires re‑examination of specimen positioning or apparatus setup and repetition of the test. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 75–78), App. D (pp. 416–419)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>Work with length‑change measurement devices must be corrected whenever the calibrated apparatus indicates a mechanical error greater than 0.01 in. (0.25 mm); the measured length is adjusted before any report is issued. If, during measurement, a point on the core is found to be non‑representative because of a small projection or depression, the core is rotated slightly about its axis and the full set of four measurements is repeated. When the corrected and averaged result meets the required criteria, it is accepted as the final thickness, incorporating any necessary adjustment for apparatus length change. For coefficient‑of‑thermal‑expansion (CTE) determinations, if the two values obtained from successive temperature cycles differ by more than 0.3 microstrain per degree Celsius (0.2 microstrain per degree Fahrenheit), the test is repeated with additional segments until two consecutive values fall within that tolerance; if the discrepancy appears to stem from specimen mis‑alignment or improper seating, the specimen is repositioned and the measurement corrected before retesting. Once two successive CTE values satisfy the tolerance, the average of those values is accepted after applying the correction factor for apparatus length change. Persistent differences after several cycles trigger further investigation of the device or procedure, and if agreement cannot be achieved the data are rejected. Additionally, any core that is damaged, exhibits abnormal defects, or breaks such that the prescribed measurement procedure cannot be followed is excluded from length measurement and recorded as a rejected specimen. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 75–78), App. D (pp. 416–419)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>Length change measurement devices must generate a complete Form T63 record that includes the sample identification (SHRP ID, laboratory code, state, layer, field set, area, location and LTPP numbers), the test identification (LTPP designation, protocol, laboratory test number and date), a description and dimensions of the calibration specimen, the measured correction factor, a description of the test specimen (type, diameter, aggregate and age), the specimen length, the initial and final bath temperatures, the initial and final LVDT readings (or voltage), the LVDT calibration factor and the calculated coefficient of thermal expansion, plus any standard comment codes. If successive CTE values differ by more than the allowed 0.3 microstrain/°C, additional test segments are performed until two consecutive values fall within that tolerance, which serves as the corrective action; no separate certification entry is required beyond the standard test identification. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 416–419)</small></p>
+<p>Quality records for length‑change measurements are entered on the prescribed LTPP test forms, with core‑thickness data recorded on Form T01A (and layer‑by‑layer thickness on Form T01B) and LVDT data recorded on Form T63. Before any measurement is taken, the apparatus must be calibrated with suitable gauges; any mechanical error exceeding 0.01 in. (0.25 mm) must be corrected and the correction documented. For core thickness, four individual readings are taken and logged to the nearest 0.1 in. (2.5 mm); the average of these four values, expressed to the same resolution, is reported as the core’s average thickness. For LVDT testing, the sample and test identification, the four‑sensor average temperature, the initial and final LVDT readings (or voltage), the calibration factor, and the calculated coefficient of thermal expansion (CTE) are entered. The recorded CTE values are reviewed by confirming that two successive test segments agree within a tolerance of 0.3 microstrain/°C (0.2 microstrain/°F); if they do not, additional test cycles are performed until the tolerance is met, and the average of the qualifying pair is accepted. Review of the temperature precision (to 0.1 °C) and LVDT precision (to 0.00025 mm) ensures that the data are reproducible. Completed forms are examined for compliance with calibration correction limits and recorded tolerances; any deviations or mis‑alignments noted in the comments trigger corrective actions and may lead to updates of calibration or procedural controls. The compiled, reviewed records constitute the documented baseline used to accept the specimen and provide a reference for future performance evaluation of the measurement devices. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 4 (pp. 75–78), App. D (pp. 416–419)</small></p>
+<h2 id="relationship-to-long-term-performance">Relationship to long-term performance</h2>
+<p>After construction, the length‑change measurement system should be re‑evaluated by repeating the temperature‑cycle test on core specimens; if the two CTE values from the standard expansion‑contraction segments differ by more than the allowable 0.3 microstrain/°C (0.2 microstrain/°F), additional test segments must be run until two successive results fall within that limit, and the LVDT must be confirmed to remain properly seated and calibrated, correcting any early‑cycle misalignment before final reporting. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 416–419)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-21.2: formula-block display math (md->html reverse builder; per-page inject) */
+div.fc-math { overflow-x: auto; margin: 1rem 0; }
+
+/* FR-MH-21.12(a): formula-block calculator disclosure (md->html reverse builder; per-page inject) */
+details.fc-calc { margin: 1rem 0; }
+details.fc-calc > summary { cursor: pointer; }
+details.fc-calc iframe { display: block; box-sizing: content-box; width: calc(100% - 2px);
+  height: 28rem; margin-top: .5rem; border: 1px solid var(--border); }
+
+/* FR-MH-21.17: formula-card collapsible spoilers (md->html reverse builder; per-page inject) */
+details.fc-origin, details.fc-limits, details.fc-accuracy, details.fc-examples { margin: 1rem 0; }
+details.fc-origin > summary, details.fc-limits > summary,
+details.fc-accuracy > summary, details.fc-examples > summary { cursor: pointer; font-weight: 600;
+  color: var(--muted); }
+</style>
+<script>
+window.addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "fc-calc-height") return;
+  var frames = document.querySelectorAll("details.fc-calc iframe");
+  for (var i = 0; i < frames.length; i++) {
+    if (frames[i].contentWindow === e.source) frames[i].style.height = e.data.height + "px";
+  }
+});
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

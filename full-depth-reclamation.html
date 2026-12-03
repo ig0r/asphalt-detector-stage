@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full-Depth Reclamation</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.kSALQUBk4l -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">169 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-materials.html">Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="additives.html">Additives</a></li><li><a href="aggregate.html">Aggregate</a></li><li><a href="asphalt-concrete.html">Asphalt Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-layer-properties.html">Asphalt Concrete Layer Properties</a></li><li><a href="asphalt-material-sources-and-production.html">Asphalt material sources and production</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-mixing-plants.html">Asphalt Mixing Plants</a></li></ul></details></li><li><a href="asphalt-pavement-surface-types.html">Asphalt Pavement Surface Types</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="open-graded-asphalt-mixtures.html">Open-Graded Asphalt Mixtures</a></li></ul></details></li><li><a href="binder-asphalt-cement.html">Binder (Asphalt Cement)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-types.html">Asphalt Binder Types</a></li></ul></details></li><li><a href="binder-modifiers.html">Binder Modifiers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ground-tire-rubber-gtr-as-an-additive.html">Ground Tire Rubber (GTR) as an Additive</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="dry-addition-technology-dry-added-gtr.html">Dry Addition Technology (Dry Added GTR)</a></li></ul></details></li></ul></details></li><li><a href="mixture-design.html">Mixture Design</a></li><li><a href="warm-mix-asphalt-technologies.html">Warm-Mix Asphalt Technologies</a></li></ul></details></li><li><a href="effects-of-material-properties-on-pavement-design-and-construction.html">Effects of Material Properties on Pavement Design and Construction</a></li><li><a href="portland-cement-concrete.html">Portland Cement Concrete</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="admixture.html">Admixture</a></li><li><a href="concrete-mixture-proportioning.html">Concrete Mixture Proportioning</a></li><li><a href="concrete-pavement-thermal-characteristics.html">Concrete Pavement Thermal Characteristics</a></li><li><a href="durability.html">Durability</a></li><li><a href="portland-cement.html">Portland Cement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="blended-cements.html">Blended Cements</a></li><li><a href="photocatalytic-cement-for-pavements.html">Photocatalytic cement for pavements</a></li></ul></details></li><li><a href="supplementary-cementitious-materials-scm.html">Supplementary Cementitious Materials (SCM)</a></li></ul></details></li><li><a href="supporting-foundation-layers.html">Supporting/Foundation Layers</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="other-than-asphalt-treated-base-otb-materials.html">Other Than Asphalt Treated Base (OTB) Materials</a></li><li><a href="stabilization-materials.html">Stabilization Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="soil-modifiers-and-stabilizers.html">Soil Modifiers and Stabilizers</a></li></ul></details></li><li><a href="subgrade-soil.html">Subgrade Soil</a></li><li><a href="unbound-granular-base-and-subbase-materials.html">Unbound Granular Base and Subbase Materials</a></li></ul></details></li></ul></details></li><li><a href="pavement-construction-and-quality.html">Pavement Construction and Quality Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compaction-rolling.html">Compaction (Rolling)</a></li><li><a href="construction-process-and-traffic-management.html">Construction Process and Traffic Management</a></li><li><a href="construction-quality-control-and-assurance.html">Construction Quality Control and Assurance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="quality-and-performance-of-constructed-pavement.html">Quality and Performance of Constructed Pavement</a></li></ul></details></li><li><a href="smoothness.html">Smoothness</a></li><li><a href="sustainability-of-pavement-construction-operations.html">Sustainability of Pavement Construction Operations</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-construction-sustainability.html">Concrete Pavement Construction Sustainability</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="waste-treatment-processes-for-pavement-materials.html">Waste Treatment Processes for Pavement Materials</a></li></ul></details></li><li><a href="construction-energy-consumption-and-emissions.html">Construction Energy Consumption and Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="greenhouse-gas-emissions.html">Greenhouse Gas Emissions</a></li></ul></details></li><li><a href="energy-reduction-opportunities.html">Energy-Reduction Opportunities</a></li></ul></details></li><li><a href="two-lift-concrete-pavement.html">Two-Lift Concrete Pavement</a></li></ul></details></li><li><a href="pavement-use-phase-performance-and-impacts.html">Pavement Use Phase: Performance, Surface Characteristics and Impacts</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-surface-characteristics.html">Pavement Surface Characteristics</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-noise.html">Pavement Noise</a></li><li><a href="pavement-roughness.html">Pavement Roughness</a></li><li><a href="surface-friction.html">Surface Friction</a></li><li><a href="surface-texture.html">Surface Texture</a></li></ul></details></li><li><a href="pavement-layer-and-surface-material-classification.html">Pavement Layer and Surface Material Classification</a></li><li><a href="pavement-performance.html">Pavement Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="distress.html">Distress</a></li></ul></details></li><li><a href="pavement-thermal-performance.html">Pavement Thermal Performance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="strategies-to-reduce-pavement-temperatures.html">Strategies to Reduce Pavement Temperatures</a></li><li><a href="urban-heat-island-effect.html">Urban Heat Island Effect</a></li></ul></details></li><li><a href="roughness-and-macrotexture-effects.html">Roughness and Macrotexture Effects</a></li><li><a href="vehicle-fuel-consumption-and-pavement-characteristics.html">Vehicle Fuel Consumption and Pavement Characteristics</a></li></ul></details></li><li><a href="pavement-sustainability-and-decision-making.html">Pavement Sustainability Assessment and Decision-Making</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="road-socio-economic-and-environmental-impacts.html">Road Socio-Economic and Environmental Impacts</a></li><li><a href="sustainability-assessment.html">Sustainability Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-assessment-lca.html">Life-Cycle Assessment (LCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="allocation-methods-in-life-cycle-assessment.html">Allocation Methods in Life-Cycle Assessment</a></li><li><a href="life-cycle-assessment-model.html">Life-Cycle Assessment Model</a></li></ul></details></li><li><a href="life-cycle-cost-analysis-lcca.html">Life-Cycle Cost Analysis (LCCA)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-costs.html">Life-Cycle Costs</a></li></ul></details></li><li><a href="life-cycle-cost-and-environmental-impact-analysis.html">Life-Cycle Cost and Environmental Impact Analysis</a></li><li><a href="sustainability-metrics.html">Sustainability Metrics</a></li><li><a href="sustainability-rating-systems.html">Sustainability Rating Systems</a></li></ul></details></li><li><a href="sustainability-objectives.html">Sustainability Objectives</a></li><li><a href="sustainability-strategies-in-pavement-engineering.html">Sustainability Strategies in Pavement Engineering</a></li><li><a href="sustainability-trade-offs.html">Sustainability Trade-offs</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="material-trade-offs-in-pavement-construction.html">Material Trade-offs in Pavement Construction</a></li><li><a href="sustainable-pavement-design-trade-offs.html">Sustainable Pavement Design Trade-offs</a></li></ul></details></li></ul></details></li><li><a href="ltpp-laboratory-testing.html">LTPP Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="laboratory-sampling-and-specimen-preparation.html">LTPP Sampling and Laboratory Specimen Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-concrete-sample-preparation.html">Asphalt Concrete Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="specimen-preparation-equipment.html">Specimen preparation equipment</a></li></ul></details></li><li><a href="portland-cement-concrete-sample-preparation.html">Portland Cement Concrete Sample Preparation</a></li><li><a href="sample.html">Sample</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="undisturbed-sample.html">Undisturbed Sample</a></li></ul></details></li><li><a href="sample-preparation.html">Sample Preparation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="lift-compaction-procedure.html">Lift compaction procedure</a></li><li><a href="unbound-granular-base-and-subbase-sample-preparation.html">Unbound Granular Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="specimen-geometry.html">Specimen Geometry</a></li><li><a href="treated-base-and-subbase-sample-preparation.html">Treated Base and Subbase Sample Preparation</a></li></ul></details></li><li><a href="core-visual-examination-and-thickness-measurement.html">Visual Examination and Thickness Measurement of Cores</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-visual-examination-codes.html">LTPP visual examination codes</a></li><li><a href="specimen-measuring-apparatus.html">Specimen Measuring Apparatus</a></li><li><a href="thickness-measurement-of-asphaltic-concrete-cores.html">Thickness Measurement of Asphaltic Concrete Cores</a></li><li><a href="visual-examination-and-thickness-measurement-of-pcc-cores.html">Visual Examination and Thickness Measurement of PCC Cores</a></li><li><a href="visual-examination-of-asphaltic-concrete-cores.html">Visual Examination of Asphaltic Concrete Cores</a></li></ul></details></li><li><a href="ltpp-data-and-layer-coding.html">LTPP Data, Identification and Layer Coding</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="data-file-naming-and-structure-for-ltpp-tests.html">Data File Naming and Structure for LTPP Tests</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="analysis-file-structure-for-mr-fhwa-and-itltfhwa-programs.html">Analysis File Structure for MR FHWA and ITLTFHWA Programs</a></li></ul></details></li><li><a href="pavement-performance-database.html">Pavement Performance Database</a></li><li><a href="pavement-test-section.html">Pavement Test Section</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l05b-analysis.html">Form L05B Analysis</a></li><li><a href="layer-thickness.html">Layer Thickness</a></li><li><a href="project-layer-code.html">Project Layer Code</a></li></ul></details></li><li><a href="sample-and-test-identification.html">Sample and Test Identification</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="form-l01-sample-receipt-report.html">Form L01 Sample Receipt Report</a></li><li><a href="laboratory-test-assignments.html">Laboratory Test Assignments</a></li></ul></details></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-field-sampling.html">Use of LTPP Terminology and Material Codes in Field Sampling</a></li><li><a href="use-of-ltpp-terminology-and-material-codes-in-laboratory-testing.html">Use of LTPP Terminology and Material Codes in Laboratory Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="layer-type-code-assignment.html">Layer Type Code Assignment</a></li></ul></details></li></ul></details></li><li><a href="laboratory-quality-assurance.html">Laboratory Quality Assurance</a></li><li><a href="ltpp-test-methods.html">LTPP test methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="compressive-strength-of-pcc-cores.html">Compressive Strength of PCC Cores</a></li><li><a href="compressive-strength-test-for-treated-base-and-subbase-cores-tb02.html">Compressive Strength Test for Treated Base and Subbase Cores (TB02)</a></li><li><a href="creep-compliance-test-indirect-tensile.html">Creep Compliance Test (Indirect Tensile)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="extensometer-readings-in-asphalt-pavement-creep-test.html">Extensometer readings in asphalt pavement creep test</a></li></ul></details></li><li><a href="gradation-testing-of-unbound-granular-base-subbase-ug01-ug02.html">Gradation Testing of Unbound Granular Base/Subbase (UG01, UG02)</a></li><li><a href="indirect-tensile-strength-test.html">Indirect Tensile Strength Test</a></li><li><a href="length-change-measurement-devices.html">Length Change Measurement Devices</a></li><li><a href="ltpp-protocol-overview.html">LTPP Protocol Overview</a></li><li><a href="preconditioning-and-testing.html">Preconditioning and Testing</a></li><li><a href="resilient-modulus-test.html">Resilient Modulus Test</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="conditioning-sample-conditioning.html">Conditioning (Sample Conditioning)</a></li></ul></details></li><li><a href="shear-test-apparatus-and-procedure.html">Shear Test Apparatus and Procedure</a></li><li><a href="sieve-analysis-of-subgrade-soils.html">Sieve Analysis of Subgrade Soils</a></li><li><a href="soil-classification-laboratory-use.html">Soil Classification (Laboratory Use)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="astm-d2488.html">ASTM D2488</a></li></ul></details></li><li><a href="test-temperature.html">Test Temperature</a></li></ul></details></li><li><a href="sps-materials-characterization-program.html">SPS Materials Characterization Program</a></li></ul></details></li><li><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="in-place-recycling.html">In-Place Pavement Recycling</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="cold-in-place-recycling.html">Cold In-Place Recycling</a></li><li><a href="full-depth-reclamation.html" class="active" aria-current="page">Full-Depth Reclamation</a></li><li><a href="hot-in-place-recycling-hir.html">Hot In-Place Recycling (HIR)</a></li></ul></details></li><li><a href="coordination-of-paving-and-utility-work.html">Coordination of Paving and Utility Work</a></li><li><a href="pavement-management-systems.html">Pavement Management Systems</a></li><li><a href="pavement-preservation-and-maintenance.html">Pavement Preservation and Maintenance</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="chip-seal.html">Chip Seal</a></li><li><a href="concrete-pavement-maintenance-and-preservation.html">Concrete Pavement Maintenance and Preservation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="diamond-grinding-and-grooving.html">Diamond Grinding and Grooving</a></li></ul></details></li><li><a href="crack-filling-and-sealing.html">Crack Filling and Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="energy-use-and-emissions-for-asphalt-surfaced-pavement-treatments.html">Energy Use and Emissions for Asphalt-Surfaced Pavement Treatments</a></li></ul></details></li><li><a href="microsurfacing.html">Microsurfacing</a></li><li><a href="slurry.html">Slurry</a></li><li><a href="sustainable-asphalt-pavement-practices.html">Sustainable Asphalt Pavement Practices</a></li><li><a href="ultra-thin-bonded-wearing-course.html">Ultra-thin bonded wearing course</a></li></ul></details></li><li><a href="structural-rehabilitation.html">Structural Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-rehabilitation-options.html">Concrete Pavement Rehabilitation Options</a></li><li><a href="overlay.html">Overlay</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonded-concrete-overlay-ultra-thin-whitetopping.html">Bonded Concrete Overlay (Ultra-Thin Whitetopping)</a></li></ul></details></li></ul></details></li></ul></details></li><li><a href="pavement-design.html">Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emerging-technologies-in-pavement-engineering.html">Emerging Technologies in Pavement Engineering</a></li><li><a href="interlocking-concrete-pavers.html">Interlocking Concrete Pavers</a></li><li><a href="layer-type.html">Layer Type</a></li><li><a href="mechanistic-empirical-design-method.html">Mechanistic-Empirical Design Method</a></li><li><a href="pavement-aesthetics.html">Pavement Aesthetics</a></li><li><a href="pavement-life-cycle.html">Pavement Life Cycle</a></li><li><a href="pavement-stormwater-management.html">Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavements.html">Porous Pavements</a></li></ul></details></li><li><a href="service-life.html">Service Life</a></li></ul></details></li><li><a href="recycling-and-reuse-of-pavement.html">Recycling and Reuse of Pavement</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li><li><a href="end-of-life-considerations-for-asphalt-pavements.html">End-of-Life Considerations for Asphalt Pavements</a></li><li><a href="recycled-concrete-waste-materials-rcwm.html">Recycled Concrete Waste Materials (RCWM)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-rca-utilization.html">Recycled concrete aggregate (RCA) utilization</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="impact-of-recycled-concrete-aggregate-rca-on-pavement-design-and-construction.html">Impact of Recycled Concrete Aggregate (RCA) on Pavement Design and Construction</a></li><li><a href="rca-production-operations.html">RCA Production Operations</a></li></ul></details></li></ul></details></li><li><a href="recycled-materials.html">Recycled Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-asphalt-pavement-rap.html">Recycled Asphalt Pavement (RAP)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="best-practices-for-asphalt-concrete-with-rap.html">Best Practices for Asphalt Concrete with RAP</a></li></ul></details></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="asphalt-pavement-guides-wiki.html">Asphalt Pavement Guides Wiki</a><span class="crumb-sep">›</span><a href="maintenance-and-rehabilitation.html">Maintenance and Rehabilitation</a><span class="crumb-sep">›</span><a href="in-place-recycling.html">In-Place Pavement Recycling</a><span class="crumb-sep">›</span><span class="crumb-current">Full-Depth Reclamation</span></nav>
+<article><h1>Full-Depth Reclamation</h1>
+<div class="meta"><div class="part-of">Part of: <a href="in-place-recycling.html">In-Place Pavement Recycling</a> <span class="edge edge-taxonomic" title="Full-Depth Reclamation is a topic under In-Place Pavement Recycling.">is-subtopic-of</span></div><div class="edge-reading">Full-Depth Reclamation is a topic under In-Place Pavement Recycling.</div><div>Created 2026-11-25 · Updated 2026-12-02</div></div>
+<p>Full‑depth reclamation is a pavement rehabilitation technique applied when an existing asphalt surface has deteriorated to the point that its structural capacity is compromised by extensive cracking, delamination, moisture intrusion, and an insufficient unbound base [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The method pulverizes the entire asphalt layer and a portion of the underlying aggregate—typically 12 to 18 inches deep—blends the reclaimed material with a stabilizing binder such as cement, foamed asphalt, or emulsion, and then compacts the mixture to create a new, load‑bearing, crack‑resistant base [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. This stabilized base restores structural integrity, eliminates reflection cracking, permits a thinner surface overlay, and extends the functional life of the roadway while reusing existing materials [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-treatment-objectives">Purpose and treatment objectives</a></li><li><a href="#distress-characterization-and-causes">Distress characterization and causes</a></li><li><a href="#applicability-and-treatment-selection">Applicability and treatment selection</a></li><li><a href="#condition-assessment-and-timing">Condition assessment and timing</a></li><li><a href="#materials-and-repair-details">Materials and repair details</a></li><li><a href="#treatment-procedures">Treatment procedures</a></li><li><a href="#quality-and-workmanship">Quality and workmanship</a></li><li><a href="#performance-and-service-life">Performance and service life</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="purpose-and-treatment-objectives">Purpose and treatment objectives</h2>
+<p>Full‑depth reclamation is employed when an existing asphalt pavement has deteriorated to the point that its structural capacity is compromised. Typical distress includes extensive cracking of the asphalt layers, significant delamination between layers, moisture damage that penetrates to various depths, and the presence of unbound base or subbase material that cannot provide adequate support. These conditions also give rise to reflection cracking, allow moisture infiltration, promote thermal cracking, and often result in poor ride quality. By pulverizing the entire asphalt section and a portion of the underlying base, blending the material with a stabilizer such as cement or emulsion, and then compacting the mixture, the process creates a new, stabilized base that restores structural integrity, eliminates reflection cracking, reduces the thickness required for any subsequent overlay, and improves resistance to moisture and thermal distress. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 83–358)</small></p>
+<p>The purpose of full‑depth reclamation is to lengthen the functional life of an existing pavement by converting the deteriorated surface and a portion of the underlying base into a stabilized, load‑bearing foundation. The treatment pulverizes the in‑place asphalt and the underlying aggregate to a depth typically ranging from twelve to eighteen inches (about 457 mm), then blends the resulting material with a stabilizing binder such as foamed asphalt, cement, or emulsion. After the mixture is graded, it is compacted to achieve greater structural capacity and a crack‑resistant base that can support a new, often thinner, overlay. By recycling the existing materials and providing a durable stabilized layer, the method reduces life‑cycle costs, eliminates reflection cracking, and delivers a markedly longer service life, particularly on low‑ to medium‑volume roads and on pavements that are severely cracked where conventional overlays would add little value. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 77–84)</small></p>
+<h2 id="distress-characterization-and-causes">Distress characterization and causes</h2>
+<p>Full‑depth reclamation is applied to existing asphalt pavements that exhibit severe, widespread cracking—distresses so extensive that conventional overlays or surface treatments would add little remaining life. The cracking penetrates the asphalt layer and often into the underlying base, requiring pulverization of the entire asphalt and part of the base to depths of about 18 inches before a stabilizer and new overlay are placed. Because the distress limits the effective service life of the pavement, it can reduce the usefulness of the roadway for safe and efficient operation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 83–84)</small></p>
+<p>Full‑depth reclamation is indicated when the pavement’s service life has been compromised by a combination of aging‑related cracking, loss of interlayer bond, and moisture intrusion that penetrates through the asphalt courses and into the underlying base. As cracks proliferate and delamination becomes evident, the structural continuity of the pavement is broken, allowing water to infiltrate and further weaken the matrix. When the base or subbase consists of unbound material, its inherent low stiffness provides insufficient support, reducing the overall structural capacity of the pavement. In addition, temperature‑induced thermal stresses generate cracking that accelerates deterioration. The combined effect of these mechanisms—material aging, moisture‑induced loss of cohesion, inadequate base strength, and thermal cracking—diminishes the pavement’s ability to carry traffic loads and accelerates failure, making it necessary to pulverize, blend, and stabilize the entire depth through full‑depth reclamation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 144–358)</small></p>
+<h2 id="applicability-and-treatment-selection">Applicability and treatment selection</h2>
+<p>Full‑depth reclamation is appropriate when the existing pavement is an asphalt surface whose layers are in poor structural condition—such as extensive cracking, delamination between layers, or moisture‑induced damage that extends through the pavement depth. The underlying base or subbase should be unbound or only chemically stabilized, providing insufficient structural support on its own, so that it can be pulverized together with the asphalt to create a stabilized base. The depth that can be pulverized is typically limited to about 12 to 18 inches, depending on the capacity of the available compaction equipment and the bearing capacity of the subgrade. Traffic levels that justify the treatment are generally low to medium, with average daily traffic below roughly 20,000 vehicles, although the method has been successfully applied on selected high‑volume freeways when a cement‑treated base is incorporated. The roadway geometry and existing structure must be able to accommodate the recycling equipment train, and the project should have a need for increased structural capacity, moisture‑infiltration protection, or resistance to thermal cracking. Environmental considerations include the sustainability benefits of reusing existing materials and reducing virgin aggregate consumption, while design must still account for climate effects through mechanistic‑empirical analysis to ensure the reclaimed base meets performance expectations. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 77–358)</small></p>
+<p>Full‑depth reclamation should be reserved for projects that meet specific selection criteria; if the existing pavement’s distress type or severity, ride quality, thickness, or roadway geometry do not align with the required structural capacity, moisture‑infiltration protection, or thermal‑crack resistance, or if the pavement cannot support the recycling equipment, the method is unsuitable and a different maintenance, preservation, rehabilitation, or repair strategy should be pursued. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 357–358)</small></p>
+<h2 id="condition-assessment-and-timing">Condition assessment and timing</h2>
+<p>To decide if Full‑Depth Reclamation is warranted and where it should be applied, the pavement must be inspected for its overall condition—including the type and severity of distress and ride quality—while measuring the existing pavement thickness and evaluating roadway geometry and traffic demands. The assessment also needs to verify that the current pavement structure can support the recycling equipment and to identify risks such as moisture infiltration and thermal cracking that would justify a stabilized base. These observations and measurements together form the project‑selection criteria that determine the suitability of FDR. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 357–358)</small></p>
+<p>Full‑depth reclamation is indicated when an existing asphalt pavement has progressed to a severe stage of deterioration characterized by extensive cracking that renders an overlay or surface treatment ineffective. The treatment is appropriate when the asphalt layers are heavily cracked, when delamination between layers is evident, when moisture damage is present at various depths, or when the underlying base is unbound and unable to provide adequate structural support. In addition, the pavement must retain sufficient thickness and appropriate roadway geometry to allow the in‑place pulverization and stabilization equipment to operate safely. Under these conditions the entire asphalt layer and a portion of the underlying base/subbase—typically to a depth of about 18 inches (457 mm)—are pulverized, mixed with suitable binders or additives, compacted, and then overlaid to create a stabilized base capable of supporting a new surface. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 83–358)</small></p>
+<h2 id="materials-and-repair-details">Materials and repair details</h2>
+<p>Full‑depth reclamation (FDR) consists of pulverizing the entire existing asphalt layer and a portion of the underlying aggregate or treated base/sub‑base to a depth that can reach up to 12 to 18 inches (305 to 457 mm), with 6 to 9 inches (152 to 229 mm) being the more typical range when equipment or subgrade support limit the depth. The reclaimed granular mix may be left untreated as an aggregate base, but more commonly a stabilizing binder is introduced during pulverization. Stabilization can be omitted entirely, or it may employ cement, a cement‑foamed‑asphalt blend, asphalt emulsion (conventional or fast‑curing), emulsified asphalt, cement‑water mixes, or other approved cementitious products. Additional chemical additives such as fly ash, lime, calcium chloride, magnesium chloride, or Portland cement may be added to meet strength and moisture‑susceptibility requirements. A mixture design is prepared that defines the type and quantity of additive, the water content, and the required compactive effort; compaction is targeted to achieve roughly 97 % of laboratory maximum density, or between 92 % and 98 % of the theoretical specific gravity, producing a stable reclaimed base. The operation can be carried out with single‑unit, two‑unit, or multi‑unit train configurations. After the stabilized base is graded and compacted, a new structural asphalt concrete overlay is placed to complete the rehabilitation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=aff6c5c5 src=fhwa-hif-15-002::tab:8-3 -->
+<p>The table below lists common additives used in FDR projects, including their recommended percentages, advantages, and limitations.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-full-depth-reclamation-1-cap" tabindex="0"><table class="ct-table" id="ct-full-depth-reclamation-1" aria-describedby="ct-full-depth-reclamation-1-sum">
+<caption id="ct-full-depth-reclamation-1-cap">Common additives used in FDR projects (recommended additive percentages from ARRA 2001a).</caption>
+<thead>
+<tr><th scope="col">Additive</th><th scope="col">Advantages</th><th scope="col">Limitations</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Liquid calcium chloride(1% by weight)</th><td>Improves freeze-thaw resistance</td><td></td></tr>
+<tr><th scope="row">Portland cement(3 to 6% by weight)</th><td>Increases compressive strength, improvesmoisture resistance</td><td>Works best with soils plasticity index lessthan 10% (Thompson, Garcia, andCarpenter 2009), increases risk ofshrinkage cracking</td></tr>
+<tr><th scope="row">Lime(calcium hydroxide)(2 to 6% by weight)</th><td>Works best with reactive clay (plasticityindex &gt; 8) and fine content &gt; 10% (Mathews2008; Franco et al. 2009); reduces plasticityof base material, improves moistureresistance</td><td>Too much lime can result in shrinkagecracking</td></tr>
+<tr><th scope="row">Quicklime(calcium oxide)</th><td>Improves early strength</td><td>Can result in shrinkage cracking</td></tr>
+<tr><th scope="row">Fly ash(8 to 14% by weight)</th><td>Improves strength and moisture resistance</td><td></td></tr>
+<tr><th scope="row">Asphalt emulsions(1 to 4% by weight)</th><td>Improves strength and soften aged asphaltbinder in RAP, reduce shrinkage cracking</td><td>Less resistance to permanent deformations,vulnerable to moisture related stripping</td></tr>
+<tr><th scope="row">Foamed asphalt(1 to 3% by weight)</th><td>Stockpile material for longer period (up to 1month), deeper road stabilization (up to 14inches), open roads to traffic faster</td><td></td></tr>
+<tr><th scope="row">Lime and cement</th><td>Improves stiffness, moisture resistance, andstrength (Naizi and Jalili 2009)</td><td></td></tr>
+<tr><th scope="row">Fly ash and lime</th><td>Improves strength</td><td>Increased shrinkage cracking</td></tr>
+<tr><th scope="row">Emulsion and limeslurry</th><td>Provides flexibility for low temperaturecracking and shrinkage cracking</td><td></td></tr>
+<tr><th scope="row">Cement and emulsion</th><td>Improves strength, fatigue resistance,moisture resistance, accelerates curing time</td><td></td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-full-depth-reclamation-1-sum">Rows list common additives used in FDR projects, columns give their advantages and limitations.</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 8-3.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 77–358)</small></p>
+<p>The performance of a full‑depth reclamation (FDR) treatment is governed first by a detailed characterization of the in‑situ materials that will be pulverized. Laboratory tests such as sieve analysis, binder extraction, evaluation of soil plasticity, moisture susceptibility, low‑temperature cracking potential, resilient modulus, and triaxial compressive strength define the aggregate’s size, shape, gradation, mechanical durability and the existing binder content. These properties dictate the amount and type of stabilizing additive required and the target moisture and compaction levels needed to achieve the desired density and strength. The choice of stabilizer—foamed asphalt, cement, cement‑foamed asphalt, emulsified asphalt, lime, fly ash, or combinations—must be compatible with the reclaimed aggregate; compatibility is expressed through the ability of the additive to coat the particles, attain the required viscosity, and develop the intended stiffness, whether a stiff cemented mass or a more flexible emulsion‑rich layer. Higher‑quality binders generally increase structural capacity, while lower‑quality options can reduce performance. Existing pavement condition also controls success. FDR is most appropriate when the existing asphalt layers are badly cracked, exhibit significant delamination, or contain moisture damage at various depths, conditions under which a surface overlay would provide little additional service life. The condition of the underlying base or subbase—whether unbound and insufficiently supportive or chemically stabilized—must be considered, because the reclaimed mix may need to compensate for inadequate structural support. The depth that can be reclaimed is limited by equipment capability and subgrade support, typically a maximum of 12 to 18 in (305 to 457 mm) and more commonly 6 to 9 in (152 to 229 mm), with about a foot being a practical upper limit. The selected stabilizer and its proportion are matched to the depth, traffic loading, climate, and any applicable specifications to ensure that the treated base attains the required strength and durability for the subsequent overlay. Project selection also incorporates traffic levels, climate, roadway geometry, ride quality, and the ability of the structure to support the recycling equipment. Proper mixture design, optimization of additive rates, and adequate curing are essential to achieve a durable stabilized base that suppresses reflection cracking, reduces overlay thickness, and meets the structural capacity demanded by the design. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=5d46d7f4 src=fhwa-hif-15-002::tab:8-2 -->
+<p>The table below lists common test methods and their specifications for FDR mixture design.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-full-depth-reclamation-2-cap" tabindex="0"><table class="ct-table" id="ct-full-depth-reclamation-2">
+<caption id="ct-full-depth-reclamation-2-cap">Commonly used test methods in the mixture design of FDR projects.</caption>
+<thead>
+<tr><th scope="col">Test Method</th><th scope="col">Specification</th><th scope="col">Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td>Extraction of Binder Content</td><td>ASTM D2172</td><td>Determine existing binder content in theHMA layers</td></tr>
+<tr><td>Sieve Analysis</td><td>ASTM C136 or AASHTO T27-11</td><td>Determine gradation of pulverizedmaterials</td></tr>
+<tr><td>Plasticity</td><td>ASTM D4318 or AASHTO T90-00</td><td>Suitability for pavement layer andadditive selection</td></tr>
+<tr><td>Fines</td><td>ASTM C117 or AASHTO T11-05</td><td>Determine materials finer than 75 µm inthe granular layer</td></tr>
+<tr><td>Wet and Dry Indirect TensileStrength</td><td>Similar to ASTM D4867 or AASHTOT283-07 (curing time may vary)</td><td>Moisture susceptibility of mixturedesign</td></tr>
+<tr><td>Resilient Modulus</td><td>ASTM D4123 or AASHTO T307</td><td>Resilient modulus for thicknessdetermination</td></tr>
+<tr><td>Thermal Cracking</td><td>AASHTO T322</td><td>Determine critical cracking temperature</td></tr>
+<tr><td>Cohesiometer Test</td><td>ASTM D1560 or AASHTO T246</td><td>Determine early mixture</td></tr>
+<tr><td>Raveling Test</td><td>ASTM D7196</td><td>Determine resistance to raveling</td></tr>
+<tr><td>Confined and UnconfinedTriaxial</td><td>Similar to AASHTO T296</td><td>Determine cohesion and shear strengthparameters</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 8-2.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 76–358)</small></p>
+<h2 id="treatment-procedures">Treatment procedures</h2>
+<p>The first phase of a full‑depth reclamation project is preparation, which includes selecting the appropriate stabilizing agent—such as foamed asphalt, a cement‑water mix, or an emulsified asphalt with cement—and developing a mixture design that meets the required gradation and density. The design must also consider the capability of the available pulverizing and compaction equipment and the support condition of the subgrade. Once the plan is in place, the existing hot‑mix asphalt surface and a portion of the underlying base or subbase are uniformly pulverized to a depth of twelve to eighteen inches (305 to 457 mm), creating a granular material that can be moistened for compaction. During pulverization the chosen binder or additive is introduced and blended with the reclaimed material; foamed asphalt briefly expands during mixing and reverts to its normal viscosity within a few minutes, while cement‑based or emulsified binders follow the curing time specified for those materials. After blending, the mixture is graded to the target gradation, moisture is added as needed, and the blend is compacted to achieve the required density, forming a stabilized base layer. Finally, a structural asphalt concrete overlay or other surface treatment is placed as the wearing surface, with curing considerations addressed during construction to ensure the binder has attained sufficient strength before traffic is allowed. The entire sequence—preparation, pulverization, blending, grading, compaction, and overlay—provides a stabilized foundation that reduces reflection cracking and can eliminate the need for new aggregate. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 77–357)</small></p>
+<p>The implementation of full‑depth reclamation is governed primarily by the availability and capability of the equipment train, the prescribed sequence of operations, the prevailing environmental conditions, and any traffic‑control considerations that may be required. A pulverizing machine—whether part of a single‑unit, two‑unit, or multi‑unit train—must be able to grind the existing hot‑mix asphalt surface and a portion of the underlying aggregate or treated base to a depth that typically ranges from twelve to eighteen inches (305 to 457 mm). The attainable reclamation depth is limited by the capacity of the compaction equipment and the support condition of the subgrade, which together determine whether the work can proceed under existing site conditions. During the grinding stage the chosen stabilizing additive, such as small amounts of cement, a cement‑modified emulsion, or foamed asphalt with cement, is introduced and mixed with the pulverized material. Some projects that employ foamed asphalt also require a foaming chamber that injects cold water and compressed air into hot binder to generate the foam. After pulverization the blend is graded to the target gradation, then compacted with rollers capable of delivering the design number of gyrations and achieving the target density. Compaction procedures and any required curing periods must be adjusted to the in‑situ climatic conditions because moisture and temperature influence both the additive reaction and the ability to reach the specified density. Once the reclaimed base has attained the required density and any curing time, an asphalt overlay or other structural surface is placed. The report does not identify specific environmental constraints beyond the need to adapt compaction and curing to temperature and moisture, nor does it detail particular traffic‑restriction requirements, implying that standard traffic‑control measures would be applied as needed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 77–358)</small></p>
+<h2 id="quality-and-workmanship">Quality and workmanship</h2>
+<p>Inspection of a full‑depth reclamation project should begin with a thorough evaluation of the in‑situ pulverized material, confirming gradation, binder content, plasticity, moisture susceptibility and low‑temperature cracking potential through laboratory tests. The mixture design phase must be verified by testing for resilient modulus, triaxial compressive strength, and by establishing the wet and dry strength and the optimal compaction curve that defines the correct moisture and additive levels for the anticipated curing period. During installation the compaction effort and number of gyrations are monitored to ensure the achieved density meets the target of roughly 97 % of laboratory density or 92 %–98 % of the theoretical maximum specific gravity. After placement, the completed layer is re‑tested for its strength, stiffness and resistance to moisture and temperature stresses to confirm it meets the design criteria before overlay. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 357–358)</small></p>
+<p>A satisfactory Full‑Depth Reclamation is judged primarily by the compaction results; the field layer must reach the target density specified in the mixture design, which is generally accepted as about 97 % of the laboratory maximum dry density or within the 92 %‑98 % range of the theoretical maximum specific gravity. In addition, the mixture must meet the design‑determined optimum moisture and additive contents that provide the required wet and dry strength as established during the mixture‑design testing. When these density and strength criteria are satisfied, the reclaimed base is considered acceptable for overlay placement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 357–358)</small></p>
+<h2 id="performance-and-service-life">Performance and service life</h2>
+<p>Full‑depth reclamation (FDR) treats severely cracked or deteriorated pavements by pulverizing the existing asphalt surface and a portion of the underlying base or subbase to a depth of about 18 inches (457 mm). The pulverized material is then blended with a stabilizing binder—such as foamed asphalt, cement, or emulsion—and, when required, additional additives or water, after which it is graded and compacted to form a homogeneous, strengthened base layer. This stabilized base restores structural integrity, increasing the pavement’s structural capacity and load‑bearing performance, which in turn improves ride quality and overall functionality. By chemically or mechanically stabilizing the reclaimed material, FDR eliminates reflection cracking, allowing a thinner surface overlay to be placed and reducing the need for new aggregate. The resulting base exhibits greater durability and a longer service life, reflected in reduced life‑cycle costs, and has been shown in documented projects across multiple jurisdictions to provide reliable, long‑term performance, particularly on low‑ to medium‑volume roads, though it has also been applied successfully on selected high‑volume corridors. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 77–357)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
